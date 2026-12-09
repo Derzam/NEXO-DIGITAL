@@ -84,8 +84,8 @@ Las 8 que quedan son las de desarrollo descritas en la sección 2: no son nuevas
 |---|---|
 | `npm run test:e2e` local (Chromium) | 322 superadas, 18 omitidas, 1 fallo de entorno. Igual que `main` |
 | Prueba por motor del portafolio (Chromium, escritorio y móvil) | 26 superadas, 6 omitidas por diseño |
-| `Website QA` (CI) | Ver la sección 10 y el PR |
-| `Portfolio cross-browser` (CI, Firefox y WebKit) | Se lanza con `workflow_dispatch` desde esta rama; ver el PR |
+| `Website QA` (CI, Next 16.4.6) | **323 superadas, 18 omitidas, 0 fallos**: igual que la referencia de `main` |
+| `Portfolio cross-browser` (CI, lanzado con `workflow_dispatch`) | Firefox: 26 superadas, 6 omitidas, 0 fallos. WebKit: 39 superadas, 9 omitidas, 0 fallos. Mismos resultados que con 16.4.3 |
 
 - **Fallo de entorno:** es `v4-1 › record a short real-motion browser demonstration`, que necesita el ffmpeg de Playwright. Falla igual en `main` dentro de este entorno y pasa en CI.
 - **Las 18 omitidas** son condicionales por proyecto y ya estaban documentadas en `docs/NDS-V5B-R1-REFINAMIENTO.md` §9.
@@ -114,7 +114,10 @@ No hay cambios visuales que comparar: no se tocó CSS, componentes ni recursos, 
 
 ## 10. Estado del Preview de Vercel
 
-Se completa con los checks del PR Draft. Un Preview correcto confirma que el build y las rutas funcionan en Vercel; no sustituye esta auditoría.
+- Build de Vercel: correcto (estado `success` en el commit del PR y comentario de Vercel en «Ready»).
+- Preview de la rama: `https://nexo-digital-git-fix-nds-2e1be2-derlyzambrano70-9752s-projects.vercel.app`.
+- Desde el entorno de trabajo no se puede abrir el Preview (la red lo bloquea). La comprobación funcional de rutas se hizo con el mismo build de producción en local (sección 9) y en CI; conviene una revisión manual rápida del Preview.
+- Un Preview correcto confirma que el build y las rutas funcionan en Vercel; no sustituye esta auditoría.
 
 ## 11. Riesgos residuales
 
@@ -128,4 +131,4 @@ Se completa con los checks del PR Draft. Un Preview correcto confirma que el bui
 
 ## 12. Dictamen final
 
-Se completa tras los checks de CI y Vercel (ver el PR). Criterio previsto: **GO condicionado**. Las vulnerabilidades objetivo de Next.js quedan corregidas y producción sale con 0 en `npm audit`. Siguen documentadas vulnerabilidades de desarrollo que ya existían (1 crítica solo en Windows y 7 moderadas), con una corrección no forzada propuesta en un PR aparte.
+**GO condicionado.** Las vulnerabilidades objetivo de Next.js quedan corregidas y producción sale con 0 en `npm audit`. Siguen documentadas vulnerabilidades de desarrollo que ya existían (1 crítica solo en Windows y 7 moderadas), con una corrección no forzada propuesta en un PR aparte (NDS-SEC-02). Website QA, Firefox, WebKit y Vercel están en verde, y no se observan regresiones funcionales ni de seguridad.
