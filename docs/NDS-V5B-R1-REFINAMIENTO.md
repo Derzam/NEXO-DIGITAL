@@ -35,7 +35,7 @@ Revisión de refinamiento sobre el PR #24 (rama `feat/nds-v5b-editorial-portfoli
 | `src/components/portfolio/portfolio-hero.module.css` | Tiempos de la intro, móvil, nuevas reglas de tablet y tablet horizontal, prefijos `-webkit-`. |
 | `src/components/portfolio/portfolio-motion.tsx` | Temporizador 1 400 ms, retirada del listener `animationend`, guarda en "omitir", spotlight 1 500 / 700 ms. |
 | `src/components/portfolio/project-carousel.module.css` | Vista abierta en ≤ 480 px. |
-| `tests/cross-browser/portfolio-engines.spec.ts` | Nuevo: 7 pruebas por motor. |
+| `tests/cross-browser/portfolio-engines.spec.ts` | Nuevo: 7 pruebas por motor. Fuera de `tests/e2e`, así que el recuento de `Website QA` no cambia. |
 | `playwright.browsers.config.ts` | Nuevo: proyectos Firefox (escritorio, móvil táctil) y WebKit (escritorio, iPhone 13, iPad horizontal). |
 | `.github/workflows/portfolio-cross-browser.yml` | Nuevo flujo filtrado por rutas del portafolio. Se puede retirar sin afectar a `Website QA`. |
 | `.gitignore` | Informes del flujo nuevo. |
@@ -64,10 +64,16 @@ Capturas en `docs/evidence/nds-v5b-r1/`: `antes-*` y `despues-*` para 375×667, 
 | Motor | Cómo se validó | Resultado |
 |---|---|---|
 | Chromium | Local (Chromium de Playwright 1.64) y CI `Website QA` | Validado: suite v5b + prueba por motor en escritorio y móvil (26 superadas, 6 omitidas por diseño), sin errores de consola. |
-| Firefox | CI `Portfolio cross-browser` (escritorio 1440 y móvil táctil 390) | _Ver sección "Resultado de CI" al final._ |
-| WebKit | CI `Portfolio cross-browser` (escritorio 1440, iPhone 13, iPad horizontal) | _Ver sección "Resultado de CI" al final._ |
+| Firefox | CI `Portfolio cross-browser`, job `engines (firefox)`: escritorio 1440 y móvil táctil 390 | Validado: 26 superadas, 6 omitidas por diseño, 0 fallos, sin reintentos. |
+| WebKit | CI `Portfolio cross-browser`, job `engines (webkit)`: escritorio 1440, iPhone 13, iPad horizontal | Validado: 39 superadas, 9 omitidas por diseño, 0 fallos, sin reintentos. |
 
 Qué cubre la prueba por motor: Manrope cargada, filtro SVG `#pf-ink-outline` presente, capturas decodificadas, `adoptedStyleSheets` en la segunda visita, intro oculta antes de 1,5 s con foco disponible durante la intro, navegación de cliente sin repetir intro, movimiento reducido sin animaciones, cambios rápidos del carrusel, foco tras el cambio, Escape, vista abierta sin recorte, desbordamiento en los siete anchos, y Home, Servicios y Contacto sin errores. La suite `v5b-portfolio` completa (axe incluido) corre también en ambos motores.
+
+Incidencias de la validación por motor, ya resueltas:
+
+- El primer intento en CI se agotó a los 20 minutos instalando las dependencias de sistema de WebKit (descarga de apt bloqueada). Se separó en un job por motor, con reintentos y tiempo de espera de apt.
+- En WebKit, las precargas RSC de los enlaces del encabezado que siguen en curso cuando la prueba navega a otra página se reportan como error de página ("due to access control checks"). Afectaba a Home y Servicios igual que al portafolio; no es un fallo de R1. La prueba ahora espera a `networkidle` antes de salir y registra las peticiones fallidas; las aserciones no cambiaron. En la ejecución final solo se cancela el script de Vercel Analytics, que no existe en local.
+- Las pruebas de `v5b-portfolio` que se limitan al proyecto `desktop-1440` (desbordamiento en 7 anchos e intro) se omiten en Firefox y WebKit por el nombre del proyecto; sus equivalentes están en la prueba por motor.
 
 En este entorno de trabajo el proxy bloquea la descarga de Firefox y WebKit (`cdn.playwright.dev` responde 403), por eso esos motores se ejecutan solo en CI. Safari real en iOS/macOS y Firefox para Android: **NO VALIDADOS** (WebKit de Playwright es una aproximación, no Safari).
 
@@ -117,7 +123,9 @@ Medido en local, servidor de producción (`next start`), Chromium headless, 6 ca
 | `npm run typecheck` | OK |
 | `npm run build` | OK (ver riesgo R1 sobre el aviso de seguridad) |
 | `npm run test:e2e` local | 322 superadas, 18 omitidas, 1 fallo de entorno |
-| `Website QA` en CI (commit `2087449`) | Superado |
+| `Website QA` en CI (commits `2087449`, `cdbe4a0`, `f9c6d51`) | Superado |
+| `Portfolio cross-browser` en CI (`f9c6d51`) | Firefox y WebKit superados |
+| Vercel Preview (`f9c6d51`) | Despliegue correcto |
 
 El fallo local es `v4-1-motion-visibility › record a short real-motion browser demonstration`: graba un vídeo y necesita el ffmpeg de Playwright, que no está disponible en este entorno. En CI pasa. No se tocó.
 
