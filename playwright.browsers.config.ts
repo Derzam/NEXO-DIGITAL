@@ -2,13 +2,14 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * NDS-V5B-R1: validación del portafolio en Firefox y WebKit.
+ * NEXO-V6-P1: añade el prototipo aislado /v6 sin retirar la cobertura anterior.
  * Se ejecuta solo en el flujo "Portfolio cross-browser" (filtrado por rutas);
  * no forma parte de "Website QA", que sigue en Chromium.
  * Retirar este archivo y .github/workflows/portfolio-cross-browser.yml no afecta al resto de la suite.
  */
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["e2e/v5b-portfolio.spec.ts", "cross-browser/*.spec.ts"],
+  testMatch: ["e2e/v5b-portfolio.spec.ts", "e2e/nexo-v6-prototype.spec.ts", "cross-browser/*.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

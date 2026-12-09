@@ -1,0 +1,434 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { portfolioProjects } from "@/components/portfolio/projects";
+import { industries, processSteps, services, whatsappUrl } from "@/lib/content";
+import { faqQuestions } from "@/lib/faq";
+import type { PublishedReview } from "@/lib/published-reviews";
+import { DigitalLab } from "./digital-lab";
+import styles from "./v6.module.css";
+
+const QUOTE_URL = whatsappUrl("Hola, quiero cotizar un proyecto digital con Nexo Digital Studio.");
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+const navLinks = [
+  ["#servicios", "Servicios"],
+  ["#laboratorio", "Laboratorio"],
+  ["#material", "Portafolio"],
+  ["#proceso", "Proceso"],
+  ["#contacto", "Contacto"],
+] as const;
+
+function Em({ children }: { children: ReactNode }) {
+  return <em className={styles.em}>{children}</em>;
+}
+
+function Kicker({ n, children }: { n: string; children: ReactNode }) {
+  return (
+    <p className={styles.kicker}>
+      <span aria-hidden="true">{n} · </span>
+      {children}
+    </p>
+  );
+}
+
+export function Wordmark({ variant }: { variant: "hero" | "close" }) {
+  return (
+    <div
+      className={variant === "hero" ? styles.wordmarkHero : styles.wordmarkClose}
+      data-v6-wordmark={variant}
+      role="img"
+      aria-label="Nexo"
+    >
+      {["N", "E", "X", "O"].map((letter, index) => (
+        <span key={letter} aria-hidden="true" className={styles.letter} style={{ ["--i" as string]: index }}>
+          {letter}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function V6Nav() {
+  return (
+    <header className={styles.nav} data-v6-avoid="nav">
+      <Link href="/" className={styles.brand} aria-label="Nexo Digital Studio, ir al inicio del sitio">
+        Nexo<span className={styles.brandDot}>.</span>
+      </Link>
+      <nav aria-label="Secciones del prototipo" className={styles.navLinks}>
+        {navLinks.map(([href, label]) => (
+          <a key={href} href={href}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <a className={`${styles.button} ${styles.navButton}`} href={QUOTE_URL} {...external}>
+        Cotizar
+        <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+      </a>
+      <details className={styles.menu} data-v6-menu="">
+        <summary className={styles.menuToggle}>Menú</summary>
+        <nav aria-label="Secciones del prototipo, menú" className={styles.menuPanel}>
+          {navLinks.map(([href, label]) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
+          <a className={styles.button} href={QUOTE_URL} {...external}>
+            Cotizar proyecto
+            <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+          </a>
+        </nav>
+      </details>
+    </header>
+  );
+}
+
+export function V6Hero() {
+  return (
+    <section id="inicio" className={styles.hero} data-v6-hero="" data-motion="off" aria-labelledby="v6-title">
+      <div className={styles.heroGrid}>
+        <div className={styles.heroCopy}>
+          <p className={styles.kicker} data-v6-avoid="kicker">
+            Nexo Digital Studio · Ecuador
+          </p>
+          <h1 id="v6-title" className={styles.h1} data-v6-avoid="h1">
+            Todo comienza con <Em>un clic.</Em>
+          </h1>
+          <p className={styles.lede}>
+            Diseñamos y desarrollamos sitios web, software a medida, aplicaciones, automatizaciones e inteligencia
+            artificial para que tu negocio dé el siguiente paso.
+          </p>
+          <div className={styles.actions} data-v6-avoid="cta">
+            <a className={styles.button} href={QUOTE_URL} {...external}>
+              Cotizar proyecto
+              <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+            </a>
+            <Link className={styles.buttonGhost} href="/servicios">
+              Explorar servicios
+            </Link>
+          </div>
+        </div>
+        <div className={styles.stage} data-v6-stage="" aria-hidden="true" />
+        <ul className={styles.strip} data-v6-avoid="strip" aria-label="Datos del estudio">
+          <li>
+            <span className={styles.label}>Base</span> Ecuador
+          </li>
+          <li>
+            <span className={styles.label}>Hacemos</span> Web · Software · Apps · IA
+          </li>
+          <li>
+            <span className={styles.label}>Este sitio</span> Next.js + pruebas automáticas
+          </li>
+          <li>
+            <span className={styles.label}>Cotización</span> Por WhatsApp, sin envío automático
+          </li>
+        </ul>
+      </div>
+      <Wordmark variant="hero" />
+    </section>
+  );
+}
+
+const serviceRows = [
+  { label: "Web", slugs: ["sitios-corporativos", "landing-pages"] },
+  { label: "Software", slugs: ["sistemas-web"] },
+  { label: "Apps", slugs: ["aplicaciones-moviles"] },
+  { label: "Automatización", slugs: ["automatizacion"] },
+  { label: "IA", slugs: ["inteligencia-artificial"] },
+  { label: "Base técnica", slugs: ["integraciones", "auditoria-qa", "seo"] },
+] as const;
+
+export function V6Services() {
+  const bySlug = new Map(services.map((service) => [service.slug, service]));
+  return (
+    <section id="servicios" className={styles.section} data-motion="off" aria-labelledby="v6-services-title">
+      <div className={styles.split} data-v6-lane="">
+        <div className={styles.splitHead}>
+          <Kicker n="02">Servicios</Kicker>
+          <h2 id="v6-services-title" className={styles.h2} data-v6-avoid="h2" data-v6-r="">
+            Lo que imaginas, <Em>lo construimos.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Un mismo equipo para la página, el sistema, la app y el flujo que los conecta. Cada servicio tiene su
+            alcance, sus entregables y su página.
+          </p>
+        </div>
+        <ul className={styles.rows} aria-label="Servicios">
+          {serviceRows.map((row) => {
+            const items = row.slugs.map((slug) => bySlug.get(slug)).filter((item) => item !== undefined);
+            return (
+              <li key={row.label} className={styles.row} data-v6-r="">
+                <span className={styles.rowLabel}>{row.label}</span>
+                <span className={styles.rowBody}>
+                  {items.map((item) => (
+                    <Link key={item.slug} className={styles.rowLink} href={`/servicios/${item.slug}`}>
+                      {item.title}
+                    </Link>
+                  ))}
+                  <span className={styles.rowText}>{items[0]?.short}</span>
+                </span>
+                <span className={styles.rowValue} aria-hidden="true">
+                  →
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function V6Lab() {
+  return (
+    <section
+      id="laboratorio"
+      className={styles.section}
+      data-v6-section="lab"
+      data-motion="off"
+      aria-labelledby="v6-lab-title"
+    >
+      <div className={styles.labHead} data-v6-lane="">
+        <Kicker n="03">Laboratorio digital</Kicker>
+        <h2 id="v6-lab-title" className={styles.h2} data-v6-avoid="h2">
+          Mira cómo <Em>toma forma.</Em>
+        </h2>
+        <p className={styles.lede}>
+          Elige una variante: el trazo, su nombre y los tres datos cambian juntos. Los datos describen este mismo
+          sitio, no a un cliente.
+        </p>
+      </div>
+      <DigitalLab />
+    </section>
+  );
+}
+
+const sectorTags = ["Comercio", "Movilidad", "Logística", "Servicios", "Empresas", "Emprendimiento"];
+
+export function V6Material() {
+  return (
+    <section
+      id="material"
+      className={styles.section}
+      data-v6-section="material"
+      data-motion="off"
+      aria-labelledby="v6-material-title"
+    >
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <Kicker n="04">Material</Kicker>
+          <h2 id="v6-material-title" className={styles.h2} data-v6-r="">
+            Referencias reales, <Em>dichas como son.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Capturas de demostración y una exploración del estudio. Sin clientes inventados ni métricas de
+            resultados.
+          </p>
+          <p className={styles.more}>
+            <Link className={styles.textLink} href="/portafolio">
+              Ver el portafolio completo →
+            </Link>
+          </p>
+        </div>
+        <ul className={styles.rows} aria-label="Referencias del portafolio">
+          {portfolioProjects.map((project) => (
+            <li key={project.id} className={styles.row} data-v6-r="" data-v6-project={project.id}>
+              <span className={styles.rowLabel}>{project.category}</span>
+              <span className={styles.rowBody}>
+                <Link className={styles.rowTitle} href="/portafolio#proyectos">
+                  {project.name}
+                </Link>
+                <span className={styles.rowText}>{project.subtitle}</span>
+                <span className={styles.rowNote}>{project.nature}</span>
+              </span>
+              <span className={styles.rowValue} aria-hidden="true">
+                →
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3} data-v6-r="">
+            Soluciones por sector
+          </h3>
+          <p className={styles.small}>Puntos de partida habituales. El alcance se define en cada conversación.</p>
+        </div>
+        <ul className={styles.rows} aria-label="Soluciones por sector">
+          {industries.map((industry, index) => (
+            <li key={industry.title} className={styles.row} data-v6-r="">
+              <span className={styles.rowLabel}>{sectorTags[index] ?? "Sector"}</span>
+              <span className={styles.rowBody}>
+                <Link className={styles.rowTitle} href="/soluciones">
+                  {industry.title}
+                </Link>
+                <span className={styles.rowText}>{industry.text}</span>
+              </span>
+              <span className={styles.rowValue} aria-hidden="true">
+                →
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const measures = [
+  ["Anchos de pantalla verificados en esta página", "7"],
+  ["Motores de navegador en las pruebas", "3"],
+  ["Etapas de trabajo", String(processSteps.length)],
+  ["Radio de borde en esta página", "0 px"],
+  ["Nivel de accesibilidad objetivo", "WCAG 2.1 AA"],
+] as const;
+
+export function V6Process() {
+  return (
+    <section id="proceso" className={styles.section} data-motion="off" aria-labelledby="v6-process-title">
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <Kicker n="05">Proceso y capacidades</Kicker>
+          <h2 id="v6-process-title" className={styles.h2} data-v6-r="">
+            Un camino claro, <Em>sin atajos.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Escuchar, definir, construir, probar y entregar. Cada etapa deja algo revisable antes de pasar a la
+            siguiente.
+          </p>
+        </div>
+        <ol className={styles.rows} aria-label="Etapas de trabajo">
+          {processSteps.map((step, index) => (
+            <li key={step.title} className={styles.row} data-v6-r="">
+              <span className={styles.rowLabel}>Etapa {String(index + 1).padStart(2, "0")}</span>
+              <span className={styles.rowBody}>
+                <span className={styles.rowTitle}>{step.title}</span>
+                <span className={styles.rowText}>{step.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3} data-v6-r="">
+            Medidas de esta página
+          </h3>
+          <p className={styles.small}>Comprobables en el repositorio y en sus pruebas automáticas.</p>
+        </div>
+        <dl className={styles.measures}>
+          {measures.map(([label, value]) => (
+            <div key={label} className={styles.measure} data-v6-r="">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+export function V6Questions({ reviews }: { reviews: PublishedReview[] }) {
+  return (
+    <section id="preguntas" className={styles.section} data-motion="off" aria-labelledby="v6-faq-title">
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <Kicker n="—">Preguntas y reseñas</Kicker>
+          <h2 id="v6-faq-title" className={styles.h2} data-v6-r="">
+            Antes de <Em>empezar.</Em>
+          </h2>
+        </div>
+        <div className={styles.faq}>
+          {faqQuestions.map(([question, answer]) => (
+            <details key={question} className={styles.faqItem}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+      <div className={styles.split} id="resenas-v6">
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3}>Reseñas verificadas</h3>
+          <p className={styles.small}>Solo se publican reseñas con consentimiento y después de una moderación.</p>
+        </div>
+        <div>
+          {reviews.length > 0 ? (
+            <ul className={styles.rows} aria-label="Reseñas publicadas">
+              {reviews.map((review) => (
+                <li key={review.id} className={styles.row}>
+                  <span className={styles.rowLabel}>Valoración {review.rating}/5</span>
+                  <span className={styles.rowBody}>
+                    <span className={styles.rowText}>“{review.comment}”</span>
+                    <span className={styles.rowNote}>
+                      {review.displayName}
+                      {review.organization ? ` · ${review.organization}` : ""}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.empty}>Las reseñas aprobadas aparecerán aquí.</p>
+          )}
+          <p className={styles.more}>
+            <Link className={styles.textLink} href="/#resenas">
+              Dejar una reseña →
+            </Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const footerLinks = [
+  ["/servicios", "Servicios"],
+  ["/soluciones", "Soluciones"],
+  ["/portafolio", "Portafolio"],
+  ["/nosotros", "Nosotros"],
+  ["/#resenas", "Reseñas"],
+  ["/contacto", "Contacto"],
+] as const;
+
+export function V6Close() {
+  return (
+    <section id="contacto" className={styles.close} data-motion="off" aria-labelledby="v6-close-title">
+      <div className={styles.closeGrid}>
+        <div>
+          <Kicker n="06">Contacto</Kicker>
+          <h2 id="v6-close-title" className={styles.h2} data-v6-r="">
+            Tu siguiente proyecto <Em>empieza aquí.</Em>
+          </h2>
+          <p className={styles.small} data-v6-r="">
+            Cotización sin compromiso. El mensaje de WhatsApp se abre para que lo revises; no se envía
+            automáticamente.
+          </p>
+        </div>
+        <div className={styles.closeActions}>
+          <a className={styles.button} href={QUOTE_URL} {...external}>
+            Cotizar proyecto
+            <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+          </a>
+          <Link className={styles.buttonGhost} href="/contacto">
+            Preparar mi solicitud
+          </Link>
+        </div>
+      </div>
+      <footer className={styles.footer}>
+        <p>© {new Date().getFullYear()} Nexo Digital Studio · Ecuador</p>
+        <nav aria-label="Pie de página">
+          {footerLinks.map(([href, label]) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <p>Prototipo V6 · vista previa no indexada</p>
+      </footer>
+      <Wordmark variant="close" />
+    </section>
+  );
+}

@@ -1,6 +1,7 @@
 name: Portfolio cross-browser
 
 # NDS-V5B-R1: valida /portafolio en Firefox y WebKit. Solo corre cuando cambia el portafolio.
+# NEXO-V6-P1: también valida el prototipo aislado /v6.
 # Independiente de "Website QA"; puede retirarse sin afectarlo.
 on:
   pull_request:
@@ -10,6 +11,9 @@ on:
       - "src/app/portafolio/**"
       - "tests/cross-browser/**"
       - "tests/e2e/v5b-portfolio.spec.ts"
+      - "src/app/v6/**"
+      - "src/components/v6/**"
+      - "tests/e2e/nexo-v6-prototype.spec.ts"
       - "playwright.browsers.config.ts"
       - ".github/workflows/portfolio-cross-browser.yml"
   workflow_dispatch:

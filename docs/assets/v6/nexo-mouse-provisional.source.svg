@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="840" viewBox="0 0 560 840">
+  <defs>
+    <radialGradient id="body" cx="0.36" cy="0.26" r="0.86">
+      <stop offset="0" stop-color="#465066"/>
+      <stop offset="0.38" stop-color="#252d3d"/>
+      <stop offset="0.78" stop-color="#161c28"/>
+      <stop offset="1" stop-color="#0d121b"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8d97ab" stop-opacity=".75"/>
+      <stop offset=".45" stop-color="#596377" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#0b0f16" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="palm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05080d" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="wheel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4458"/>
+      <stop offset=".5" stop-color="#151a24"/>
+      <stop offset="1" stop-color="#090c12"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="spec" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <clipPath id="clip"><path id="shape" d="M280 112 C384 112 446 186 451 318 L456 540 C458 668 382 738 280 738 C178 738 102 668 104 540 L109 318 C114 186 176 112 280 112 Z"/></clipPath>
+  </defs>
+  <!-- contact shadow: the only shadow on the page lives with the product -->
+  <ellipse cx="300" cy="452" rx="196" ry="322" fill="#141C2B" opacity=".30" filter="url(#soft)"/>
+  <ellipse cx="292" cy="700" rx="150" ry="44" fill="#141C2B" opacity=".28" filter="url(#spec)"/>
+  <use href="#shape" fill="url(#body)"/>
+  <g clip-path="url(#clip)">
+    <rect x="80" y="420" width="400" height="340" fill="url(#palm)"/>
+    <ellipse cx="208" cy="236" rx="70" ry="120" fill="#c9d2e3" opacity=".22" filter="url(#spec)" transform="rotate(-14 208 236)"/>
+    <ellipse cx="420" cy="470" rx="22" ry="190" fill="#9aa6bc" opacity=".12" filter="url(#spec)"/>
+    <!-- button split -->
+    <path d="M280 112 L280 318" stroke="#070a10" stroke-width="3"/>
+    <path d="M283 120 L283 316" stroke="#6b768c" stroke-opacity=".35" stroke-width="1.2"/>
+    <path d="M104 334 C190 362 370 362 456 334" fill="none" stroke="#070a10" stroke-width="3"/>
+    <path d="M104 338 C190 366 370 366 456 338" fill="none" stroke="#7a859b" stroke-opacity=".28" stroke-width="1.2"/>
+  </g>
+  <use href="#shape" fill="none" stroke="url(#rim)" stroke-width="2.4"/>
+  <!-- wheel well and wheel -->
+  <rect x="261" y="168" width="38" height="98" rx="19" fill="#06080d"/>
+  <rect x="267" y="176" width="26" height="82" rx="13" fill="url(#wheel)"/>
+  <g stroke="#0a0d13" stroke-width="2" opacity=".9">
+    <path d="M269 190 H291 M269 200 H291 M269 210 H291 M269 220 H291 M269 230 H291 M269 240 H291"/>
+  </g>
+  <rect x="261" y="168" width="38" height="98" rx="19" fill="none" stroke="#2C4A8F" stroke-width="3"/>
+  <!-- status mark -->
+  <circle cx="280" cy="642" r="3.4" fill="#2C4A8F"/>
+</svg>
