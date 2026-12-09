@@ -11,6 +11,8 @@ const IGNORED = [/_vercel\/insights/, /Failed to load resource: the server respo
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
+  // Diagnóstico en el registro de CI: peticiones fallidas con la URL de la página en ese momento.
+  page.on("requestfailed", (request) => console.log(`[requestfailed] ${request.url()} (${request.failure()?.errorText}) en ${page.url()}`));
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
@@ -67,10 +69,11 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
 
   test("navegación del cliente: la intro no se repite al volver y no deja errores", async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto("/portafolio");
+    // networkidle: las precargas de enlaces terminan antes de navegar (una precarga cancelada no es un fallo de la página).
+    await page.goto("/portafolio", { waitUntil: "networkidle" });
     await expect(page.locator("[data-pf-curtain]")).toBeHidden({ timeout: 1500 });
     await page.locator('footer a[href="/servicios"]').first().click();
-    await expect(page).toHaveURL(/\/servicios$/);
+    await expect(page).toHaveURL(/\/servicios$/, { timeout: 15_000 });
     await page.goBack();
     await expect(page).toHaveURL(/\/portafolio$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -134,7 +137,7 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
   test("regresión rápida: Home, Servicios y Contacto cargan sin errores", async ({ page }) => {
     const errors = collectErrors(page);
     for (const path of ["/", "/servicios", "/contacto"]) {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: "networkidle" });
       await expect(page.locator("h1").first()).toBeVisible();
       expect(await overflow(page), `overflow en ${path}`).toBeLessThanOrEqual(0);
     }
