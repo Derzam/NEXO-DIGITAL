@@ -1,0 +1,38 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * NDS-V5B-R1: validación del portafolio en Firefox y WebKit.
+ * Se ejecuta solo en el flujo "Portfolio cross-browser" (filtrado por rutas);
+ * no forma parte de "Website QA", que sigue en Chromium.
+ * Retirar este archivo y .github/workflows/portfolio-cross-browser.yml no afecta al resto de la suite.
+ */
+export default defineConfig({
+  testDir: "./tests",
+  testMatch: ["e2e/v5b-portfolio.spec.ts", "cross-browser/*.spec.ts"],
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : 3,
+  timeout: 60_000,
+  reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report-browsers" }]],
+  outputDir: "test-results-browsers",
+  use: {
+    baseURL: "http://127.0.0.1:3100",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    { name: "firefox-desktop", use: { browserName: "firefox", viewport: { width: 1440, height: 900 } } },
+    { name: "firefox-mobile", use: { browserName: "firefox", viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: "webkit-desktop", use: { browserName: "webkit", viewport: { width: 1440, height: 900 } } },
+    { name: "webkit-mobile", use: { ...devices["iPhone 13"], browserName: "webkit" } },
+    { name: "webkit-tablet", use: { ...devices["iPad (gen 7) landscape"], browserName: "webkit" } },
+  ],
+  webServer: {
+    command: "npm run start -- --hostname 127.0.0.1 --port 3100",
+    url: "http://127.0.0.1:3100",
+    reuseExistingServer: false,
+    timeout: 120_000,
+    env: { NEXT_TELEMETRY_DISABLED: "1" },
+  },
+});

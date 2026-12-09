@@ -1,0 +1,90 @@
+/* InkCursor de Nexo: acompaña al cursor nativo, nunca lo reemplaza. */
+.cursor {
+  --pf-cx: -100px;
+  --pf-cy: -100px;
+  --pf-tx: -100px;
+  --pf-ty: -100px;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+:global([data-pf-cursor-enabled="true"]) .cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.dot,
+.ring,
+.disc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #83cfff;
+  box-shadow: 0 0 0 2px #070e1c, 0 0 18px rgb(131 207 255 / 0.75);
+  transform: translate3d(var(--pf-cx), var(--pf-cy), 0);
+  transition: opacity 0.25s ease;
+}
+
+.ring {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 1.5px solid rgb(131 207 255 / 0.85);
+  transform: translate3d(var(--pf-tx), var(--pf-ty), 0);
+  scale: var(--pf-ring-scale, 0.25);
+  opacity: var(--pf-ring-opacity, 0);
+  transition:
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.disc {
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  display: grid;
+  place-items: center;
+  background: #2164e8;
+  box-shadow: 0 12px 40px rgb(33 100 232 / 0.45), inset 0 0 0 1px rgb(131 207 255 / 0.55);
+  color: #fff;
+  font: 600 11px/1 var(--font-dm-sans), Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: translate3d(var(--pf-tx), var(--pf-ty), 0);
+  scale: var(--pf-disc-scale, 0);
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cursor[data-mode="link"] {
+  --pf-ring-scale: 1;
+  --pf-ring-opacity: 1;
+}
+
+.cursor[data-mode="link"] .dot {
+  opacity: 0.6;
+}
+
+.cursor[data-mode="view"] {
+  --pf-disc-scale: 1;
+}
+
+.cursor[data-mode="view"] .dot {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}

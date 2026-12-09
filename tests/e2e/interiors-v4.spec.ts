@@ -17,10 +17,11 @@ test("industry quotations preserve all six specific contexts", async ({ page }) 
     await expect(article.locator("figcaption")).toContainText("Concepto de interfaz");
   }
   await page.goto("/portafolio");
-  await expect(page.locator(".interior-portfolio-layout figcaption")).toContainText("Concepto de diseño y exploración");
+  const concept = page.locator("#proyecto-estudio-conceptual");
+  await expect(concept).toContainText("Concepto de diseño y exploración de Nexo. No representa un cliente ni un producto entregado.");
   await expect(page.getByRole("heading", { name: "Casos de estudio reales." })).toBeVisible();
   await expect(page.getByText("Esta sección permanece en preparación", { exact: false })).toBeVisible();
-  await page.locator(".interior-portfolio-layout").getByRole("link", { name: "Cotizar proyecto", exact: true }).click();
+  await concept.getByRole("link", { name: "Cotizar proyecto", exact: true }).click();
   await expect(page).toHaveURL("/contacto");
 });
 

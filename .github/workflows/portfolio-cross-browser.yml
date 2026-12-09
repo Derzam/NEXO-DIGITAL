@@ -1,0 +1,56 @@
+name: Portfolio cross-browser
+
+# NDS-V5B-R1: valida /portafolio en Firefox y WebKit. Solo corre cuando cambia el portafolio.
+# Independiente de "Website QA"; puede retirarse sin afectarlo.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/components/portfolio/**"
+      - "src/app/portafolio/**"
+      - "tests/cross-browser/**"
+      - "tests/e2e/v5b-portfolio.spec.ts"
+      - "playwright.browsers.config.ts"
+      - ".github/workflows/portfolio-cross-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engines:
+    name: engines (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Production build
+        run: npm run build
+      - name: Make apt retry stalled downloads
+        run: printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99-retries
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Portfolio on ${{ matrix.browser }}
+        run: npx playwright test --config playwright.browsers.config.ts --project "${{ matrix.browser }}-*"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: portfolio-cross-browser-report-${{ matrix.browser }}
+          path: playwright-report-browsers
+          retention-days: 14

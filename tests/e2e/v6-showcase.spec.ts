@@ -54,7 +54,7 @@ test("project references, images, quotation links and portfolio work", async ({ 
   await expect(page.getByRole("heading", { name: "Tecnología en contexto." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ORVENTI", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "LlevaKí", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Estudio conceptual." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Estudio conceptual", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Casos de estudio reales." })).toBeVisible();
   const references = page.locator('[aria-labelledby="portfolio-reference-title"]');
   for (const image of await references.locator("img").all()) {

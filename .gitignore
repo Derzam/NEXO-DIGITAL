@@ -15,3 +15,5 @@ qa-artifacts/
 
 .taste-skill/
 qa-*.log
+playwright-report-browsers/
+test-results-browsers/
