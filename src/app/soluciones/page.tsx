@@ -2,6 +2,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 import { InteriorCta, InteriorIntro, InteriorShell } from "@/components/interiors/shell";
 import { IndustryPreview } from "@/components/interiors/industry-preview";
+import { ServiceDecisionGuide } from "@/components/interiors/service-decision-guide";
 import { Button } from "@/components/shadcn/button";
 import { industries, whatsappUrl } from "@/lib/content";
 export const metadata = pageMetadata("/soluciones", "Soluciones digitales por industria en Ecuador", "Soluciones digitales para comercios, restaurantes, logística, profesionales, emprendedores y equipos empresariales en Ecuador.");
@@ -21,6 +22,7 @@ export default function SolutionsPage() {
         </article>)}
       </div>
     </section>
+    <ServiceDecisionGuide />
     <InteriorCta />
   </InteriorShell>;
 }

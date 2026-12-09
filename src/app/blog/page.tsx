@@ -22,5 +22,18 @@ export default function BlogPage() {
         <div className="interior-body"><p>Los futuros recursos partirán de los temas que trabajamos en el estudio:</p><ul className="interior-topics"><li>Desarrollo web y diseño de experiencias</li><li>Automatización e integraciones</li><li>Inteligencia artificial aplicada</li><li>Calidad y validación de software</li></ul></div>
       </div>
     </section>
+    <section className="interior-section interior-section-soft" aria-labelledby="resource-links-title">
+      <div className="proposal-container interior-editorial-grid">
+        <div><p className="nds-eyebrow">Mientras preparamos el blog</p><h2 id="resource-links-title">Explora nuestras guías de servicios.</h2></div>
+        <div>
+          <p className="interior-body">Encontrarás información sobre los alcances y entregables habituales de diferentes soluciones, sin esperar a la publicación de artículos.</p>
+          <nav className="nds-resource-links" aria-label="Guías de servicios">
+            <Link href="/servicios/sitios-corporativos">Sitios web corporativos <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/servicios/sistemas-web">Sistemas web a medida <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/servicios/inteligencia-artificial">Inteligencia artificial aplicada <ArrowRight size={18} aria-hidden="true" /></Link>
+          </nav>
+        </div>
+      </div>
+    </section>
   </InteriorShell>;
 }

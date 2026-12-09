@@ -10,6 +10,20 @@ export default function PortfolioPage() {
   return <InteriorShell>
     <InteriorIntro title="Trabajo con propósito." text="Estamos preparando casos de estudio para compartir el reto, las decisiones y el resultado detrás de cada solución." />
     <ProjectShowcase variant="portfolio" />
+    <section className="interior-section interior-section-soft" aria-labelledby="portfolio-criteria-title">
+      <div className="proposal-container">
+        <div className="nds-section-heading">
+          <p className="nds-eyebrow">Más allá de una captura</p>
+          <h2 id="portfolio-criteria-title">Qué observar en una solución digital.</h2>
+          <p className="interior-body">Las referencias de ORVENTI y LlevaKí permiten conocer enfoques de interfaz y funcionalidades. Las capturas son de demostración y no acreditan métricas ni resultados comerciales de clientes.</p>
+        </div>
+        <div className="nds-detail-grid">
+          <div className="nds-detail-card"><h3>El problema</h3><p>Qué tarea, proceso o experiencia necesita mejorar el negocio.</p></div>
+          <div className="nds-detail-card"><h3>La experiencia</h3><p>Cómo las pantallas y los recorridos ayudan a realizar esa tarea con claridad.</p></div>
+          <div className="nds-detail-card"><h3>La validación</h3><p>Qué pruebas y criterios de aceptación se necesitan antes de poner un producto en operación.</p></div>
+        </div>
+      </div>
+    </section>
     <section className="interior-section interior-catalog">
       <div className="proposal-container interior-portfolio-layout">
           <figure className="interior-demo" aria-label="Concepto de interfaz de Nexo">
