@@ -24,6 +24,19 @@ export default function AboutPage() {
         </div>
       </div>
     </section>
+    <section className="interior-section interior-section-soft" aria-labelledby="principios-entrega-title">
+      <div className="proposal-container">
+        <div className="nds-section-heading">
+          <p className="nds-eyebrow">Nuestra forma de trabajar</p>
+          <h2 id="principios-entrega-title">Lo que debe quedar claro en cada entrega.</h2>
+        </div>
+        <div className="nds-detail-grid">
+          <div className="nds-detail-card"><h3>Alcance comprensible</h3><p>Funciones, exclusiones y entregables descritos antes de comenzar el desarrollo.</p></div>
+          <div className="nds-detail-card"><h3>Revisiones verificables</h3><p>Demostraciones y criterios de aceptación acordados para evaluar el avance.</p></div>
+          <div className="nds-detail-card"><h3>Continuidad responsable</h3><p>Documentación y opciones de soporte definidas según las necesidades del proyecto.</p></div>
+        </div>
+      </div>
+    </section>
     <InteriorCta />
   </InteriorShell>;
 }
