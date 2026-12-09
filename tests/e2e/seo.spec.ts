@@ -104,6 +104,7 @@ test("sitemap URLs and canonicals use the same public origin", async ({ request 
     const html = await response.text();
     const tag = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i)?.[0];
     const canonical = tag?.match(/\bhref=["']([^"']+)["']/i)?.[1];
-    expect(canonical, `Canonical for ${path}`).toBe(new URL(path, `${expectedOrigin}/`).toString());
+    expect(canonical, `Canonical for ${path}`).toBeTruthy();
+    expect(new URL(canonical!).href, `Canonical for ${path}`).toBe(new URL(path, `${expectedOrigin}/`).toString());
   }
 });
