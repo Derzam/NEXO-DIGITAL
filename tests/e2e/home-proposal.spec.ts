@@ -107,7 +107,7 @@ test("portfolio area remains honest and links to the existing route", async ({
     .getByRole("link", { name: "Conocer el portafolio", exact: true })
     .click();
   await expect(page).toHaveURL("/portafolio");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Trabajo con propósito.",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Portafolio de Nexo Digital Studio" }),
+  ).toBeVisible();
 });
