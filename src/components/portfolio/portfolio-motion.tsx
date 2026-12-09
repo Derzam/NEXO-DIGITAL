@@ -48,17 +48,20 @@ export function PortfolioMotion() {
     };
     // Omitir: cualquier tecla o clic cierra la cortina y asienta el hero al instante.
     const skip = () => {
+      if (introState() !== "playing") return;
       finish();
       markIntroSeen();
     };
-    const timer = window.setTimeout(finish, 3000);
-    curtain?.addEventListener("animationend", (event) => {
+    const timer = window.setTimeout(finish, 1400);
+    const onCurtainEnd = (event: AnimationEvent) => {
       if (event.target === curtain) finish();
-    });
+    };
+    curtain?.addEventListener("animationend", onCurtainEnd);
     window.addEventListener("keydown", skip, { once: true });
     window.addEventListener("pointerdown", skip, { once: true });
     return () => {
       window.clearTimeout(timer);
+      curtain?.removeEventListener("animationend", onCurtainEnd);
       window.removeEventListener("keydown", skip);
       window.removeEventListener("pointerdown", skip);
       // Al salir de la página (no en el doble montaje de desarrollo) la intro queda vista.
@@ -91,7 +94,7 @@ export function PortfolioMotion() {
     const depth = { x: 0, y: 0, tx: 0, ty: 0 };
     let heroInside = false;
     let mode: CursorMode = "dot";
-    const spotTimer = window.setTimeout(() => (spotReady = true), introState() === "playing" ? 2300 : 900);
+    const spotTimer = window.setTimeout(() => (spotReady = true), introState() === "playing" ? 1500 : 700);
 
     const tick = () => {
       frame = 0;

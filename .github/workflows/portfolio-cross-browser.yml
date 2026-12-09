@@ -1,0 +1,49 @@
+name: Portfolio cross-browser
+
+# NDS-V5B-R1: valida /portafolio en Firefox y WebKit. Solo corre cuando cambia el portafolio.
+# Independiente de "Website QA"; puede retirarse sin afectarlo.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/components/portfolio/**"
+      - "src/app/portafolio/**"
+      - "tests/cross-browser/**"
+      - "tests/e2e/v5b-portfolio.spec.ts"
+      - "playwright.browsers.config.ts"
+      - ".github/workflows/portfolio-cross-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Production build
+        run: npm run build
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+      - name: Firefox and WebKit
+        run: npx playwright test --config playwright.browsers.config.ts
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: portfolio-cross-browser-report
+          path: playwright-report-browsers
+          retention-days: 14

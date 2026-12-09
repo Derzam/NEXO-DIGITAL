@@ -596,6 +596,12 @@
     left: 9%;
     width: 80%;
   }
+
+  /* Abierta en pantallas estrechas: cubierta y página caben completas en el marco */
+  .stage[data-open="true"] .object {
+    translate: 28% -50%;
+    scale: 0.54;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
