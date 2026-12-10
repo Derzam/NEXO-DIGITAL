@@ -97,8 +97,13 @@ test.describe("NEXO-V6-P3 · Home comercial", () => {
       await page.evaluate((value) => window.scrollTo(0, value), y);
       await page.waitForTimeout(350);
     }
-    const back = await box();
-    for (let index = 0; index < 3; index++) expect(Math.abs(back[index] - k0[index])).toBeLessThanOrEqual(2);
+    // The product eases towards its target; Firefox settles a few frames later than Chromium.
+    await expect
+      .poll(async () => {
+        const back = await box();
+        return Math.max(...back.map((value, index) => Math.abs(value - k0[index])));
+      }, { timeout: 5_000 })
+      .toBeLessThanOrEqual(2);
   });
 
   test("«Nuestros estándares de desarrollo» sustituye a las medidas técnicas", async ({ page }) => {
