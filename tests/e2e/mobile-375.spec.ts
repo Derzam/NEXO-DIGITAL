@@ -54,8 +54,16 @@ test("375 × 667: Home hero and editorial menu remain usable", async ({ page }, 
   const panel = page.getByRole("navigation", { name: "Secciones de la página, menú" });
   await expect(panel).toBeVisible();
   const links = panel.getByRole("link");
+  // POSTMERGE-01: every destination, each once («Portafolio» is the /portafolio page, listed
+  // under «Páginas»; it no longer doubles as an in-page anchor).
+  const names = (await links.allTextContents()).map((text) => text.replace(/\s*\(abre WhatsApp.*\)$/, "").trim());
+  expect(names).toEqual([
+    "Servicios", "Laboratorio", "Proceso", "Contacto",
+    "Servicios", "Soluciones", "Portafolio", "Nosotros", "Blog", "Contacto",
+    "Cotizar proyecto",
+  ]);
+  await expect(panel.getByRole("link", { name: "Portafolio", exact: true })).toHaveAttribute("href", "/portafolio");
   const count = await links.count();
-  expect(count).toBeGreaterThanOrEqual(12);
   // The panel scrolls when it is taller than the viewport: order and size are read in one
   // pass, then every entry is scrolled into view and must fit inside the viewport.
   const boxes = await links.evaluateAll(all => all.map(link => { const r = link.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));

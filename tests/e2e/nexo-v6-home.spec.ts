@@ -170,15 +170,44 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
       const quote = menu.getByRole("link", { name: /Cotizar proyecto/ });
       await quote.scrollIntoViewIfNeeded();
       await expect(quote).toBeInViewport();
-      await menu.getByRole("link", { name: "Portafolio", exact: true }).first().click();
-      await expect(page).toHaveURL(/#portafolio$/);
+      // Section links stay in-page.
+      await menu.getByRole("link", { name: "Servicios", exact: true }).first().click();
+      await expect(page).toHaveURL(/#servicios$/);
       await expect(menu).toBeHidden();
+      await expect(page.locator("#servicios")).toBeInViewport();
+      // POSTMERGE-01: «Portafolio» is listed once and opens the full V5B page.
+      await summary.click();
+      const portfolioLinks = menu.getByRole("link", { name: "Portafolio", exact: true });
+      await expect(portfolioLinks).toHaveCount(1);
+      await expect(portfolioLinks).toHaveAttribute("href", "/portafolio");
+      await portfolioLinks.click();
     } else {
       const nav = page.getByRole("navigation", { name: "Secciones de la página", exact: true });
       await nav.getByRole("link", { name: "Servicios" }).click();
       await expect(page).toHaveURL(/#servicios$/);
       await expect(page.locator("#servicios")).toBeInViewport();
+      // POSTMERGE-01: «Portafolio» opens the full V5B page, not the Home's preview section.
+      const portfolio = nav.getByRole("link", { name: "Portafolio", exact: true });
+      await expect(portfolio).toHaveAttribute("href", "/portafolio");
+      await portfolio.click();
     }
+    // The approved V5B page, with the interior header and footer, and no Home layer left behind.
+    await expect(page).toHaveURL(/\/portafolio$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("header[data-proposal]")).toHaveCount(1);
+    await expect(page.locator("footer[data-proposal]")).toHaveCount(1);
+    await expect(page.locator("[data-v6-root], [data-v6-product]")).toHaveCount(0);
+    // Back returns to the Home, intact.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/(#servicios)?$/);
+    await expect(page.locator("[data-v6-root]")).toHaveCount(1);
+    await expect(page.locator("header[data-proposal]")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Todo comienza con un clic.");
+    // The preview section stays on the Home, with its own link to the full page.
+    await expect(page.locator("section#portafolio")).toHaveCount(1);
+    await expect(page.locator("section#portafolio").getByRole("link", { name: "Ver el portafolio completo →" })).toHaveAttribute("href", "/portafolio");
+    // No navigation entry points at the preview anchor any more.
+    await expect(page.locator('[data-v6-root] header a[href="#portafolio"]')).toHaveCount(0);
   });
 
   test("navegación cliente / → /servicios → /portafolio y Atrás, sin cabeceras duplicadas ni menú abierto", async ({ page }, testInfo) => {

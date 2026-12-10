@@ -18,13 +18,24 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 // Section anchors keep the ids the previous Home exposed (/#servicios, /#portafolio,
 // /#metodologia, /#resenas, /#preguntas, /#conversemos); the prototype's own ids
 // (#material, #proceso, #contacto) live on the first visible block of each section.
+// NEXO-V6-POSTMERGE-01: «Portafolio» opens the full V5B page (/portafolio); the Home's
+// #portafolio section stays as a preview («Material») with its own link to the page.
 const navLinks = [
   ["#servicios", "Servicios"],
   ["#laboratorio", "Laboratorio"],
-  ["#portafolio", "Portafolio"],
+  ["/portafolio", "Portafolio"],
   ["#metodologia", "Proceso"],
   ["#conversemos", "Contacto"],
 ] as const;
+
+/**
+ * Every nav entry goes through the App Router, the in-page ones too. A native fragment
+ * link creates a history entry the router does not own: after Home → #servicios →
+ * /portafolio, Back changed the URL to /#servicios but left /portafolio on screen.
+ */
+function NavLink({ href, label }: { href: string; label: string }) {
+  return <Link href={href}>{label}</Link>;
+}
 
 // Site pages, offered in the mobile menu and the footer so the editorial Home keeps
 // every destination of the interior header and footer.
@@ -95,9 +106,7 @@ export function V6Nav({ variant }: { variant: V6Variant }) {
       </Link>
       <nav aria-label={sections} className={styles.navLinks}>
         {navLinks.map(([href, label]) => (
-          <a key={href} href={href}>
-            {label}
-          </a>
+          <NavLink key={href} href={href} label={label} />
         ))}
       </nav>
       <a className={`${styles.button} ${styles.navButton}`} href={QUOTE_URL} {...external}>
@@ -111,11 +120,12 @@ export function V6Nav({ variant }: { variant: V6Variant }) {
         </summary>
         <nav aria-label={`${sections}, menú`} className={styles.menuPanel}>
           {variant === "home" ? <p className={styles.menuGroup}>En esta página</p> : null}
-          {navLinks.map(([href, label]) => (
-            <a key={href} href={href}>
-              {label}
-            </a>
-          ))}
+          {/* On the Home, site pages are listed once, under «Páginas». */}
+          {navLinks
+            .filter(([href]) => variant !== "home" || !href.startsWith("/"))
+            .map(([href, label]) => (
+              <NavLink key={href} href={href} label={label} />
+            ))}
           {variant === "home" ? (
             <>
               <p className={styles.menuGroup}>Páginas</p>
