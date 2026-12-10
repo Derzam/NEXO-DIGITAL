@@ -19,7 +19,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 // /#metodologia, /#resenas, /#preguntas, /#conversemos); the prototype's own ids
 // (#material, #proceso, #contacto) live on the first visible block of each section.
 // NEXO-V6-POSTMERGE-01: «Portafolio» opens the full V5B page (/portafolio); the Home's
-// #portafolio section stays as a preview («Material») with its own link to the page.
+// #portafolio section stays as a preview («Proyectos destacados», NEXO-V6-P3) with its own link to the page.
 const navLinks = [
   ["#servicios", "Servicios"],
   ["#laboratorio", "Laboratorio"],
@@ -195,20 +195,6 @@ export function V6Hero() {
           </Link>
         </div>
       </div>
-      <ul className={styles.strip} data-v6-avoid="strip" aria-label="Datos del estudio">
-        <li>
-          <span className={styles.label}>01 · Base</span> Ecuador
-        </li>
-        <li>
-          <span className={styles.label}>02 · Hacemos</span> Web · Software · Apps · IA
-        </li>
-        <li>
-          <span className={styles.label}>03 · Este sitio</span> Next.js + pruebas automáticas
-        </li>
-        <li>
-          <span className={styles.label}>04 · Cotización</span> Por WhatsApp, sin envío automático
-        </li>
-      </ul>
     </section>
   );
 }
@@ -219,7 +205,7 @@ const serviceRows = [
   { label: "Apps", slugs: ["aplicaciones-moviles"] },
   { label: "Automatización", slugs: ["automatizacion"] },
   { label: "IA", slugs: ["inteligencia-artificial"] },
-  { label: "Base técnica", slugs: ["integraciones", "auditoria-qa", "seo"] },
+  { label: "Complementos", slugs: ["integraciones", "auditoria-qa", "seo"] },
 ] as const;
 
 export function V6Services() {
@@ -233,8 +219,8 @@ export function V6Services() {
             Lo que imaginas, <Em>lo construimos.</Em>
           </h2>
           <p className={styles.lede} data-v6-r="">
-            Un mismo equipo para la página, el sistema, la app y el flujo que los conecta. Cada servicio tiene su
-            alcance, sus entregables y su página.
+            Un mismo equipo para la página, el sistema, la app y el flujo que los conecta, con un alcance y unos
+            entregables definidos para cada servicio.
           </p>
         </div>
         <ul className={styles.rows} aria-label="Servicios">
@@ -278,7 +264,7 @@ export function V6Lab() {
           Mira cómo <Em>toma forma.</Em>
         </h2>
         <p className={styles.lede}>
-          Elige una variante: el trazo, su nombre y los tres datos cambian juntos. Los datos describen este mismo
+          Elige una variante y mira cómo cambia su estructura. Los datos de cada una corresponden a este mismo
           sitio, no a un cliente.
         </p>
       </div>
@@ -328,13 +314,12 @@ export function V6Material() {
     >
       <div className={styles.split} id="material">
         <div className={styles.splitHead}>
-          <Kicker n="04">Material</Kicker>
+          <Kicker n="04">Proyectos destacados</Kicker>
           <h2 id="v6-material-title" className={styles.h2} data-v6-r="">
-            Referencias reales, <Em>dichas como son.</Em>
+            Transformamos ideas en <Em>soluciones digitales.</Em>
           </h2>
           <p className={styles.lede} data-v6-r="">
-            Aplicaciones, sistemas y sitios web desarrollados por el estudio. Sin clientes inventados ni
-            métricas de resultados.
+            Explora algunos de los proyectos desarrollados por Nexo Digital Studio.
           </p>
           <p className={styles.more}>
             <Link className={styles.textLink} href="/portafolio">
@@ -342,7 +327,7 @@ export function V6Material() {
             </Link>
           </p>
         </div>
-        <ul className={styles.rows} aria-label="Referencias del portafolio">
+        <ul className={styles.rows} aria-label="Proyectos destacados">
           {homeReferences.map((project) => (
             <li key={project.id} className={styles.row} data-v6-r="" data-v6-project={project.id}>
               <span className={styles.rowLabel}>{project.label}</span>
@@ -388,12 +373,17 @@ export function V6Material() {
   );
 }
 
-const measures = [
-  ["Anchos de pantalla verificados en esta página", "7"],
-  ["Motores de navegador en las pruebas", "3"],
-  ["Etapas de trabajo", String(processSteps.length)],
-  ["Familias tipográficas en esta página", "2"],
-  ["Nivel de accesibilidad objetivo", "WCAG 2.1 AA"],
+/**
+ * NEXO-V6-P3: principios de trabajo del estudio, en lugar de las antiguas medidas
+ * técnicas de la página. Son compromisos de método, no certificaciones ni métricas.
+ */
+const standards = [
+  ["Alto rendimiento", "Experiencias optimizadas para una navegación rápida."],
+  ["Seguridad", "Buenas prácticas de protección de sistemas e información."],
+  ["Diseño adaptable", "Interfaces pensadas para distintos dispositivos."],
+  ["Escalabilidad", "Soluciones preparadas para evolucionar."],
+  ["Accesibilidad", "Experiencias digitales claras e inclusivas."],
+  ["Ingeniería de software", "Arquitectura sólida y código mantenible."],
 ] as const;
 
 export function V6Process() {
@@ -401,7 +391,7 @@ export function V6Process() {
     <section id="metodologia" className={styles.section} data-motion="off" aria-labelledby="v6-process-title">
       <div className={styles.split} id="proceso">
         <div className={styles.splitHead}>
-          <Kicker n="05">Proceso y capacidades</Kicker>
+          <Kicker n="05">Proceso de trabajo</Kicker>
           <h2 id="v6-process-title" className={styles.h2} data-v6-r="">
             Un camino claro, <Em>sin atajos.</Em>
           </h2>
@@ -422,22 +412,39 @@ export function V6Process() {
           ))}
         </ol>
       </div>
-      <div className={styles.split}>
-        <div className={styles.splitHead}>
-          <h3 className={styles.h3} data-v6-r="">
-            Medidas de esta página
-          </h3>
-          <p className={styles.small}>Comprobables en el repositorio y en sus pruebas automáticas.</p>
-        </div>
-        <dl className={styles.measures}>
-          {measures.map(([label, value]) => (
-            <div key={label} className={styles.measure} data-v6-r="">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+    </section>
+  );
+}
+
+export function V6Standards() {
+  return (
+    <section
+      id="estandares"
+      className={styles.section}
+      data-v6-section="standards"
+      data-motion="off"
+      aria-labelledby="v6-standards-title"
+    >
+      <div className={styles.standardsHead}>
+        <Kicker n="—">Nuestros estándares de desarrollo</Kicker>
+        <h2 id="v6-standards-title" className={styles.h2} data-v6-r="">
+          Diseñamos para destacar. <Em>Desarrollamos para durar.</Em>
+        </h2>
+        <p className={styles.lede} data-v6-r="">
+          Cada proyecto combina diseño, ingeniería y atención a los detalles.
+        </p>
       </div>
+      <ol className={styles.standards} aria-label="Nuestros estándares de desarrollo">
+        {standards.map(([title, text], index) => (
+          <li key={title} className={styles.standard} data-v6-r="" data-v6-standard="">
+            <span className={styles.standardN} aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h3 className={styles.standardTitle}>{title}</h3>
+            <p className={styles.standardText}>{text}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -543,8 +550,8 @@ export function V6Close({ variant }: { variant: V6Variant }) {
             Tu siguiente proyecto <Em>empieza aquí.</Em>
           </h2>
           <p className={styles.small} data-v6-r="">
-            Cotización sin compromiso. El mensaje de WhatsApp se abre para que lo revises; no se envía
-            automáticamente.
+            Cotización sin compromiso. Abrimos WhatsApp con tu mensaje listo para que lo revises y decidas
+            enviarlo.
           </p>
         </div>
         <div className={styles.closeActions}>

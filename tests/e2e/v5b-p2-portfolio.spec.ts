@@ -163,7 +163,7 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
     await expect(slide.getByRole("button", { name: "Abrir la vista 3D de LlevaKí Negocios" })).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("Home → Portafolio → Home: la sección Material resume y enlaza referencias", async ({ page }) => {
+  test("Home → Portafolio → Home: «Proyectos destacados» resume y enlaza referencias", async ({ page }) => {
     await page.goto("/");
     const material = page.locator("section#portafolio");
     await expect(material.locator("[data-v6-project]")).toHaveCount(6);

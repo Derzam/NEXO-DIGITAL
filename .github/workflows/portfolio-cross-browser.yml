@@ -15,6 +15,7 @@ on:
       - "src/components/v6/**"
       - "tests/e2e/nexo-v6-prototype.spec.ts"
       - "tests/e2e/nexo-v6-home.spec.ts"
+      - "tests/e2e/nexo-v6-p3-commercial.spec.ts"
       - "src/app/page.tsx"
       - "src/components/proposal/review-form.tsx"
       - "playwright.browsers.config.ts"

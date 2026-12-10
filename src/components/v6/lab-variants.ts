@@ -1,8 +1,8 @@
 /**
  * Fuente única del Laboratorio digital de /v6. Cada variante gobierna, a la vez,
  * el trazo del único <path> principal, su grosor, el nombre y los tres datos.
- * Los datos describen este sitio y su repositorio (pruebas, Supabase, WhatsApp);
- * no son métricas de clientes ni resultados comerciales.
+ * Los datos describen este mismo sitio (NEXO-V6-P3: redactados para clientes, sin
+ * jerga de pruebas); no son métricas de clientes ni resultados comerciales.
  */
 export type LabLabel = { x: number; y: number; text: string };
 
@@ -38,9 +38,9 @@ export const labVariants: readonly LabVariant[] = [
     ].join(" "),
     labels: [],
     facts: [
-      "Esta página se prueba en 7 anchos de pantalla, de 375 a 1920 px.",
-      "La accesibilidad se revisa con axe frente a WCAG 2.1 AA.",
-      "Se valida en tres motores: Chromium, Firefox y WebKit.",
+      "Se adapta a 7 anchos de pantalla, del teléfono de 375 px al monitor de 1920 px.",
+      "Su accesibilidad se revisa frente a las pautas WCAG 2.1 AA.",
+      "Funciona en los motores de Chrome, Firefox y Safari.",
     ],
   },
   {
@@ -60,9 +60,9 @@ export const labVariants: readonly LabVariant[] = [
     ].join(" "),
     labels: [],
     facts: [
-      "El panel de administración de este sitio exige inicio de sesión.",
+      "El panel de administración exige inicio de sesión.",
       "Las reseñas solo se publican después de una moderación.",
-      "La base de datos aplica políticas de seguridad por fila (RLS).",
+      "La base de datos controla el acceso registro por registro.",
     ],
   },
   {
@@ -87,7 +87,7 @@ export const labVariants: readonly LabVariant[] = [
     ],
     facts: [
       "Entrada: el formulario de contacto ordena tu solicitud.",
-      "Proceso: cada reseña se valida en el servidor antes de guardarse.",
+      "Proceso: cada reseña se valida antes de guardarse.",
       "Acción: WhatsApp se abre con el mensaje listo y tú decides enviarlo.",
     ],
   },
