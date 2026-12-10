@@ -17,7 +17,7 @@ test.describe("NDS-V5B portafolio editorial", () => {
     await expect(hero.getByText("Diseñamos y desarrollamos sitios web, plataformas y soluciones de software", { exact: false })).toBeVisible();
     // Solo el hero queda libre de maquetas. El carrusel conserva sus referencias visuales.
     await expect(hero.locator("figure, img")).toHaveCount(0);
-    await expect(hero.getByRole("navigation", { name: "Índice del portafolio" }).getByRole("link")).toHaveCount(8);
+    await expect(hero.getByRole("navigation", { name: "Índice del portafolio" }).getByRole("link")).toHaveCount(9);
 
     const explore = hero.getByRole("link", { name: "Explorar proyectos" });
     const contact = hero.getByRole("link", { name: "Cuéntanos tu idea" });
@@ -41,7 +41,7 @@ test.describe("NDS-V5B portafolio editorial", () => {
   test("el índice del hero lleva a cada referencia", async ({ page }) => {
     await page.goto("/portafolio");
     const index = page.getByRole("navigation", { name: "Índice del portafolio" });
-    await expect(index.getByRole("link")).toHaveCount(8);
+    await expect(index.getByRole("link")).toHaveCount(9);
     // El anclaje histórico #proyecto-llevaki se conserva para LlevaKí App Delivery.
     await index.getByRole("link", { name: /LlevaKí App Delivery/ }).click();
     await expect(page).toHaveURL(/#proyecto-llevaki$/);
@@ -52,8 +52,8 @@ test.describe("NDS-V5B portafolio editorial", () => {
     await page.goto("/portafolio");
     const carousel = page.getByRole("region", { name: "Referencias del portafolio" });
     const slides = carousel.locator("article");
-    await expect(slides).toHaveCount(8);
-    for (const name of ["ORVENTI", "LlevaKí App Delivery", "LlevaKí Rider", "LlevaKí Negocios", "Mouly Inventarios", "Centro Psicológico Dharma", "Sweets by Kate", "Estudio conceptual"])
+    await expect(slides).toHaveCount(9);
+    for (const name of ["ORVENTI", "LlevaKí App Delivery", "LlevaKí Rider", "LlevaKí Negocios", "LlevaKí Sitio web", "Mouly Inventarios", "Centro Psicológico Dharma", "Sweets by Kate", "Estudio conceptual"])
       await expect(carousel.getByRole("heading", { name, exact: true })).toBeAttached();
 
     const counter = page.locator("#proyectos [aria-live='polite']");
@@ -62,7 +62,7 @@ test.describe("NDS-V5B portafolio editorial", () => {
     const next = page.getByRole("button", { name: "Referencia siguiente" });
     await expect(previous).toBeDisabled();
 
-    await expect(counter).toContainText("08");
+    await expect(counter).toContainText("09");
     await page.getByRole("button", { name: "02 LlevaKí App Delivery" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "02 LlevaKí App Delivery" })).toHaveAttribute("aria-current", "true");
@@ -71,7 +71,7 @@ test.describe("NDS-V5B portafolio editorial", () => {
     await expect(counter).toContainText("LlevaKí Rider");
     await page.keyboard.press("ArrowLeft");
     await expect(counter).toContainText("LlevaKí App Delivery");
-    await page.getByRole("button", { name: "07 Sweets by Kate" }).focus();
+    await page.getByRole("button", { name: "08 Sweets by Kate" }).focus();
     await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowRight");
     await expect(counter).toContainText("Estudio conceptual");

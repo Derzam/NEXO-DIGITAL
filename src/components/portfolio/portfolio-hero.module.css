@@ -464,7 +464,7 @@
   border-radius: 6px;
 }
 
-/* NEXO-V5B-P2: ocho referencias. Las apps de LlevaKí comparten prefijo atenuado. */
+/* NEXO-V5B-P2: nueve referencias. Las piezas de LlevaKí comparten prefijo atenuado. */
 .indexFamily {
   color: #c3cfdf;
   font-weight: 600;
@@ -496,7 +496,7 @@
     margin-top: 28px;
   }
 
-  /* NEXO-V5B-P2: STUDIO encabeza el índice y las ocho referencias se reparten en columnas */
+  /* NEXO-V5B-P2: STUDIO encabeza el índice y las nueve referencias se reparten en columnas */
   .index {
     margin-top: 44px;
     padding-top: 24px;
@@ -521,12 +521,12 @@
 
 @media (min-width: 900px) and (max-width: 1199px) {
   .index ol {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 22px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
   }
 }
 
-/* Tablet horizontal (p. ej. 1024 × 768): con ocho referencias el índice permanece en el flujo, bajo la propuesta */
+/* Tablet horizontal (p. ej. 1024 × 768): con nueve referencias el índice permanece en el flujo, bajo la propuesta */
 @media (min-width: 900px) and (max-width: 1199px) and (min-aspect-ratio: 5/4) {
   .first {
     font-size: 26cqw;
@@ -688,8 +688,8 @@
   }
 
   /*
-   * NEXO-V5B-P2: STUDIO conserva su lugar junto a NEXO; las ocho referencias pasan
-   * a una rejilla de 4 × 2 bajo DIGITAL, a la derecha de la propuesta, sin tocar
+   * NEXO-V5B-P2: STUDIO conserva su lugar junto a NEXO; las nueve referencias pasan
+   * a una rejilla de 3 × 3 bajo DIGITAL, a la derecha de la propuesta, sin tocar
    * la tipografía monumental. La caja del índice no intercepta el puntero.
    */
   .index {
@@ -718,8 +718,8 @@
     left: 0;
     right: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: calc(22 * var(--u));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: calc(28 * var(--u));
     pointer-events: auto;
   }
 
@@ -746,6 +746,22 @@
 @media (min-width: 1200px) and (max-height: 760px) {
   .stage {
     height: 680px;
+  }
+
+  /* Pantallas bajas: las tres filas del índice caben en el hero; la categoría queda para lectores de pantalla */
+  .indexCategory {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .index a {
+    min-height: 44px;
+    align-items: center;
+    padding-block: 6px;
   }
 }
 

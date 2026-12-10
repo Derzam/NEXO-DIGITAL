@@ -136,7 +136,7 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     for (const id of ["orventi", "llevaki", "mouly-inventarios", "centro-psicologico-dharma", "sweets-by-kate", "estudio-conceptual"]) {
       await expect(page.locator(`[data-v6-project='${id}']`).getByRole("link")).toHaveAttribute("href", `/portafolio#proyecto-${id}`);
     }
-    await expect(page.locator("[data-v6-project='llevaki']")).toContainText("App Delivery, Rider y Negocios");
+    await expect(page.locator("[data-v6-project='llevaki']")).toContainText("App Delivery, Rider, Negocios y Sitio web");
     await expect(page.locator("[data-v6-project='estudio-conceptual']")).toContainText("no es un cliente ni un producto entregado");
 
     const hrefs = await page.locator("[data-v6-root] a[href^='/']").evaluateAll((links) =>

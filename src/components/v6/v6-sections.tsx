@@ -304,9 +304,9 @@ const homeReferences = (() => {
       const apps = portfolioProjects.filter((item) => item.family === project.family);
       rows.push({
         id: project.id,
-        label: "Aplicaciones móviles",
+        label: "Apps y sitio web",
         name: `Ecosistema ${project.family}`,
-        text: `${apps.map((app) => app.shortName ?? app.name).join(", ").replace(/, ([^,]*)$/, " y $1")}: pedidos, repartidores y gestión de comercios.`,
+        text: `${apps.map((app) => app.shortName ?? app.name).join(", ").replace(/, ([^,]*)$/, " y $1")}: pedidos, repartidores, gestión de comercios y presencia web.`,
         note: project.nature.split(" · ")[0],
       });
       continue;

@@ -93,7 +93,7 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
     await page.goto("/portafolio");
     await page.locator("#proyectos").scrollIntoViewIfNeeded();
     const counter = page.locator("#proyectos [aria-live='polite']");
-    const dots = ["01 ORVENTI", "02 LlevaKí App Delivery", "06 Centro Psicológico Dharma", "08 Estudio conceptual"];
+    const dots = ["01 ORVENTI", "02 LlevaKí App Delivery", "07 Centro Psicológico Dharma", "09 Estudio conceptual"];
     for (let i = 0; i < 7; i += 1) await page.getByRole("button", { name: dots[i % dots.length] }).click();
     await page.getByRole("button", { name: dots[1] }).click();
     await expect(counter).toContainText("LlevaKí");

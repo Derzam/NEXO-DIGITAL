@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 /**
- * NEXO-V5B-P2: catálogo ampliado a ocho referencias, variantes de presentación,
+ * NEXO-V5B-P2: catálogo ampliado a nueve referencias, variantes de presentación,
  * filtros por categoría, anclajes, CTA verificados, privacidad de recursos y
  * recorrido Home → Portafolio → Home.
  */
@@ -16,6 +16,7 @@ const CATALOG = [
   { id: "llevaki", name: "LlevaKí App Delivery", presentation: "mobile-app", filter: "apps", image: "llevaki-delivery.webp" },
   { id: "llevaki-rider", name: "LlevaKí Rider", presentation: "mobile-app", filter: "apps", image: "llevaki-rider.webp" },
   { id: "llevaki-negocios", name: "LlevaKí Negocios", presentation: "mobile-app", filter: "apps", image: "llevaki-negocios.webp" },
+  { id: "llevaki-web", name: "LlevaKí Sitio web", presentation: "website", filter: "sitios-web", image: "llevaki-web.webp" },
   { id: "mouly-inventarios", name: "Mouly Inventarios", presentation: "mobile-app", filter: "apps", image: "mouly-inventarios.webp" },
   { id: "centro-psicologico-dharma", name: "Centro Psicológico Dharma", presentation: "website", filter: "sitios-web", image: "centro-psicologico-dharma.webp" },
   { id: "sweets-by-kate", name: "Sweets by Kate", presentation: "website", filter: "sitios-web", image: "sweets-by-kate.webp" },
@@ -27,17 +28,17 @@ const visibleSlides = (page: Page) => page.locator("#proyectos article:not([hidd
 const noHorizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
-  test("ocho referencias: 4 apps, 2 sitios web, 1 sistema y 1 concepto, con su captura correcta", async ({ page }) => {
+  test("nueve referencias: 4 apps, 3 sitios web, 1 sistema y 1 concepto, con su captura correcta", async ({ page }) => {
     await page.goto("/portafolio");
     const slides = page.locator("#proyectos article");
-    await expect(slides).toHaveCount(8);
+    await expect(slides).toHaveCount(9);
     const count = (presentation: string) => page.locator(`#proyectos article[data-presentation='${presentation}']`).count();
     expect(await count("mobile-app")).toBe(4);
-    expect(await count("website")).toBe(2);
+    expect(await count("website")).toBe(3);
     expect(await count("desktop-system")).toBe(1);
     expect(await count("concept")).toBe(1);
-    // Siete referencias tecnológicas con captura y una exploración conceptual sin ella.
-    expect(await page.locator("#proyectos article:has(img)").count()).toBe(7);
+    // Ocho referencias tecnológicas con captura y una exploración conceptual sin ella.
+    expect(await page.locator("#proyectos article:has(img)").count()).toBe(8);
 
     for (const project of CATALOG) {
       const slide = page.locator(`#proyecto-${project.id}`);
@@ -66,7 +67,7 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
 
     const cases = [
       ["Aplicaciones móviles", 4, "LlevaKí App Delivery"],
-      ["Sitios web", 2, "Centro Psicológico Dharma"],
+      ["Sitios web", 3, "LlevaKí Sitio web"],
       ["Sistemas empresariales", 1, "ORVENTI"],
       ["Conceptos", 1, "Estudio conceptual"],
     ] as const;
@@ -88,8 +89,8 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
     await page.getByRole("button", { name: "Referencia siguiente" }).click();
     await expect(counter(page)).toContainText("LlevaKí Rider");
     await all.click();
-    await expect(visibleSlides(page)).toHaveCount(8);
-    await expect(counter(page)).toContainText("de 08");
+    await expect(visibleSlides(page)).toHaveCount(9);
+    await expect(counter(page)).toContainText("de 09");
     await expect(counter(page)).toContainText("ORVENTI");
   });
 
@@ -97,11 +98,11 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
     await page.goto("/portafolio");
     const filters = page.getByRole("group", { name: "Filtrar referencias por categoría" });
     await filters.getByRole("button", { name: /^Sitios web/ }).click();
-    await expect(visibleSlides(page)).toHaveCount(2);
+    await expect(visibleSlides(page)).toHaveCount(3);
     await page.locator("[data-pf-hero]").getByRole("link", { name: /Mouly Inventarios/ }).click();
     await expect(page).toHaveURL(/#proyecto-mouly-inventarios$/);
     await expect(filters.getByRole("button", { name: /^Todos/ })).toHaveAttribute("aria-pressed", "true");
-    await expect(visibleSlides(page)).toHaveCount(8);
+    await expect(visibleSlides(page)).toHaveCount(9);
     await expect(counter(page)).toContainText("Mouly Inventarios");
     await expect(page.getByRole("heading", { name: "Mouly Inventarios", exact: true })).toBeInViewport();
   });
@@ -114,7 +115,7 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
     }
     await page.goto("/portafolio");
     const links = page.getByRole("navigation", { name: "Índice del portafolio" }).getByRole("link");
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(9);
     for (const [index, project] of CATALOG.entries()) await expect(links.nth(index)).toHaveAttribute("href", `#proyecto-${project.id}`);
   });
 
@@ -136,6 +137,9 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
     await expect(site).toHaveAttribute("target", "_blank");
     await expect(site).toHaveAttribute("rel", "noopener noreferrer");
     await expect(dharma.getByRole("link", { name: /Solicitar un sitio web similar/ })).toHaveAttribute("href", whatsapp);
+    const llevakiWeb = page.locator("#proyecto-llevaki-web");
+    await expect(llevakiWeb.getByRole("link", { name: /^Visitar sitio web/ })).toHaveAttribute("href", "https://llevaki.com");
+    await expect(llevakiWeb.getByRole("link", { name: /Solicitar un sitio web similar/ })).toHaveAttribute("href", whatsapp);
     // Sin dominio de producción verificado, Sweets by Kate no enlaza a ningún sitio externo.
     await expect(page.locator("#proyecto-sweets-by-kate a[href^='http']:not([href^='https://wa.me'])")).toHaveCount(0);
     // Sin previsualizaciones ni dominios de prueba.
@@ -187,9 +191,9 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
 test.describe("NEXO-V5B-P2 sin JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("las ocho referencias quedan disponibles y los filtros no se muestran", async ({ page }) => {
+  test("las nueve referencias quedan disponibles y los filtros no se muestran", async ({ page }) => {
     await page.goto("/portafolio");
-    await expect(page.locator("#proyectos article")).toHaveCount(8);
+    await expect(page.locator("#proyectos article")).toHaveCount(9);
     await expect(page.locator("#proyectos article[hidden]")).toHaveCount(0);
     await expect(page.locator("[data-pf-filters]")).toBeHidden();
     await expect(page.locator("#proyecto-sweets-by-kate").getByRole("heading", { name: "Sweets by Kate" })).toBeAttached();
@@ -206,6 +210,7 @@ test.describe("NEXO-V5B-P2 privacidad de recursos públicos", () => {
       "llevaki-delivery.webp",
       "llevaki-negocios.webp",
       "llevaki-rider.webp",
+      "llevaki-web.webp",
       "llevaki.webp",
       "mouly-inventarios.webp",
       "orventi.webp",

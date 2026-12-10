@@ -33,7 +33,7 @@ function ActionLink({ action, className }: { action: ResolvedAction; className: 
 
 /**
  * Carrusel de referencias. Sin JavaScript es una fila desplazable con
- * scroll-snap (táctil y teclado nativos) que muestra las ocho referencias; con
+ * scroll-snap (táctil y teclado nativos) que muestra todas las referencias; con
  * JavaScript añade filtros por categoría, controles, indicadores y flechas del
  * teclado. No avanza solo. Las referencias filtradas siguen en el HTML para que
  * los anclajes directos (#proyecto-…) funcionen: si apuntan a una referencia
