@@ -49,26 +49,29 @@ export function k0Pose(aspect: number): K0 | null {
  * stylesheet: no DOM attribute changes, so hydration sees the exact server markup.
  * It keeps K0 in sync with font swaps and resizes until the controller takes over
  * (window.__v6K0.done), and shows the product only once the web fonts have settled,
- * so a late font swap cannot nudge a product already on screen. Without support it
- * does nothing and the controller shows
- * the product at hydration, as in R1.
+ * so a late font swap cannot nudge a product already on screen. It only rewrites the
+ * sheet when the rule changes and never hides the product again once shown, so font
+ * events that a rewrite may trigger (WebKit re-checks failed local() fallbacks on
+ * restyle) cannot feed back into another rewrite. Without support it does nothing
+ * and the controller shows the product at hydration, as in R1.
  */
 export function productBootScript(): string {
   return `(function(){try{
-var w=window,d=document;
+var w=window,d=document,f=d.fonts;
 if(!w.matchMedia||w.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 if(typeof CSSStyleSheet!=="function"||!("adoptedStyleSheets" in d)||!CSSStyleSheet.prototype.replaceSync)return;
 var A=${PRODUCT_ASPECT};var pose=(${k0Pose.toString()});
 var sheet=new CSSStyleSheet();d.adoptedStyleSheets=d.adoptedStyleSheets.concat([sheet]);
-var state={done:false,sheet:sheet,update:null};
-function up(){if(state.done)return;var p=pose(A);if(!p){sheet.replaceSync("");return;}
+var state={done:false,sheet:sheet,update:null},last="",settled=!f,frame=0;
+function up(){if(state.done)return;var p=pose(A),css="";
+if(p){if(!settled&&f.status==="loaded")settled=true;
 var y=p.y-w.scrollY,s=p.w,h=s*A;
 if(p.desktop){var t=Math.abs(p.r)*Math.PI/180;y=Math.max(y,72+s*(A*Math.cos(t)+Math.sin(t))/2);}
-var ready=!d.fonts||d.fonts.status==="loaded";
-sheet.replaceSync("[data-v6-product][data-v6-product]{visibility:"+(ready?"visible":"hidden")+";width:"+s.toFixed(1)+"px;height:"+h.toFixed(1)+"px;transform:translate3d("+(p.x-s/2).toFixed(1)+"px,"+(y-h/2).toFixed(1)+"px,0) rotate("+p.r+"deg)}");}
+css="[data-v6-product][data-v6-product]{visibility:"+(settled?"visible":"hidden")+";width:"+s.toFixed(1)+"px;height:"+h.toFixed(1)+"px;transform:translate3d("+(p.x-s/2).toFixed(1)+"px,"+(y-h/2).toFixed(1)+"px,0) rotate("+p.r+"deg)}";}
+if(css!==last){last=css;sheet.replaceSync(css);}}
+function later(){if(!frame)frame=w.requestAnimationFrame(function(){frame=0;up();});}
 state.update=up;w.__v6K0=state;up();
-if(d.fonts&&d.fonts.addEventListener){d.fonts.addEventListener("loading",up);d.fonts.addEventListener("loadingdone",up);d.fonts.addEventListener("loadingerror",up);}
-if(d.fonts&&d.fonts.ready)d.fonts.ready.then(up);
+if(f){if(f.ready)f.ready.then(function(){settled=true;later();});if(f.addEventListener)f.addEventListener("loadingdone",later);}
 w.addEventListener("resize",up);w.addEventListener("scroll",up,{passive:true});
 }catch(e){}})();`;
 }

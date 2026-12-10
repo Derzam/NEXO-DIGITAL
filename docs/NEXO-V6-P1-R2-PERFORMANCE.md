@@ -2,7 +2,7 @@
 
 **Rama:** `feat/nds-v6-beyond-the-click` · **PR:** Draft #26 · **Fecha:** 2026-12-10 · **Base:** R1 (`03aba8f`, informe `docs/NEXO-V6-P1-R1-REPORT.md`)
 
-R2 adelanta la primera pintura del ratón premium sin cambiar nada visible: el ratón llega en el HTML del servidor y se coloca en K0 antes de que React hidrate. El LCP mediano de escritorio con red lenta baja de **2,52 s a 2,22 s** (−0,29 s) en 1440×900, con el mismo resultado en 1920 y 1024. Las capturas de R1 y R2 son **idénticas píxel a píxel** en los 13 estados comparados.
+R2 adelanta la primera pintura del ratón premium sin cambiar nada visible: el ratón llega en el HTML del servidor y se coloca en K0 antes de que React hidrate. El LCP mediano de escritorio con red lenta baja de **2,52 s a 2,22 s** (−0,30 s) en 1440×900, con el mismo resultado en 1920 y 1024. Las capturas de R1 y R2 son **idénticas píxel a píxel** en los 13 estados comparados.
 
 No cambian la Home, el ratón (`nexo-v6-mouse-premium.webp`, md5 `b62f6d63…4d54e`), el Digital Lab, la tipografía, la paleta, los espaciados ni las dependencias.
 
@@ -74,7 +74,8 @@ El `<img>` del ratón solo existía en el cliente: el componente devolvía `null
 | **`<img>` en el HTML del servidor + script de arranque en línea que lo coloca en K0 antes de hidratar** | LCP 1440: 2516 → 2220 ms. El `<img>` existe a los ~1,1 s y se pinta en cuanto termina la descarga. | **Adoptada** |
 | `fetchPriority="high"` en el `<img>`, además del `preload` | Sin mejora en escritorio, donde el `preload` ya es de prioridad alta. En móvil el WebP compite con el JS (la hidratación pasa de 2463 a 2784 ms). | Descartada |
 | `fetchPriority="low"` en el `<img>` | Escritorio igual: el `preload` de prioridad alta sigue mandando y hay una sola descarga. En móvil la hidratación se retrasa algo menos (2652 ms). | **Adoptada** |
-| Mostrar el ratón solo cuando las fuentes han cargado | Evita un salto ocasional de 2 px en 768 px cuando la fuente llegaba después del ratón (1 de cada ~20 cargas en red rápida). Con red lenta las fuentes llegan a ~1,2 s y el ratón a ~2,2 s, así que no cuesta LCP. | **Adoptada** |
+| Mostrar el ratón solo cuando las fuentes han cargado (`document.fonts.ready`) | Evita un salto ocasional de 2 px en 768 px cuando la fuente llegaba después del ratón (1 de cada ~20 cargas en red rápida). Con red lenta las fuentes llegan a ~1,2 s y el ratón a ~2,2 s, así que no cuesta LCP. | **Adoptada** |
+| Reescribir la hoja solo cuando cambia la regla y no volver a ocultar el ratón una vez visible | En WebKit (CI, primer push `9e9bb30`) el ratón aparecía en K0, pero la página no llegaba a hidratar (ni el controlador ni el Lab arrancaban). La causa más probable es un bucle: el script escuchaba `loading`/`loadingerror` de `document.fonts` y reescribía la hoja en cada evento, alternando oculto y visible, y cada reescritura provoca un reestilo en el que se vuelven a comprobar las fuentes de respaldo `local()` que fallan (por ejemplo «Courier Prime Fallback», que en Linux no tiene Arial). WebKit no se puede ejecutar en este entorno, así que la hipótesis se reprodujo en Chromium simulando esos eventos y la corrección se valida en CI (§9). Ahora se escucha solo `loadingdone`, agrupado por rAF, y la hoja se reescribe 2 veces por carga, frente a 5 antes en Chromium y 87 en la simulación. | **Adoptada** |
 | Deslizamiento de 320 ms si hubo scroll antes de hidratar | Antes, si el visitante hacía scroll en esa ventana, el ratón saltaba hasta 309 px al hidratar. Ahora se desliza en ~20 frames (≤ 59 px por frame). | **Adoptada** |
 | Clase en `<html>` o atributo en el `<img>` desde el script | Provocaría una diferencia de hidratación entre el HTML del servidor y el del cliente. | Descartada en diseño |
 | Segunda imagen estática que se intercambia al hidratar | Prohibido por el brief: duplicaría el recurso y ocultaría la transición. | No se intentó |
@@ -100,7 +101,7 @@ El `<img>` del ratón solo existía en el cliente: el componente devolvía `null
 **Cómo funciona el script de arranque**
 1. No hace nada si hay movimiento reducido o si el navegador no soporta hojas construibles. En ese caso el controlador muestra el ratón al hidratar, como en R1.
 2. Crea una hoja de estilos construible (`document.adoptedStyleSheets`) con la pose K0: ancho, alto y `transform`, incluido el límite bajo la nav en escritorio. **No toca el DOM**, por lo que React hidrata exactamente el HTML del servidor.
-3. Recalcula al cargar las fuentes, al redimensionar y al hacer scroll, y deja el ratón oculto mientras haya fuentes cargando.
+3. Recalcula al terminar de cargar las fuentes, al redimensionar y al hacer scroll, y deja el ratón oculto hasta que `document.fonts.ready` se resuelve. Solo reescribe la hoja cuando la regla cambia y, una vez visible, no vuelve a ocultarlo.
 4. Al hidratar, el controlador aplica sus estilos en línea con la misma pose y elimina la hoja (`window.__v6K0.done = true`). Si el visitante ya hizo scroll, desliza el ratón 320 ms hasta su posición.
 
 ## 5. Web Vitals
@@ -109,21 +110,21 @@ Mismo método que en §1, con 5 muestras por configuración (`diag-final.json`).
 
 | Config | Métrica | R1 | R2 | Δ |
 | --- | --- | --- | --- | --- |
-| **1440×900** | LCP mediano [mín–máx], σ | 2516 [2496–2536], σ 14 | **2224 [2208–2244], σ 13** | **−292 ms** |
-| | Ratón visible | 2509 | 2199 | −310 |
-| | `<img>` en el DOM | 2488 | 1108 | −1380 |
-| | Hidratación | 2488 | 2491 | = |
-| | FCP | 1148 | 1224 | +76 (dentro de la variación, σ 30–53) |
-| | CLS máx | 0,0043 | 0,0035 | ✅ |
+| **1440×900** | LCP mediano [mín–máx], σ | 2516 [2496–2536], σ 14 | **2216 [2204–2236], σ 11** | **−300 ms** |
+| | Ratón visible | 2509 | 2193 | −316 |
+| | `<img>` en el DOM | 2488 | 1103 | −1385 |
+| | Hidratación | 2488 | 2473 | = |
+| | FCP | 1148 | 1216 | +68 (dentro de la variación de R1, σ 53) |
+| | CLS máx | 0,0043 | 0 | ✅ |
 | | Tareas largas | 0 (52 ms en 1/5) | 0 | ✅ |
-| **1920×1080** | LCP | 2492 [2484–2508] | **2212 [2140–2232]** | **−280 ms** |
-| | CLS máx | 0 | 0,0035 | ✅ |
-| **1024×768** | LCP | 2500 [2484–2520] | **2228 [2212–2232]** | **−272 ms** |
-| | CLS máx | 0,0058 | 0 | ✅ |
-| **390×844, CPU ×4** | LCP (párrafo del hero) | 1228 [1188–1316] | **1212 [1132–1300]** | = |
-| | Ratón visible | 2935 | **2528** | −407 |
-| | Hidratación | 2463 | 2652 | **+189** |
-| | Tareas largas, total mediano | 234 | 206 | = (mismo patrón; ver §10) |
+| **1920×1080** | LCP | 2492 [2484–2508] | **2216 [2200–2220]** | **−276 ms** |
+| | CLS máx | 0 | 0,0029 | ✅ |
+| **1024×768** | LCP | 2500 [2484–2520] | **2204 [2164–2212]** | **−296 ms** |
+| | CLS máx | 0,0058 | 0,0083 | ✅ (≤ 0,05; el ratón es `fixed` y no cuenta) |
+| **390×844, CPU ×4** | LCP (párrafo del hero) | 1228 [1188–1316] | **1160 [1132–1180]** | = |
+| | Ratón visible | 2935 | **2538** | −397 |
+| | Hidratación | 2463 | 2677 | **+214** |
+| | Tareas largas, total mediano | 234 | 241 | = (mismo patrón; ver §10) |
 
 **Descargas y bytes**
 - Una sola descarga del WebP en todas las configuraciones.
@@ -131,7 +132,7 @@ Mismo método que en §1, con 5 muestras por configuración (`diag-final.json`).
 - JS de cliente: +0,3 KB.
 - HTML: +0,9 KB gzip por el script en línea.
 
-**Respecto al objetivo de 2,20 s.** La mediana queda en 2,21–2,23 s, entre 12 y 28 ms por encima. La mejora de −0,27 a −0,29 s es consistente en las tres configuraciones de escritorio (σ ≤ 32 ms).
+**Respecto al objetivo de 2,20 s.** La mediana queda en 2,20–2,22 s: 1024 lo cumple y 1440 y 1920 quedan 16 ms por encima. La mejora de −0,28 a −0,30 s es consistente en las tres configuraciones de escritorio (σ ≤ 17 ms).
 
 El LCP ya solo depende de lo que tarda en descargarse el WebP (≈ 2,18 s), que comparte los 1,6 Mbps con 134 KB de fuentes y 250 KB de JS. Las alternativas para bajar más están en §10 y requieren aprobación.
 
@@ -160,7 +161,7 @@ Archivos: `handover.json` (red normal), `handover-slow.json` (red lenta) y `earl
 
 **Tira de cuadros con red lenta** (screencast de CDP; `filmstrip-mouse-first-frame.json`)
 - El ratón pasa de ausente a completo en un solo cuadro: no hay estados intermedios, decodificación parcial ni parpadeo.
-- Primer cuadro con el ratón: **2534 → 2223 ms** en 1440 y **2916 → 2590 ms** en 390 con CPU ×4.
+- Primer cuadro con el ratón: **2534 → 2234 ms** en 1440 y **2916 → 2538 ms** en 390 con CPU ×4.
 
 **Scroll antes de hidratar** (chunks retenidos 1,5 s y scroll a los 0,7 s)
 - 1440 con 300 px de scroll: el ratón se desliza de K0 a su pose de scroll en ~20 frames, en lugar del salto de 309 px que habría sin el deslizamiento.
@@ -222,7 +223,14 @@ En `docs/evidence/nexo-v6-p1-r2/`, R1 (`03aba8f`, compilado aparte) a la izquier
 | `nexo-v6-prototype.spec.ts`, 4 proyectos Chromium | **43 pasan**, 5 omitidas por diseño (la prueba nueva se omite con movimiento reducido) |
 | Suite completa `test:e2e` | **365 pasan**, 23 omitidas, **1 falla**: «record a short real-motion browser demonstration» (v4-1, Home), porque necesita `ffmpeg` y este entorno no lo tiene. Falla igual en `main` local y pasa en CI. |
 
-**CI (GitHub Actions):** se completa en el PR #26 tras el push. Los workflows son «Website QA» y «Portfolio cross-browser» (Firefox y WebKit, que se dispara por los cambios en `src/components/v6/**`).
+La suite completa se ejecutó antes de la corrección para WebKit. Esa corrección solo afecta al script de arranque, y después de aplicarla se volvieron a ejecutar `nexo-v6-prototype.spec.ts` (43 pasan), el traspaso en los 7 tamaños, la medición y la comparación de píxeles.
+
+**CI (GitHub Actions)**
+
+| Commit | Website QA | Firefox | WebKit |
+| --- | --- | --- | --- |
+| `9e9bb30` (primer push de R2) | ✅ | ✅ | ❌ 13 fallos en /v6: el controlador y el Lab no arrancaban (ver §3, reescritura de la hoja) |
+| corrección del script de arranque | pendiente | pendiente | pendiente |
 
 **Cambios en pruebas** (ninguno relaja una comprobación)
 - **Nueva, «R2: ratón servido en el HTML…».** Exige:
@@ -240,7 +248,7 @@ En `docs/evidence/nexo-v6-p1-r2/`, R1 (`03aba8f`, compilado aparte) a la izquier
 - **Objetivo de 2,20 s no alcanzado del todo.** La mediana queda entre 2,21 y 2,23 s. El LCP ahora depende solo del ancho de banda. Para ganar más hace falta una de estas alternativas, **que requieren aprobación** porque salen del alcance de R2:
   - **(a) Dejar de precargar DM Sans y Manrope en /v6.** Pesan 61 KB. En /v6 Manrope no se usa y DM Sans solo la usa el enlace «Saltar al contenido» del layout global, que está fuera de pantalla hasta recibir el foco. Liberarían ≈ 0,3 s de ancho de banda a 1,6 Mbps (estimación, sin medir). Hoy se declaran en `src/app/layout.tsx`, que es el layout raíz compartido por todo el sitio. Habría que moverlas a un layout de grupo de rutas o condicionarlas, y eso toca la Home.
   - **(b) Una variante más ligera del ratón** (AVIF, o un WebP a 1200 px de ancho visible con otra calidad) mediante `srcset`. Implica modificar o derivar el recurso premium, cosa que el brief prohíbe.
-- **Hidratación en móvil +189 ms con red lenta.** El WebP ahora se descubre en el HTML y comparte los 1,6 Mbps con el JS. El LCP móvil no empeora (sigue siendo el párrafo, 1,21 s) y el ratón aparece 0,4 s antes. La tarea de hidratación tiene el mismo tamaño (133–191 ms frente a 130–185) y no hay tareas largas nuevas: el total mediano es 206 frente a 234 ms, con una muestra atípica de 473. Si se prefiere priorizar la hidratación en móvil, se puede servir el WebP solo desde ≥1024 px y mantener en móvil la carga de R1.
+- **Hidratación en móvil +214 ms con red lenta.** El WebP ahora se descubre en el HTML y comparte los 1,6 Mbps con el JS. El LCP móvil no empeora (sigue siendo el párrafo, 1,16 s) y el ratón aparece 0,4 s antes. La tarea de hidratación tiene el mismo tamaño que en R1 (unos 130–190 ms) y no hay tareas largas nuevas: el total mediano es 241 frente a 234 ms. Si se prefiere priorizar la hidratación en móvil, se puede servir el WebP solo desde ≥1024 px y mantener en móvil la carga de R1.
 - **Sin JavaScript se descarga el WebP** (49,5 KB) aunque esté oculto, porque el navegador descarga los `<img>` aunque tengan `display: none`. Con movimiento reducido no se descarga.
 - **Medición local por HTTP/1.1.** La Preview de Vercel usa HTTP/2 y CDN, así que las cifras absolutas serán distintas. Se recomienda confirmar con PageSpeed Insights o con WebPageTest sobre la Preview: desde este entorno no se puede acceder a la Preview.
 - **Navegadores sin hojas construibles** (anteriores a Safari 16.4). El ratón aparece al hidratar, como en R1, sin regresión.
@@ -250,6 +258,6 @@ En `docs/evidence/nexo-v6-p1-r2/`, R1 (`03aba8f`, compilado aparte) a la izquier
 **GO condicionado:**
 1. Que CI (Website QA y Firefox/WebKit) pase en el commit de R2.
 2. Que Alex revise la Preview en dispositivos reales: K0 y el traspaso deberían ser imperceptibles.
-3. Que Alex acepte 2,21–2,23 s como mejora suficiente, o apruebe una de las alternativas de §10 para bajar de 2,20 s.
+3. Que Alex acepte 2,20–2,22 s como mejora suficiente, o apruebe una de las alternativas de §10 para bajar de 2,20 s.
 
 El PR sigue en Draft. No se fusiona, no se toca la Home, no hay despliegue manual y no se inicia la Fase 2.

@@ -16,7 +16,7 @@
   ]
  },
  "after-d1440": {
-  "firstFrameWithMouseMs": 2223,
+  "firstFrameWithMouseMs": 2234,
   "distinctMouseStates": [
    0.0,
    57.2,
@@ -24,7 +24,7 @@
   ]
  },
  "after-m390": {
-  "firstFrameWithMouseMs": 2590,
+  "firstFrameWithMouseMs": 2538,
   "distinctMouseStates": [
    0.0,
    60.7,
