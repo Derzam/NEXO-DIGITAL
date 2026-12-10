@@ -453,7 +453,7 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
 
   test("teclado: menú móvil, foco visible y CTA alcanzables", async ({ page }, testInfo) => {
     await openV6(page);
-    if (viewportWidth(testInfo) < 900) {
+    if (viewportWidth(testInfo) < 1100) { // P2-R1: the editorial nav shows its links from 1100px
       const summary = page.getByText("Menú", { exact: true });
       await summary.focus();
       await page.keyboard.press("Enter");

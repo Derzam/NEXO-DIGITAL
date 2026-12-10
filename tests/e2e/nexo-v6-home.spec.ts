@@ -160,7 +160,7 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     ]) {
       await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     }
-    if (viewportWidth(testInfo) < 900) {
+    if (viewportWidth(testInfo) < 1100) { // P2-R1: the editorial nav shows its links from 1100px
       const summary = page.getByText("Menú", { exact: true });
       await summary.click();
       const menu = page.getByRole("navigation", { name: "Secciones de la página, menú" });
@@ -192,7 +192,7 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
       if (message.type() === "error" && !(text.includes("?_rsc=") && text.includes("access control checks"))) errors.push(text);
     });
     await openHome(page);
-    if (viewportWidth(testInfo) < 900) {
+    if (viewportWidth(testInfo) < 1100) { // P2-R1: the editorial nav shows its links from 1100px
       await page.getByText("Menú", { exact: true }).click();
       await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Servicios", exact: true }).last().click();
     } else {

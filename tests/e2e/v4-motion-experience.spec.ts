@@ -25,7 +25,7 @@ test("hero, navigation and CTAs remain visible and usable", async ({ page }) => 
   await expect(page).toHaveURL(/\/servicios$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goto("/");
-  if ((page.viewportSize()?.width ?? 1440) < 900) {
+  if ((page.viewportSize()?.width ?? 1440) < 1100) {
     await page.getByText("Menú", { exact: true }).click();
     await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Servicios" }).first().click();
   } else {
