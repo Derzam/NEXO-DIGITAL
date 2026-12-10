@@ -184,7 +184,13 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
   test("navegación cliente / → /servicios → /portafolio y Atrás, sin cabeceras duplicadas ni menú abierto", async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    // WebKit logs a Link prefetch (?_rsc=) that a navigation cancels as "due to access control
+    // checks". Only that cancellation is ignored: a failed RSC navigation would break the URL,
+    // header and H1 assertions below.
+    page.on("console", (message) => {
+      const text = message.text();
+      if (message.type() === "error" && !(text.includes("?_rsc=") && text.includes("access control checks"))) errors.push(text);
+    });
     await openHome(page);
     if (viewportWidth(testInfo) < 900) {
       await page.getByText("Menú", { exact: true }).click();
@@ -198,7 +204,9 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await expect(page.locator("[data-v6-root], [data-v6-product]")).toHaveCount(0);
     await expect(page.locator("h1")).toHaveCount(1);
 
-    await page.goto("/portafolio");
+    // Client navigation (App Router) from the interior footer.
+    await page.locator('footer[data-proposal] a[href="/portafolio"]').click();
+    await expect(page).toHaveURL(/\/portafolio$/);
     await expect(page.locator("header[data-proposal]")).toHaveCount(1);
     await page.goBack();
     await expect(page).toHaveURL(/\/servicios$/);
