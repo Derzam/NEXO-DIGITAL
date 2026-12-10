@@ -205,6 +205,32 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     }
   });
 
+  test("Laboratorio: el trazo se dibuja al entrar en pantalla, no antes", async ({ page }, testInfo) => {
+    test.skip(reduced(testInfo), "Con movimiento reducido el trazo aparece completo (lo cubre la prueba anterior).");
+    await openV6(page);
+    const path = page.locator("#v6-lab-panel path");
+    // Out of view: armed (dash offset = full length, nothing drawn yet).
+    await expect(page.locator("[role='group'][aria-label='Variantes del laboratorio']")).toBeAttached();
+    await expect.poll(() => path.evaluate((node) => node.style.strokeDasharray)).not.toBe("");
+    const armed = await path.evaluate((node) => ({
+      length: Math.ceil((node as SVGPathElement).getTotalLength()),
+      offset: parseFloat(getComputedStyle(node).strokeDashoffset),
+      drawn: (node as SVGPathElement).dataset.drawn ?? "",
+    }));
+    expect(armed.drawn).toBe("");
+    expect(armed.offset).toBeGreaterThanOrEqual(armed.length - 1);
+    // Into view: the drawing starts, is visibly in progress, then ends fully drawn.
+    await page.locator("#v6-lab-panel").scrollIntoViewIfNeeded();
+    await expect(path).toHaveAttribute("data-drawn", "true");
+    await page.waitForTimeout(500);
+    const mid = await path.evaluate((node) => parseFloat(getComputedStyle(node).strokeDashoffset));
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(armed.length);
+    await page.waitForTimeout(2000);
+    const end = await path.evaluate((node) => parseFloat(getComputedStyle(node).strokeDashoffset));
+    expect(Math.abs(end)).toBeLessThan(1);
+  });
+
   test("mouse viajero: >100 px en los primeros 700 px, K0–K4 y recorrido reversible", async ({ page }, testInfo) => {
     test.skip(reduced(testInfo), "Con movimiento reducido no hay mouse (otra prueba lo verifica).");
     await openV6(page);
@@ -223,6 +249,22 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     }
     if (desktop) expect(maxShift).toBeGreaterThan(100);
     else expect(maxShift).toBeGreaterThan(20);
+
+    // P2-R1 QA: below 1024px the fade happens within ~70 px of scroll, so it must be
+    // gradual (no step a finger can see) and monotonic, and never under the nav.
+    if (!desktop) {
+      let previous = 1;
+      for (let y = 0; y <= 480 && previous > 0; y += 4) {
+        await scrollTo(page, y);
+        const now = (await product(page))!;
+        expect(now.opacity, `opacity@${y}`).toBeLessThanOrEqual(previous + 1e-6);
+        expect(previous - now.opacity, `opacity step@${y}`).toBeLessThanOrEqual(0.1);
+        if (now.visible) expect(now.box.y, `top@${y}`).toBeGreaterThanOrEqual(64);
+        previous = now.opacity;
+      }
+      expect(previous).toBe(0);
+      await scrollTo(page, 0);
+    }
 
     // Fades before the material section and is hidden at the end.
     const materialTop = await page.locator("[data-v6-section='material']").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -276,10 +318,16 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
       expect(h1.y + h1.height).toBeLessThanOrEqual(height);
       const h1Size = await page.locator("h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(h1Size).toBeGreaterThanOrEqual(36);
+      // P2-R1 QA: both CTAs fit entirely inside the first viewport, vertically too
+      // (375×667 used to cut «Cotizar proyecto» at the bottom edge).
       for (const cta of await page.locator("#inicio [data-v6-avoid='cta'] a").all()) {
         const box = (await cta.boundingBox())!;
+        const name = (await cta.textContent())?.trim().slice(0, 24);
         expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.y, `${width}x${height} ${name} top`).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height, `${width}x${height} ${name} bottom`).toBeLessThanOrEqual(height);
       }
       // Wordmark (P2-R1 · dirección A): monumental NEXO at the top of the hero, starting at
       // the left margin, behind the product, with its cyan outline twin layered above the

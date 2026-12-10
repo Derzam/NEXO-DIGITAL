@@ -192,7 +192,11 @@ export function V6Motion() {
         const half = (w * boxH(r)) / 2;
         cy = Math.max(cy, 64 + 14 + half);
       }
-      const o = mix(a.o, b.o, t);
+      // Below 1024px the fade window is short (the stage sits ~70 px under the nav), and the
+      // eased key-to-key opacity dropped ~45% within one touch frame. Opacity there is linear
+      // over the whole window; the trajectory (x, y, width, rotation) keeps its keys.
+      const last = keys[keys.length - 1];
+      const o = anchor === null ? mix(a.o, b.o, t) : 1 - clamp(y / last.s);
       const s = w / base;
       // If the visitor scrolled before hydration, the boot pose (K0) no longer
       // matches the scroll: glide to it once instead of jumping.
