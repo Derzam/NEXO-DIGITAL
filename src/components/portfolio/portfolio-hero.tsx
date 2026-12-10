@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { INTRO_SCRIPT } from "./intro";
@@ -49,10 +48,7 @@ function MaskedWord({ text, from, reverse = false, delay }: MaskedWordProps) {
   );
 }
 
-const LLEVAKI_CROP = { x: 960, y: 120, width: 360, height: 610 };
-
 export function PortfolioHero() {
-  const [orventi, llevaki] = portfolioProjects;
   return (
     <section className={styles.hero} aria-labelledby="portfolio-hero-title" data-motion="off" data-pf-hero>
       {/* La intro se omite si ya se vio en esta sesión; el script corre antes del primer pintado. */}
@@ -101,52 +97,6 @@ export function PortfolioHero() {
             <span className={`${styles.last} ${styles.depthLast} ${styles.inkWord}`}>DIGITAL</span>
           </div>
 
-          <figure className={styles.scene} aria-labelledby="portfolio-hero-scene-note">
-            <div className={`${styles.window} ${styles.depthScene}`}>
-              <div className={styles.windowBar} aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <strong>orventi · demo</strong>
-              </div>
-              <div className={styles.windowScreen}>
-                <Image
-                  src={orventi.image!.src}
-                  alt={orventi.image!.alt}
-                  width={orventi.image!.width}
-                  height={orventi.image!.height}
-                  priority
-                  sizes="(max-width: 767px) 88vw, (max-width: 1199px) 70vw, 620px"
-                />
-              </div>
-              <p className={styles.chip}>
-                <span>{orventi.index}</span> {orventi.category}
-              </p>
-            </div>
-            <div className={`${styles.phone} ${styles.depthPhone}`}>
-              <div className={styles.phoneCrop}>
-                <Image
-                  src={llevaki.image!.src}
-                  alt="Vista móvil de LlevaKí con comercios de demostración"
-                  width={llevaki.image!.width}
-                  height={llevaki.image!.height}
-                  sizes="(max-width: 767px) 160vw, (max-width: 1199px) 120vw, 1360px"
-                  style={{
-                    width: `${(llevaki.image!.width / LLEVAKI_CROP.width) * 100}%`,
-                    height: "auto",
-                    left: `${(-LLEVAKI_CROP.x / LLEVAKI_CROP.width) * 100}%`,
-                    top: `${(-LLEVAKI_CROP.y / LLEVAKI_CROP.height) * 100}%`,
-                  }}
-                />
-              </div>
-              <p className={styles.chip}>
-                <span>{llevaki.index}</span> {llevaki.category}
-              </p>
-            </div>
-            <figcaption id="portfolio-hero-scene-note" className={styles.sceneNote}>
-              Capturas de demostración de ORVENTI y LlevaKí, con datos y nombres de prueba.
-            </figcaption>
-          </figure>
 
           <div className={styles.intro}>
             <p className={styles.label}>
