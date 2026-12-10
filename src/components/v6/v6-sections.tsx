@@ -88,6 +88,7 @@ export function V6Nav({ variant }: { variant: V6Variant }) {
       <details className={styles.menu} data-v6-menu="">
         <summary className={styles.menuToggle}>Menú</summary>
         <nav aria-label={`${sections}, menú`} className={styles.menuPanel}>
+          {variant === "home" ? <p className={styles.menuGroup}>En esta página</p> : null}
           {navLinks.map(([href, label]) => (
             <a key={href} href={href}>
               {label}
