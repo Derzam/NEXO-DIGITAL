@@ -6,7 +6,7 @@ const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const noHorizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 test.describe("NDS-V5B portafolio editorial", () => {
-  test("hero editorial: nombre accesible, mensaje, CTA y procedencia de las capturas", async ({ page }, testInfo) => {
+  test("hero editorial: nombre accesible, CTA y ausencia de maquetas en el hero", async ({ page }, testInfo) => {
     await page.goto("/portafolio");
     const hero = page.locator("[data-pf-hero]");
     const title = hero.getByRole("heading", { level: 1 });
@@ -15,8 +15,9 @@ test.describe("NDS-V5B portafolio editorial", () => {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(hero.getByText("Ideas que se transforman en experiencias digitales.")).toBeVisible();
     await expect(hero.getByText("Diseñamos y desarrollamos sitios web, plataformas y soluciones de software", { exact: false })).toBeVisible();
-    await expect(hero.getByText("Capturas de demostración de ORVENTI y LlevaKí, con datos y nombres de prueba.")).toBeVisible();
-    await expect(hero.getByRole("img", { name: /ORVENTI Demo/ })).toBeVisible();
+    // Solo el hero queda libre de maquetas. El carrusel conserva sus referencias visuales.
+    await expect(hero.locator("figure, img")).toHaveCount(0);
+    await expect(hero.getByRole("navigation", { name: "Índice del portafolio" }).getByRole("link")).toHaveCount(3);
 
     const explore = hero.getByRole("link", { name: "Explorar proyectos" });
     const contact = hero.getByRole("link", { name: "Cuéntanos tu idea" });
