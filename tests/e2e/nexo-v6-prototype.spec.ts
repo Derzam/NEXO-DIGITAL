@@ -303,11 +303,77 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     }
   });
 
+  test("R2: ratón servido en el HTML, K0 antes de hidratar idéntico al del controlador y sin parpadeo", async ({ browser }, testInfo) => {
+    test.skip(reduced(testInfo), "Con movimiento reducido no hay ratón.");
+    const viewport = testInfo.project.use.viewport ?? { width: 1440, height: 900 };
+    const options = { viewport, isMobile: testInfo.project.use.isMobile, hasTouch: testInfo.project.use.hasTouch };
+
+    // Server HTML: exactly one product <img>, no client render needed.
+    const context = await browser.newContext(options);
+    const html = await (await context.request.get("/v6")).text();
+    expect(html.match(/data-v6-product=""/g)?.length).toBe(1);
+
+    // Without hydration (JS chunks blocked) the inline boot script alone places it at K0.
+    const pre = await context.newPage();
+    await pre.route("**/_next/static/chunks/**", (route) => route.abort());
+    await pre.goto("/v6", { waitUntil: "load" });
+    await pre.evaluate(() => document.fonts.ready);
+    await expect(pre.locator("[data-v6-product]")).toBeVisible();
+    expect(await pre.evaluate(() => document.querySelector<HTMLElement>("[data-v6-root]")!.dataset.v6Js)).toBeUndefined();
+    const before = (await pre.locator("[data-v6-product]").boundingBox())!;
+    await pre.close();
+
+    // Normal load: every frame from first paint keeps one visible product with no jump.
+    const page = await context.newPage();
+    const productRequests: string[] = [];
+    page.on("request", (request) => request.url().includes("mouse-premium") && productRequests.push(request.url()));
+    await page.addInitScript(() => {
+      const w = window as unknown as { __frames: number[][] };
+      w.__frames = [];
+      const tick = () => {
+        const img = document.querySelector<HTMLImageElement>("[data-v6-product]");
+        if (img) {
+          const r = img.getBoundingClientRect();
+          const s = getComputedStyle(img);
+          const shown = s.visibility === "visible" && Number(s.opacity) > 0.5 && img.complete && img.naturalWidth > 0;
+          w.__frames.push([shown ? 1 : 0, r.x, r.y, r.width, document.querySelectorAll("img[data-v6-product]").length]);
+        }
+        if (performance.now() < 4000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await openV6(page);
+    await page.waitForTimeout(1500);
+    await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __v6K0?: { done: boolean } }).__v6K0?.done))).toBe(true);
+    expect(await page.evaluate(() => document.adoptedStyleSheets.length)).toBe(0);
+    const after = (await page.locator("[data-v6-product]").boundingBox())!;
+    for (const key of ["x", "y", "width", "height"] as const) expect(Math.abs(after[key] - before[key]), key).toBeLessThanOrEqual(1);
+
+    const frames = await page.evaluate(() => (window as unknown as { __frames: number[][] }).__frames);
+    const first = frames.findIndex((f) => f[0] === 1);
+    expect(first).toBeGreaterThanOrEqual(0);
+    for (let i = first + 1; i < frames.length; i++) {
+      expect(frames[i][0], `frame ${i} hidden after first paint`).toBe(1);
+      for (const k of [1, 2, 3]) expect(Math.abs(frames[i][k] - frames[i - 1][k]), `frame ${i} jump`).toBeLessThanOrEqual(1);
+    }
+    expect(Math.max(...frames.map((f) => f[4]))).toBe(1);
+    expect(productRequests.length).toBe(1);
+    await context.close();
+  });
+
   test("movimiento reducido: sin mouse, Lab dibujado y sin revelados pendientes", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
+    const productRequests: string[] = [];
+    page.on("request", (request) => request.url().includes("mouse-premium") && productRequests.push(request.url()));
     await openV6(page);
-    await expect(page.locator("[data-v6-product]")).toHaveCount(0);
+    // R2: the single <img> is in the server HTML, but never shown and never fetched.
+    const product = page.locator("[data-v6-product]");
+    await expect(product).toHaveCount(1);
+    await expect(product).toBeHidden();
+    expect(await product.evaluate((img) => getComputedStyle(img).display)).toBe("none");
+    expect(await product.evaluate((img) => (img as HTMLImageElement).currentSrc)).toMatch(/^data:image\/gif/);
+    expect(productRequests).toEqual([]);
     await expect(page.locator("[data-v6-r='pending']")).toHaveCount(0);
     await page.locator("#laboratorio").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Software" }).click();
@@ -324,7 +390,10 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     const page = await context.newPage();
     await page.goto("/v6");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("[data-v6-product]")).toHaveCount(0);
+    // R2: the product <img> is in the server HTML; without JavaScript it is never displayed.
+    await expect(page.locator("[data-v6-product]")).toHaveCount(1);
+    await expect(page.locator("[data-v6-product]")).toBeHidden();
+    expect(await page.locator("[data-v6-product]").evaluate((img) => getComputedStyle(img).display)).toBe("none");
     await expect(page.locator("[data-v6-stage]")).toBeHidden();
     await expect(page.getByRole("group", { name: "Variantes del laboratorio" })).toBeHidden();
     await expect(page.locator("#v6-lab-panel path")).toHaveAttribute("data-v6-lab-path", "web");

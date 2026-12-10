@@ -1,13 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { k0Pose, PRODUCT_ASPECT as ASPECT, PRODUCT_H as IMG_H, PRODUCT_SRC as IMG_SRC, PRODUCT_W as IMG_W } from "./k0";
 import styles from "./v6.module.css";
 
-/** Natural size of /images/v6/nexo-v6-mouse-premium.webp (horizontal cut-out). */
-const IMG_SRC = "/images/v6/nexo-v6-mouse-premium.webp";
-const IMG_W = 1000;
-const IMG_H = 576;
-const ASPECT = IMG_H / IMG_W;
+/** 1×1 transparent GIF: with reduced motion the <picture> picks it and the WebP is never fetched. */
+const EMPTY_GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+type BootState = { done: boolean; sheet: CSSStyleSheet };
+declare global {
+  interface Window {
+    __v6K0?: BootState;
+  }
+}
+
+/** Hands K0 over from the inline boot stylesheet to the controller's inline styles. */
+function releaseBoot() {
+  const boot = window.__v6K0;
+  if (!boot || boot.done) return;
+  boot.done = true;
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== boot.sheet);
+}
 const DESKTOP = "(min-width: 1024px)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 
@@ -47,10 +60,11 @@ function plan(root: HTMLElement): Plan | null {
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const stage = docRect(root.querySelector("[data-v6-stage]"));
+  const k0 = k0Pose(ASPECT);
   const hero = docRect(root.querySelector("[data-v6-hero]"));
   const lab = docRect(root.querySelector("[data-v6-section='lab']"));
   const material = docRect(root.querySelector("[data-v6-section='material']"));
-  if (!stage || !hero || !lab || !material || stage.height < 40) return null;
+  if (!stage || !k0 || !hero || !lab || !material || stage.height < 40) return null;
 
   if (window.matchMedia(DESKTOP).matches) {
     const lanes = Array.from(root.querySelectorAll("[data-v6-lane]"));
@@ -58,8 +72,7 @@ function plan(root: HTMLElement): Plan | null {
     const gutterW = vw - laneRight - 16;
     const gx = laneRight + 8 + gutterW / 2;
     // Framing for the horizontal cut-out: sizes come from the rotated box, so the
-    // product fits its stage and the right gutter at every stop.
-    const w0 = Math.min((stage.width * 0.92) / boxW(14), (stage.height * 0.8) / boxH(14), 600);
+    // product fits its stage and the right gutter at every stop. K0 comes from k0.ts.
     const wg = Math.min((gutterW - 16) / boxW(18), 280);
     if (wg < 80) return null;
     const s1 = hero.height * 0.55;
@@ -67,7 +80,7 @@ function plan(root: HTMLElement): Plan | null {
     const s3 = Math.max(s2 + 1, lab.top - 0.2 * vh);
     const s4 = Math.max(s3 + 1, material.top - 0.95 * vh);
     const keys: Key[] = [
-      { s: 0, x: stage.left + stage.width / 2, y: stage.top + stage.height / 2, w: w0, r: -14, o: 1 },
+      { s: 0, x: k0.x, y: k0.y, w: k0.w, r: k0.r, o: 1 },
       { s: s1, x: gx, y: vh * 0.4, w: wg, r: 6, o: 1 },
       { s: s2, x: gx, y: vh * 0.52, w: wg, r: -5, o: 1 },
       { s: s3, x: gx, y: vh * 0.44, w: wg * 0.92, r: 9, o: 1 },
@@ -77,13 +90,13 @@ function plan(root: HTMLElement): Plan | null {
   }
 
   // Short path: positions are relative to the stage, which scrolls with the page.
-  const w = Math.min((stage.height * 0.9) / boxH(12), (stage.width * 0.62) / boxW(12), 320);
-  const cx = stage.left + stage.width - (w * boxW(12)) / 2 - 30;
-  const cy = stage.top + stage.height / 2;
+  const w = k0.w;
+  const cx = k0.x;
+  const cy = k0.y;
   const fadeEnd = Math.max(1, stage.top - 58 - 8);
   const fadeStart = Math.max(0, fadeEnd - stage.height * 0.9);
   const keys: Key[] = [
-    { s: 0, x: cx, y: cy, w, r: -12, o: 1 },
+    { s: 0, x: cx, y: cy, w, r: k0.r, o: 1 },
     { s: fadeStart, x: cx + 14, y: cy, w: w * 0.94, r: -2, o: 1 },
     { s: fadeEnd, x: cx + 22, y: cy, w: w * 0.86, r: 6, o: 0 },
   ];
@@ -179,10 +192,19 @@ export function V6Motion() {
       }
       const o = mix(a.o, b.o, t);
       const s = w / base;
+      // If the visitor scrolled before hydration, the boot pose (K0) no longer
+      // matches the scroll: glide to it once instead of jumping.
+      const boot = window.__v6K0;
+      if (boot && !boot.done && y > 0 && getComputedStyle(node).visibility === "visible") {
+        node.style.transition = "transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 320ms ease-out";
+        window.setTimeout(() => (node.style.transition = ""), 360);
+      }
       node.style.transform = `translate3d(${(x - base / 2).toFixed(1)}px, ${(cy - (base * ASPECT) / 2).toFixed(1)}px, 0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
       node.style.opacity = o.toFixed(3);
       node.style.visibility = o <= 0.01 ? "hidden" : "visible";
       node.dataset.v6Key = String(i + Math.round(t));
+      // The controller now owns the pose: drop the pre-hydration stylesheet.
+      releaseBoot();
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(render);
@@ -208,23 +230,28 @@ export function V6Motion() {
       resize.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", schedule);
+      releaseBoot();
     };
   }, [enabled]);
 
-  if (!enabled) return null;
+  // Rendered in the server HTML so it can paint before hydration (R2). It stays
+  // hidden by CSS until the inline boot stylesheet or the controller places it;
+  // <noscript> and the reduced-motion media rule keep it hidden otherwise.
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- fixed decorative cut-out, sized by the controller
-    <img
-      ref={img}
-      className={styles.product}
-      src={IMG_SRC}
-      width={IMG_W}
-      height={IMG_H}
-      alt=""
-      aria-hidden="true"
-      decoding="async"
-      fetchPriority="high"
-      data-v6-product=""
-    />
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet={EMPTY_GIF} />
+      <img
+        ref={img}
+        className={styles.product}
+        src={IMG_SRC}
+        width={IMG_W}
+        height={IMG_H}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        fetchPriority="low"
+        data-v6-product=""
+      />
+    </picture>
   );
 }

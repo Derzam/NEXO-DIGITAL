@@ -1,0 +1,34 @@
+{
+ "before-d1440": {
+  "firstFrameWithMouseMs": 2534,
+  "distinctMouseStates": [
+   0.0,
+   57.2,
+   92.5
+  ]
+ },
+ "before-m390": {
+  "firstFrameWithMouseMs": 2916,
+  "distinctMouseStates": [
+   0.0,
+   60.7,
+   96.1
+  ]
+ },
+ "after-d1440": {
+  "firstFrameWithMouseMs": 2223,
+  "distinctMouseStates": [
+   0.0,
+   57.2,
+   92.5
+  ]
+ },
+ "after-m390": {
+  "firstFrameWithMouseMs": 2590,
+  "distinctMouseStates": [
+   0.0,
+   60.7,
+   96.1
+  ]
+ }
+}

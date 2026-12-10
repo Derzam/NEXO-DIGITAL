@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Courier_Prime, Newsreader } from "next/font/google";
+import { productBootScript } from "@/components/v6/k0";
 import { V6Motion } from "@/components/v6/v6-motion";
 import {
   V6Close,
@@ -69,11 +70,13 @@ export default async function V6Page() {
         fetchPriority="high"
       />
       <noscript>
-        {/* Without JavaScript there is no travelling product: release its mobile stage. */}
-        <style>{`[data-v6-stage]{display:none!important}`}</style>
+        {/* Without JavaScript there is no travelling product: hide it and release its mobile stage. */}
+        <style>{`[data-v6-stage],[data-v6-product]{display:none!important}`}</style>
       </noscript>
       <V6Nav />
       <V6Hero />
+      {/* R2: places the server-rendered product at K0 before first paint (see k0.ts). */}
+      <script dangerouslySetInnerHTML={{ __html: productBootScript() }} />
       <V6Services />
       <V6Lab />
       <V6Material />

@@ -1,0 +1,106 @@
+{
+ "d1440-back-at-0.png": {
+  "size": [
+   1440,
+   900
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "d1440-close-wordmark-buttons.png": {
+  "size": [
+   1440,
+   772
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "d1440-hero-buttons.png": {
+  "size": [
+   605,
+   49
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "d1440-scroll-0.png": {
+  "size": [
+   1440,
+   900
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "d1440-scroll-1400.png": {
+  "size": [
+   1440,
+   900
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "d1440-scroll-350.png": {
+  "size": [
+   1440,
+   900
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "d1440-scroll-700.png": {
+  "size": [
+   1440,
+   900
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "m390-back-at-0.png": {
+  "size": [
+   390,
+   844
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "m390-close-wordmark-buttons.png": {
+  "size": [
+   390,
+   710
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "m390-scroll-0.png": {
+  "size": [
+   390,
+   844
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "m390-scroll-150.png": {
+  "size": [
+   390,
+   844
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "m390-scroll-300.png": {
+  "size": [
+   390,
+   844
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ },
+ "m390-scroll-450.png": {
+  "size": [
+   390,
+   844
+  ],
+  "diffPixels": 0,
+  "bbox": null
+ }
+}
