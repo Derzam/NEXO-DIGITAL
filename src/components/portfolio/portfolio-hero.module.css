@@ -1,8 +1,8 @@
 /*
  * NDS-V5B · Hero editorial del portafolio.
  * Adaptación de la composición de referencia: nombre monumental en capas,
- * una escena tecnológica en primer plano, introducción e índice.
- * Móvil y tablet (< 1200px): figura apilada y deliberada.
+ * tipografía monumental, introducción comercial e índice de proyectos.
+ * Móvil y tablet (< 1200px): composición tipográfica sin imágenes.
  * Escritorio (>= 1200px): composición absoluta medida en unidades --u (1280 de ancho).
  */
 @property --pf-hole {
@@ -149,7 +149,6 @@
   grid-template-areas:
     "label"
     "name"
-    "scene"
     "headline"
     "rule"
     "description"
@@ -251,145 +250,7 @@
   display: none;
 }
 
-/* Escena tecnológica: ventana de ORVENTI y vista móvil de LlevaKí */
-.scene {
-  grid-area: scene;
-  position: relative;
-  z-index: 2;
-  margin: -10cqw 0 0;
-  height: 61cqw;
-  pointer-events: none;
-}
-
-.window,
-.phone {
-  position: absolute;
-  animation: pf-rise 1.15s var(--pf-ease) calc(var(--pf-start) + 380ms) both;
-}
-
-.window {
-  top: 3cqw;
-  left: 0;
-  width: 78cqw;
-  border: 1px solid rgb(131 207 255 / 0.28);
-  border-radius: 12px;
-  overflow: hidden;
-  background: #0d1a2c;
-  box-shadow:
-    0 30px 80px -20px rgb(0 0 0 / 0.75),
-    0 0 0 1px rgb(7 14 28 / 0.6);
-  transform: perspective(1400px) rotateY(-9deg) rotateX(4deg) rotateZ(-1deg);
-  transform-origin: left center;
-}
-
-.windowBar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding-inline: 12px;
-  background: #14253d;
-  border-bottom: 1px solid #273a54;
-}
-
-.windowBar span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3a5677;
-}
-
-.windowBar strong {
-  margin-left: 10px;
-  color: #a9bad0;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.windowScreen img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.phone {
-  top: 7cqw;
-  right: 0;
-  width: 29cqw;
-  animation-delay: calc(var(--pf-start) + 520ms);
-}
-
-.phoneCrop {
-  position: relative;
-  aspect-ratio: 360 / 610;
-  overflow: hidden;
-  border-radius: 18px;
-  background: #4a12d6;
-  box-shadow:
-    0 30px 70px -18px rgb(0 0 0 / 0.8),
-    0 0 0 1px rgb(209 180 255 / 0.25);
-}
-
-.phoneCrop img {
-  position: absolute;
-  max-width: none;
-}
-
-.chip {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  border: 1px solid rgb(131 207 255 / 0.4);
-  border-radius: 999px;
-  background: rgb(7 14 28 / 0.94);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: #eef4ff;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.chip span {
-  color: var(--pf-glow);
-}
-
-.window .chip {
-  left: 10px;
-  bottom: 10px;
-}
-
-.phone .chip {
-  right: 0;
-  bottom: -14px;
-}
-
-.sceneNote {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  max-width: 60cqw;
-  color: #a9bad0;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-@keyframes pf-rise {
-  from {
-    opacity: 0;
-    clip-path: inset(100% 0 0 0);
-    translate: 0 40px;
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(-40% -60% -40% -60%);
-  }
-}
+/* Hero de portafolio tipográfico: las maquetas visuales se muestran solo en Proyectos. */
 
 .headline {
   grid-area: headline;
@@ -605,7 +466,7 @@
 
 /*
  * Tablet (R1): identidad → proyectos | propuesta y acción en dos columnas, para que el
- * mensaje comercial no quede por debajo de la escena. El índice cierra el hero en una fila.
+ * mensaje comercial continúe bajo la tipografía. El índice cierra el hero en una fila.
  */
 @media (min-width: 700px) and (max-width: 1199px) {
   .stage {
@@ -613,39 +474,17 @@
   }
 
   .canvas {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "label label"
-      "name name"
-      "headline scene"
-      "rule scene"
-      "description scene"
-      "actions scene"
-      "index index";
-    column-gap: 40px;
+      "label"
+      "name"
+      "headline"
+      "rule"
+      "description"
+      "actions"
+      "index";
   }
 
-  .scene {
-    align-self: start;
-    margin-top: -3cqw;
-    height: 41cqw;
-  }
-
-  .window {
-    top: 2cqw;
-    left: 0;
-    width: 46cqw;
-  }
-
-  .phone {
-    top: 5cqw;
-    right: 0;
-    width: 16cqw;
-  }
-
-  .sceneNote {
-    max-width: 30cqw;
-  }
 
   .headline {
     margin-top: 28px;
@@ -676,18 +515,8 @@
   }
 }
 
-/* Tablet horizontal (p. ej. 1024 × 768): NEXO cede una columna al índice, como en escritorio */
+/* Tablet horizontal (p. ej. 1024 × 768): NEXO cede espacio al índice, como en escritorio */
 @media (min-width: 900px) and (max-width: 1199px) and (min-aspect-ratio: 5/4) {
-  .canvas {
-    grid-template-areas:
-      "label label"
-      "name name"
-      "headline scene"
-      "rule scene"
-      "description scene"
-      "actions scene";
-  }
-
   .first {
     font-size: 26cqw;
   }
@@ -828,59 +657,6 @@
     translate: calc(var(--pf-px) * -9px) calc(var(--pf-py) * -2.7px);
   }
 
-  .depthScene {
-    translate: calc(var(--pf-px) * 10px) calc(var(--pf-py) * 4px);
-  }
-
-  .depthPhone {
-    translate: calc(var(--pf-px) * 16px) calc(var(--pf-py) * 2px);
-  }
-
-  .scene {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    height: auto;
-  }
-
-  .window {
-    top: calc(var(--top) + 196 * var(--u));
-    left: calc(300 * var(--u));
-    width: calc(636 * var(--u));
-    border-radius: calc(14 * var(--u));
-    transform: perspective(1800px) rotateY(-13deg) rotateX(5deg) rotateZ(-1.5deg);
-  }
-
-  .phone {
-    top: calc(var(--top) + 312 * var(--u));
-    right: auto;
-    left: calc(1004 * var(--u));
-    width: calc(236 * var(--u));
-  }
-
-  .phoneCrop {
-    border-radius: calc(22 * var(--u));
-  }
-
-  .phone .chip {
-    right: auto;
-    left: calc(-64 * var(--u));
-    bottom: calc(56 * var(--u));
-  }
-
-  .window .chip {
-    left: auto;
-    right: calc(14 * var(--u));
-    top: calc(40 * var(--u));
-    bottom: auto;
-  }
-
-  .sceneNote {
-    left: calc(318 * var(--u));
-    bottom: calc(26 * var(--u));
-    max-width: calc(520 * var(--u));
-    font-size: max(12px, 13 * var(--u));
-  }
 
   .intro {
     position: absolute;
@@ -973,8 +749,6 @@
   }
 
   .letter,
-  .window,
-  .phone,
   .rule,
   .index {
     animation: none;
