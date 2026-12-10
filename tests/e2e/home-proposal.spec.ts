@@ -74,6 +74,10 @@ test("FAQ exposes answers and collapses with keyboard", async ({ page }) => {
       "Depende del alcance, las funciones, las integraciones y los materiales disponibles. La cotización se prepara después de revisar esos requisitos.",
     ),
   ).toBeVisible();
+  // The editorial reveal fades text in (opacity); axe reads blended colours mid-fade, so the
+  // audit runs once the section's reveal has finished, as in the prototype's axe test.
+  await expect(page.locator("#preguntas [data-v6-r='pending']")).toHaveCount(0);
+  await page.waitForFunction(() => document.querySelector("#preguntas")!.getAnimations({ subtree: true }).length === 0);
   expect(
     (
       await new AxeBuilder({ page })

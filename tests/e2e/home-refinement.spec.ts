@@ -8,9 +8,22 @@ import AxeBuilder from "@axe-core/playwright";
 test("service and solution rows support pointer, keyboard and route discovery", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.locator('#servicios a[href="/servicios/sitios-corporativos"]').click();
-  await expect(page).toHaveURL("/servicios/sitios-corporativos");
+  // Click once the page is hydrated and the row's scroll reveal has settled: the reveal
+  // translates the row when it enters the viewport, so a click fired during Playwright's own
+  // auto-scroll gets its pointerdown on the link and its pointerup beside it (no navigation).
+  // The client navigation renders a dynamic route, so it gets a page-load budget under CI load.
+  await page.goto("/", { waitUntil: "networkidle" });
+  const serviceLink = page.locator('#servicios a[href="/servicios/sitios-corporativos"]');
+  await serviceLink.scrollIntoViewIfNeeded();
+  const serviceRow = page.locator("#servicios li", {
+    has: page.locator('a[href="/servicios/sitios-corporativos"]'),
+  });
+  await expect(serviceRow).not.toHaveAttribute("data-v6-r", "pending");
+  await expect
+    .poll(() => serviceRow.evaluate((row) => row.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  await serviceLink.click();
+  await expect(page).toHaveURL("/servicios/sitios-corporativos", { timeout: 15_000 });
   await page.goto("/");
   await expect(
     page.locator("[data-v6-project='estudio-conceptual']"),
