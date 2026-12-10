@@ -20,6 +20,7 @@ import {
   AccordionContent,
 } from "@/components/shadcn/accordion";
 import { processSteps } from "@/lib/content";
+import { faqQuestions as questions } from "@/lib/faq";
 const groups = [
   {
     id: "web",
@@ -198,28 +199,6 @@ export function Methodology() {
     </Accordion>
   );
 }
-const questions = [
-  [
-    "¿Por dónde empezamos?",
-    "Con una conversación sobre tu negocio, tus usuarios y lo que necesitas resolver. A partir de ahí definimos el alcance y la propuesta.",
-  ],
-  [
-    "¿Trabajan con nuevos negocios?",
-    "Sí. Podemos comenzar con una landing page o una solución de alcance acotado y plantear su evolución según las necesidades del negocio.",
-  ],
-  [
-    "¿Cómo se define el precio?",
-    "Depende del alcance, las funciones, las integraciones y los materiales disponibles. La cotización se prepara después de revisar esos requisitos.",
-  ],
-  [
-    "¿Pueden mejorar una aplicación existente?",
-    "Podemos revisar su estado, detectar prioridades y proponer mejoras de diseño, desarrollo, automatización o calidad de software.",
-  ],
-  [
-    "¿Cómo solicito una cotización?",
-    "Desde Contacto puedes preparar tu solicitud por WhatsApp. El mensaje se abre para que lo revises y lo envíes; no se envía automáticamente.",
-  ],
-];
 export function HomeFaq() {
   return (
     <Accordion type="single" collapsible className="proposal-faq">

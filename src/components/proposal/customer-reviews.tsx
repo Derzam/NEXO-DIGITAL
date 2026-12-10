@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { ReviewForm } from "@/components/proposal/review-form";
 import { loadPublishedReviews } from "@/lib/review-store";
+import { reviewSubmissionEnabled } from "@/lib/review-config";
 
 const stars = [1, 2, 3, 4, 5] as const;
 
@@ -8,7 +9,7 @@ export async function CustomerReviews() {
   // Read only published AND consented rows. Each request fetches a fresh,
   // RLS-filtered response; never access private reviews in this component.
   const publishedReviews = await loadPublishedReviews();
-  const submissionEnabled = process.env.REVIEWS_SUBMISSION_ENABLED === "true";
+  const submissionEnabled = reviewSubmissionEnabled();
 
   return (
     <section id="resenas" aria-labelledby="resenas-heading" className="refinement-section tw:bg-[#0a1423]">

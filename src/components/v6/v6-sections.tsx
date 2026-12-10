@@ -1,0 +1,539 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { portfolioProjects } from "@/components/portfolio/projects";
+import { industries, processSteps, services, whatsappUrl } from "@/lib/content";
+import { faqQuestions } from "@/lib/faq";
+import type { PublishedReview } from "@/lib/published-reviews";
+import { darkReviewFormSkin, ReviewForm } from "@/components/proposal/review-form";
+import { NexoWordmark } from "@/components/nexo-wordmark";
+import { DigitalLab } from "./digital-lab";
+import styles from "./v6.module.css";
+
+/** "home" is the public editorial Home (/); "prototype" is the unindexed /v6 reference. */
+export type V6Variant = "home" | "prototype";
+
+const QUOTE_URL = whatsappUrl("Hola, quiero cotizar un proyecto digital con Nexo Digital Studio.");
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+// Section anchors keep the ids the previous Home exposed (/#servicios, /#portafolio,
+// /#metodologia, /#resenas, /#preguntas, /#conversemos); the prototype's own ids
+// (#material, #proceso, #contacto) live on the first visible block of each section.
+const navLinks = [
+  ["#servicios", "Servicios"],
+  ["#laboratorio", "Laboratorio"],
+  ["#portafolio", "Portafolio"],
+  ["#metodologia", "Proceso"],
+  ["#conversemos", "Contacto"],
+] as const;
+
+// Site pages, offered in the mobile menu and the footer so the editorial Home keeps
+// every destination of the interior header and footer.
+const siteLinks = [
+  ["/servicios", "Servicios"],
+  ["/soluciones", "Soluciones"],
+  ["/portafolio", "Portafolio"],
+  ["/nosotros", "Nosotros"],
+  ["/blog", "Blog"],
+  ["/contacto", "Contacto"],
+] as const;
+
+function Em({ children }: { children: ReactNode }) {
+  return <em className={styles.em}>{children}</em>;
+}
+
+function Kicker({ n, children }: { n: string; children: ReactNode }) {
+  return (
+    <p className={styles.kicker}>
+      <span className={styles.kickerN} aria-hidden="true">
+        {n}
+      </span>
+      {children}
+    </p>
+  );
+}
+
+const LETTERS = ["N", "E", "X", "O"] as const;
+
+/**
+ * Monumental NEXO (Manrope 800), as on /portafolio. In the hero it sits behind the
+ * product; its cyan outline twin (`data-v6-outline`) repeats the same letters on a
+ * layer above the product and is clipped to the corner where the product rests, so
+ * the product reads as standing between the two layers of the name.
+ */
+export function Wordmark({ variant }: { variant: "hero" | "close" }) {
+  return (
+    <div
+      className={variant === "hero" ? styles.wordmarkHero : styles.wordmarkClose}
+      data-v6-wordmark={variant}
+      role="img"
+      aria-label="Nexo"
+    >
+      {LETTERS.map((letter, index) => (
+        <span key={letter} aria-hidden="true" className={styles.letter} style={{ ["--i" as string]: index }}>
+          {letter}
+        </span>
+      ))}
+      {variant === "hero" ? (
+        <div className={styles.wordmarkOutline} data-v6-outline="" aria-hidden="true">
+          {LETTERS.map((letter, index) => (
+            <i key={letter} className={styles.letter} style={{ ["--i" as string]: index }}>
+              {letter}
+            </i>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function V6Nav({ variant }: { variant: V6Variant }) {
+  const sections = variant === "home" ? "Secciones de la página" : "Secciones del prototipo";
+  return (
+    <header className={styles.nav} data-v6-avoid="nav">
+      <Link href="/" className={styles.brand} aria-label="Nexo Digital Studio, ir al inicio del sitio">
+        <NexoWordmark eager className={styles.logo} />
+      </Link>
+      <nav aria-label={sections} className={styles.navLinks}>
+        {navLinks.map(([href, label]) => (
+          <a key={href} href={href}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <a className={`${styles.button} ${styles.navButton}`} href={QUOTE_URL} {...external}>
+        Cotizar proyecto
+        <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+      </a>
+      <details className={styles.menu} data-v6-menu="">
+        <summary className={styles.menuToggle}>
+          <span className={styles.menuIcon} aria-hidden="true" />
+          Menú
+        </summary>
+        <nav aria-label={`${sections}, menú`} className={styles.menuPanel}>
+          {variant === "home" ? <p className={styles.menuGroup}>En esta página</p> : null}
+          {navLinks.map(([href, label]) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
+          {variant === "home" ? (
+            <>
+              <p className={styles.menuGroup}>Páginas</p>
+              {siteLinks.map(([href, label]) => (
+                <Link key={href} href={href}>
+                  {label}
+                </Link>
+              ))}
+            </>
+          ) : null}
+          <a className={styles.button} href={QUOTE_URL} {...external}>
+            Cotizar proyecto
+            <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+          </a>
+        </nav>
+      </details>
+    </header>
+  );
+}
+
+/** Button content shared with /portafolio: label plus a disc with the direction mark. */
+function Cta({ children, mark }: { children: ReactNode; mark: "↗" | "→" }) {
+  return (
+    <>
+      <span>{children}</span>
+      <span className={styles.disc} aria-hidden="true">
+        {mark}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Hero · dirección A (cinematográfica), aprobada en NEXO-V6-P2-R1. NEXO monumental
+ * detrás, el ratón premium (el producto viajero, K0) en la escena reservada y el
+ * contorno cian de NEXO por delante; el H1 y las CTA quedan en primer plano.
+ * Contraste del ratón: la tipografía clara, un foco radial y una sombra de suelo,
+ * todos gradientes (ningún filtro sobre la imagen).
+ */
+export function V6Hero() {
+  return (
+    <section id="inicio" className={styles.hero} data-v6-hero="" data-motion="off" aria-labelledby="v6-title">
+      <Wordmark variant="hero" />
+      <div className={styles.stage} data-v6-stage="" aria-hidden="true">
+        <span className={styles.stageSpot} />
+        <span className={styles.stageFloor} />
+      </div>
+      <div className={styles.heroCopy}>
+        <p className={styles.kicker} data-v6-avoid="kicker">
+          Nexo Digital Studio <span className={styles.kickerSlash}>/</span> Ecuador
+        </p>
+        <h1 id="v6-title" className={styles.h1} data-v6-avoid="h1">
+          Todo comienza <Em>con un clic.</Em>
+        </h1>
+        <span className={styles.gradientRule} aria-hidden="true" />
+        <p className={styles.lede}>
+          Diseñamos y desarrollamos sitios web, software a medida, aplicaciones, automatizaciones e inteligencia
+          artificial para que tu negocio dé el siguiente paso.
+        </p>
+        <div className={styles.actions} data-v6-avoid="cta">
+          <a className={styles.button} href={QUOTE_URL} {...external}>
+            <Cta mark="↗">Cotizar proyecto</Cta>
+            <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+          </a>
+          <Link className={styles.buttonGhost} href="/servicios">
+            <Cta mark="→">Explorar servicios</Cta>
+          </Link>
+        </div>
+      </div>
+      <ul className={styles.strip} data-v6-avoid="strip" aria-label="Datos del estudio">
+        <li>
+          <span className={styles.label}>01 · Base</span> Ecuador
+        </li>
+        <li>
+          <span className={styles.label}>02 · Hacemos</span> Web · Software · Apps · IA
+        </li>
+        <li>
+          <span className={styles.label}>03 · Este sitio</span> Next.js + pruebas automáticas
+        </li>
+        <li>
+          <span className={styles.label}>04 · Cotización</span> Por WhatsApp, sin envío automático
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+const serviceRows = [
+  { label: "Web", slugs: ["sitios-corporativos", "landing-pages"] },
+  { label: "Software", slugs: ["sistemas-web"] },
+  { label: "Apps", slugs: ["aplicaciones-moviles"] },
+  { label: "Automatización", slugs: ["automatizacion"] },
+  { label: "IA", slugs: ["inteligencia-artificial"] },
+  { label: "Base técnica", slugs: ["integraciones", "auditoria-qa", "seo"] },
+] as const;
+
+export function V6Services() {
+  const bySlug = new Map(services.map((service) => [service.slug, service]));
+  return (
+    <section id="servicios" className={styles.section} data-motion="off" aria-labelledby="v6-services-title">
+      <div className={styles.split} data-v6-lane="">
+        <div className={styles.splitHead}>
+          <Kicker n="02">Servicios</Kicker>
+          <h2 id="v6-services-title" className={styles.h2} data-v6-avoid="h2" data-v6-r="">
+            Lo que imaginas, <Em>lo construimos.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Un mismo equipo para la página, el sistema, la app y el flujo que los conecta. Cada servicio tiene su
+            alcance, sus entregables y su página.
+          </p>
+        </div>
+        <ul className={styles.rows} aria-label="Servicios">
+          {serviceRows.map((row) => {
+            const items = row.slugs.map((slug) => bySlug.get(slug)).filter((item) => item !== undefined);
+            return (
+              <li key={row.label} className={styles.row} data-v6-r="">
+                <span className={styles.rowLabel}>{row.label}</span>
+                <span className={styles.rowBody}>
+                  {items.map((item) => (
+                    <Link key={item.slug} className={styles.rowLink} href={`/servicios/${item.slug}`}>
+                      {item.title}
+                    </Link>
+                  ))}
+                  <span className={styles.rowText}>{items[0]?.short}</span>
+                </span>
+                <span className={styles.rowValue} aria-hidden="true">
+                  →
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function V6Lab() {
+  return (
+    <section
+      id="laboratorio"
+      className={styles.section}
+      data-v6-section="lab"
+      data-motion="off"
+      aria-labelledby="v6-lab-title"
+    >
+      <div className={styles.labHead} data-v6-lane="">
+        <Kicker n="03">Laboratorio digital</Kicker>
+        <h2 id="v6-lab-title" className={styles.h2} data-v6-avoid="h2">
+          Mira cómo <Em>toma forma.</Em>
+        </h2>
+        <p className={styles.lede}>
+          Elige una variante: el trazo, su nombre y los tres datos cambian juntos. Los datos describen este mismo
+          sitio, no a un cliente.
+        </p>
+      </div>
+      <DigitalLab />
+    </section>
+  );
+}
+
+const sectorTags = ["Comercio", "Movilidad", "Logística", "Servicios", "Empresas", "Emprendimiento"];
+
+export function V6Material() {
+  return (
+    <section
+      id="portafolio"
+      className={styles.section}
+      data-v6-section="material"
+      data-motion="off"
+      aria-labelledby="v6-material-title"
+    >
+      <div className={styles.split} id="material">
+        <div className={styles.splitHead}>
+          <Kicker n="04">Material</Kicker>
+          <h2 id="v6-material-title" className={styles.h2} data-v6-r="">
+            Referencias reales, <Em>dichas como son.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Capturas de demostración y una exploración del estudio. Sin clientes inventados ni métricas de
+            resultados.
+          </p>
+          <p className={styles.more}>
+            <Link className={styles.textLink} href="/portafolio">
+              Ver el portafolio completo →
+            </Link>
+          </p>
+        </div>
+        <ul className={styles.rows} aria-label="Referencias del portafolio">
+          {portfolioProjects.map((project) => (
+            <li key={project.id} className={styles.row} data-v6-r="" data-v6-project={project.id}>
+              <span className={styles.rowLabel}>{project.category}</span>
+              <span className={styles.rowBody}>
+                <Link className={styles.rowTitle} href="/portafolio#proyectos">
+                  {project.name}
+                </Link>
+                <span className={styles.rowText}>{project.subtitle}</span>
+                <span className={styles.rowNote}>{project.nature}</span>
+              </span>
+              <span className={styles.rowValue} aria-hidden="true">
+                →
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={styles.split} id="soluciones">
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3} data-v6-r="">
+            Soluciones por sector
+          </h3>
+          <p className={styles.small}>Puntos de partida habituales. El alcance se define en cada conversación.</p>
+        </div>
+        <ul className={styles.rows} aria-label="Soluciones por sector">
+          {industries.map((industry, index) => (
+            <li key={industry.title} className={styles.row} data-v6-r="">
+              <span className={styles.rowLabel}>{sectorTags[index] ?? "Sector"}</span>
+              <span className={styles.rowBody}>
+                <Link className={styles.rowTitle} href="/soluciones">
+                  {industry.title}
+                </Link>
+                <span className={styles.rowText}>{industry.text}</span>
+              </span>
+              <span className={styles.rowValue} aria-hidden="true">
+                →
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const measures = [
+  ["Anchos de pantalla verificados en esta página", "7"],
+  ["Motores de navegador en las pruebas", "3"],
+  ["Etapas de trabajo", String(processSteps.length)],
+  ["Familias tipográficas en esta página", "2"],
+  ["Nivel de accesibilidad objetivo", "WCAG 2.1 AA"],
+] as const;
+
+export function V6Process() {
+  return (
+    <section id="metodologia" className={styles.section} data-motion="off" aria-labelledby="v6-process-title">
+      <div className={styles.split} id="proceso">
+        <div className={styles.splitHead}>
+          <Kicker n="05">Proceso y capacidades</Kicker>
+          <h2 id="v6-process-title" className={styles.h2} data-v6-r="">
+            Un camino claro, <Em>sin atajos.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Escuchar, definir, construir, probar y entregar. Cada etapa deja algo revisable antes de pasar a la
+            siguiente.
+          </p>
+        </div>
+        <ol className={styles.rows} aria-label="Etapas de trabajo">
+          {processSteps.map((step, index) => (
+            <li key={step.title} className={styles.row} data-v6-r="">
+              <span className={styles.rowLabel}>Etapa {String(index + 1).padStart(2, "0")}</span>
+              <span className={styles.rowBody}>
+                <span className={styles.rowTitle}>{step.title}</span>
+                <span className={styles.rowText}>{step.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3} data-v6-r="">
+            Medidas de esta página
+          </h3>
+          <p className={styles.small}>Comprobables en el repositorio y en sus pruebas automáticas.</p>
+        </div>
+        <dl className={styles.measures}>
+          {measures.map(([label, value]) => (
+            <div key={label} className={styles.measure} data-v6-r="">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+export function V6Reviews({ reviews, submissionEnabled }: { reviews: PublishedReview[]; submissionEnabled: boolean }) {
+  return (
+    <section id="resenas" className={styles.section} data-motion="off" aria-labelledby="resenas-heading">
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <Kicker n="—">Reseñas</Kicker>
+          <h2 id="resenas-heading" className={styles.h2}>
+            Tu experiencia <Em>también cuenta.</Em>
+          </h2>
+          <p className={styles.lede}>
+            Si trabajaste con Nexo Digital Studio, cuéntanos cómo fue la experiencia. Nos interesa conocer lo que
+            funcionó y lo que podemos mejorar.
+          </p>
+          <p className={styles.small}>
+            Las opiniones pasan por revisión antes de publicarse. Solo mostramos testimonios reales autorizados por
+            quienes los escribieron.
+          </p>
+        </div>
+        {/* Same component, API and moderation flow; the dark skin the interior pages already use. */}
+        <ReviewForm enabled={submissionEnabled} skin={darkReviewFormSkin} />
+      </div>
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3}>Reseñas publicadas</h3>
+          <p className={styles.small}>Solo se publican reseñas con consentimiento y después de una moderación.</p>
+        </div>
+        {reviews.length > 0 ? (
+          <ul className={styles.rows} aria-label="Reseñas publicadas">
+            {reviews.map((review) => (
+              <li key={review.id} className={styles.row}>
+                <figure className={styles.review}>
+                  <span className={styles.rowLabel} role="img" aria-label={`${review.rating} de 5 estrellas`}>
+                    {"★".repeat(review.rating)}
+                    <span aria-hidden="true" className={styles.starOff}>
+                      {"★".repeat(5 - review.rating)}
+                    </span>
+                  </span>
+                  <blockquote className={styles.rowText}>“{review.comment}”</blockquote>
+                  <figcaption className={styles.rowNote}>
+                    <strong>{review.displayName}</strong>
+                    {review.organization ? <span> · {review.organization}</span> : null}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>Las reseñas aprobadas aparecerán aquí.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function V6Questions() {
+  return (
+    <section id="preguntas" className={styles.section} data-motion="off" aria-labelledby="v6-faq-title">
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <Kicker n="—">Preguntas frecuentes</Kicker>
+          <h2 id="v6-faq-title" className={styles.h2} data-v6-r="">
+            Antes de <Em>empezar.</Em>
+          </h2>
+          <p className={styles.lede} data-v6-r="">
+            Lo esencial para dar el primer paso con una idea más clara.
+          </p>
+        </div>
+        <div className={styles.faq}>
+          {faqQuestions.map(([question, answer]) => (
+            <details key={question} className={styles.faqItem}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Same destinations as the interior footer (ProposalFooter).
+const footerLinks = [
+  ["/servicios", "Servicios"],
+  ["/soluciones", "Soluciones"],
+  ["/nosotros", "Nosotros"],
+  ["/portafolio", "Portafolio"],
+  ["/#resenas", "Reseñas"],
+  ["/blog", "Blog"],
+  ["/contacto", "Contacto"],
+] as const;
+
+export function V6Close({ variant }: { variant: V6Variant }) {
+  return (
+    <section id="conversemos" className={styles.close} data-motion="off" aria-labelledby="v6-close-title">
+      <div className={styles.closeGrid} id="contacto">
+        <div>
+          <Kicker n="06">Contacto</Kicker>
+          <h2 id="v6-close-title" className={styles.h2} data-v6-r="">
+            Tu siguiente proyecto <Em>empieza aquí.</Em>
+          </h2>
+          <p className={styles.small} data-v6-r="">
+            Cotización sin compromiso. El mensaje de WhatsApp se abre para que lo revises; no se envía
+            automáticamente.
+          </p>
+        </div>
+        <div className={styles.closeActions}>
+          <a className={styles.button} href={QUOTE_URL} {...external}>
+            <Cta mark="↗">Cotizar proyecto</Cta>
+            <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+          </a>
+          <Link className={styles.buttonGhost} href="/contacto">
+            <Cta mark="→">Preparar mi solicitud</Cta>
+          </Link>
+        </div>
+      </div>
+      <footer className={styles.footer}>
+        <Link href="/" className={styles.footerBrand} aria-label="Nexo Digital Studio, ir al inicio del sitio">
+          <NexoWordmark className={styles.logo} />
+        </Link>
+        <p>© {new Date().getFullYear()} Nexo Digital Studio · Ecuador</p>
+        <nav aria-label="Pie de página">
+          {footerLinks.map(([href, label]) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <p>{variant === "home" ? "Ecuador · Atención online" : "Prototipo V6 · vista previa no indexada"}</p>
+      </footer>
+      <Wordmark variant="close" />
+    </section>
+  );
+}

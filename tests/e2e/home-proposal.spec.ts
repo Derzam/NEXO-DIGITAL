@@ -1,60 +1,58 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("cinematic hero keeps enough image resolution for portrait crops", async ({
-  page,
-}) => {
+// NEXO-V6-P2: the Home is now the editorial composition. Each test keeps the intent of
+// the previous-design case (asset quality, 390 hero, service discovery, FAQ by keyboard,
+// honest portfolio) and asserts it on the new markup. See docs/NEXO-V6-P2-HOME-INTEGRATION.md §8.
+
+test("hero product asset keeps its full resolution (single premium image)", async ({ page }) => {
+  // Previously: the cinematic hero image kept 1600 px for portrait crops.
   await page.goto("/");
-  const scene = page.locator(".cinematic-scene img");
-  await scene.evaluate((element) => (element as HTMLImageElement).decode());
-  await expect(scene).toHaveAttribute("src", "/images/nexo-threshold.webp");
-  expect(
-    await scene.evaluate(
-      (element) => (element as HTMLImageElement).naturalWidth,
-    ),
-  ).toBe(1600);
+  const product = page.locator("[data-v6-product]");
+  await expect(product).toHaveAttribute("src", "/images/v6/nexo-v6-mouse-premium.webp");
+  const natural = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = "/images/v6/nexo-v6-mouse-premium.webp";
+    await image.decode();
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  });
+  expect(natural).toEqual({ width: 1000, height: 576 });
 });
 
 test("390px hero keeps both actions and its closing line within the first viewport", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-390");
   await page.goto("/");
-  const hero = page.locator("main > div[data-proposal] > section").first();
+  const hero = page.locator("#inicio");
   await expect(hero.getByRole("link", { name: "Explorar servicios" })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Cotizar proyecto" })).toBeVisible();
+  await expect(hero.getByRole("link", { name: /Cotizar proyecto/ })).toBeVisible();
   const layout = await hero.evaluate((section) => {
-    const closingLine = section.querySelector(".proposal-container > div:last-child p")!;
+    const actions = section.querySelector("[data-v6-avoid='cta']")!;
     return {
-      sectionHeight: section.getBoundingClientRect().height,
-      closingLineBottom: closingLine.getBoundingClientRect().bottom,
+      actionsBottom: actions.getBoundingClientRect().bottom,
       viewportHeight: window.innerHeight,
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
     };
   });
-  expect(layout.sectionHeight).toBeLessThan(800);
-  expect(layout.closingLineBottom).toBeLessThanOrEqual(layout.viewportHeight);
+  expect(layout.actionsBottom).toBeLessThanOrEqual(layout.viewportHeight);
   expect(layout.documentWidth).toBe(layout.viewportWidth);
 });
 
-test("service families support selection and keyboard", async ({ page }) => {
+test("service rows link every service page and pass keyboard and axe checks", async ({ page }) => {
+  // Previously: service family tabs. The editorial Home lists the same nine services as rows.
   await page.goto("/");
-  const software = page.getByRole("tab", { name: "Sistemas", exact: true });
-  await software.click();
-  await expect(software).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", { name: "Software que sigue tu ritmo." }),
-  ).toBeVisible();
-  await software.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(
-    page.getByRole("tab", { name: "IA y flujos", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", { name: "Más tiempo para lo importante." }),
-  ).toBeVisible();
-  await expect(
-    page.locator('a[href="/servicios/automatizacion"]'),
-  ).toBeVisible();
+  const services = page.locator("#servicios");
+  const links = services.getByRole("link");
+  await expect(links).toHaveCount(9);
+  for (const slug of ["landing-pages", "sitios-corporativos", "sistemas-web", "aplicaciones-moviles", "inteligencia-artificial", "automatizacion", "auditoria-qa", "seo", "integraciones"]) {
+    await expect(services.locator(`a[href="/servicios/${slug}"]`)).toHaveCount(1);
+  }
+  const automation = services.locator('a[href="/servicios/automatizacion"]');
+  await automation.focus();
+  await expect(automation).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/servicios/automatizacion");
+  await page.goto("/");
   expect(
     (
       await new AxeBuilder({ page })
@@ -65,18 +63,21 @@ test("service families support selection and keyboard", async ({ page }) => {
 });
 
 test("FAQ exposes answers and collapses with keyboard", async ({ page }) => {
+  // Previously a button with aria-expanded; now a native <details>/<summary> disclosure.
   await page.goto("/");
-  const question = page.getByRole("button", {
-    name: "¿Cómo se define el precio?",
-    exact: true,
-  });
+  const item = page.locator("#preguntas details").filter({ hasText: "¿Cómo se define el precio?" });
+  const question = item.locator("summary");
   await question.click();
-  await expect(question).toHaveAttribute("aria-expanded", "true");
+  await expect(item).toHaveAttribute("open", "");
   await expect(
     page.getByText(
       "Depende del alcance, las funciones, las integraciones y los materiales disponibles. La cotización se prepara después de revisar esos requisitos.",
     ),
   ).toBeVisible();
+  // The editorial reveal fades text in (opacity); axe reads blended colours mid-fade, so the
+  // audit runs once no reveal in the section is running. A heading left above the viewport
+  // can stay pending (opacity 0), which axe treats as not visible.
+  await page.waitForFunction(() => document.querySelector("#preguntas")!.getAnimations({ subtree: true }).length === 0);
   expect(
     (
       await new AxeBuilder({ page })
@@ -84,27 +85,25 @@ test("FAQ exposes answers and collapses with keyboard", async ({ page }) => {
         .analyze()
     ).violations,
   ).toEqual([]);
-  const focusableCount = await page.locator('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').count();
+  const focusableCount = await page.locator('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])').count();
   for (let index = 0; index < focusableCount; index++) {
     if (await question.evaluate(element => element === document.activeElement)) break;
     await page.keyboard.press("Tab");
   }
   await expect(question).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(question).toHaveAttribute("aria-expanded", "false");
+  await expect(item).not.toHaveAttribute("open", "");
 });
 
 test("portfolio area remains honest and links to the existing route", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByText(
-      "Estamos preparando casos de estudio para compartir qué había que resolver, cómo lo abordamos y qué aprendimos.",
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Conocer el portafolio", exact: true })
+  const portfolio = page.locator("#portafolio");
+  await expect(portfolio.getByText("Sin clientes inventados ni métricas de resultados.", { exact: false })).toBeVisible();
+  await expect(page.locator("[data-v6-project='estudio-conceptual']")).toContainText("no es un cliente ni un producto entregado");
+  await portfolio
+    .getByRole("link", { name: "Ver el portafolio completo →", exact: true })
     .click();
   await expect(page).toHaveURL("/portafolio");
   await expect(

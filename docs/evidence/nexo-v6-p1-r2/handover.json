@@ -1,0 +1,240 @@
+[
+ {
+  "size": "375x667",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 117.3,
+   "y": 536.3,
+   "w": 207.7,
+   "h": 146,
+   "vis": "visible",
+   "tf": "matrix(0.978148, -0.207912, 0.207912, 0.978148, 126.6, 554.8)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 117.3,
+   "y": 536.3,
+   "w": 207.7,
+   "h": 146,
+   "tf": "translate3d(126.6px, 554.8px, 0px) rotate(-12deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 114,
+  "hydratedMs": 148,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ },
+ {
+  "size": "390x844",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 123,
+   "y": 566.7,
+   "w": 216.9,
+   "h": 152.4,
+   "vis": "visible",
+   "tf": "matrix(0.978148, -0.207912, 0.207912, 0.978148, 132.7, 586)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 123,
+   "y": 566.7,
+   "w": 216.9,
+   "h": 152.4,
+   "tf": "translate3d(132.7px, 586px, 0px) rotate(-12deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 119,
+  "hydratedMs": 119,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ },
+ {
+  "size": "430x932",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 138.2,
+   "y": 535,
+   "w": 241.8,
+   "h": 169.9,
+   "vis": "visible",
+   "tf": "matrix(0.978148, -0.207912, 0.207912, 0.978148, 149, 556.5)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 138.2,
+   "y": 535,
+   "w": 241.8,
+   "h": 169.9,
+   "tf": "translate3d(149px, 556.5px, 0px) rotate(-12deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 147,
+  "hydratedMs": 147,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ },
+ {
+  "size": "768x1024",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 352.9,
+   "y": 456.8,
+   "w": 351.3,
+   "h": 246.8,
+   "vis": "visible",
+   "tf": "matrix(0.978148, -0.207912, 0.207912, 0.978148, 368.6, 488.1)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 352.9,
+   "y": 456.8,
+   "w": 351.3,
+   "h": 246.8,
+   "tf": "translate3d(368.6px, 488.1px, 0px) rotate(-12deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 122,
+  "hydratedMs": 141,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ },
+ {
+  "size": "1024x768",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 530.7,
+   "y": 197.9,
+   "w": 429.6,
+   "h": 310,
+   "vis": "visible",
+   "tf": "matrix(0.970296, -0.241922, 0.241922, 0.970296, 551.9, 241.4)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 530.7,
+   "y": 197.9,
+   "w": 429.6,
+   "h": 310,
+   "tf": "translate3d(551.9px, 241.4px, 0px) rotate(-14deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 123,
+  "hydratedMs": 134,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ },
+ {
+  "size": "1440x900",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 753.2,
+   "y": 165.2,
+   "w": 590.2,
+   "h": 426,
+   "vis": "visible",
+   "tf": "matrix(0.970296, -0.241922, 0.241922, 0.970296, 782.4, 225)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 753.2,
+   "y": 165.2,
+   "w": 590.2,
+   "h": 426,
+   "tf": "translate3d(782.4px, 225px, 0px) rotate(-14deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 117,
+  "hydratedMs": 127,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ },
+ {
+  "size": "1920x1080",
+  "preVisibleWithoutHydration": "visible",
+  "preHydrated": false,
+  "pre": {
+   "x": 1075.1,
+   "y": 195.2,
+   "w": 665.8,
+   "h": 480.5,
+   "vis": "visible",
+   "tf": "matrix(0.970296, -0.241922, 0.241922, 0.970296, 1108, 262.6)",
+   "hydrated": false
+  },
+  "post": {
+   "x": 1075.1,
+   "y": 195.2,
+   "w": 665.8,
+   "h": 480.5,
+   "tf": "translate3d(1108px, 262.6px, 0px) rotate(-14deg) scale(1)"
+  },
+  "delta": {
+   "dx": 0,
+   "dy": 0,
+   "dw": 0
+  },
+  "firstVisibleMs": 121,
+  "hydratedMs": 136,
+  "maxFrameJumpPx": 0,
+  "hiddenFramesAfterVisible": 0,
+  "maxImgs": 1,
+  "bootReleased": true,
+  "adoptedSheetsLeft": 0,
+  "errors": []
+ }
+]

@@ -1,0 +1,292 @@
+{
+ "sizes": {
+  "375x667": {
+   "scrollY": 0,
+   "cx": 269,
+   "cy": 609,
+   "w": 116,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(224.4px, 539.8px, 0px) rotate(-12deg) scale(1)"
+  },
+  "390x844": {
+   "scrollY": 0,
+   "cx": 269,
+   "cy": 643,
+   "w": 147,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(212.2px, 554.9px, 0px) rotate(-12deg) scale(1)"
+  },
+  "430x932": {
+   "scrollY": 0,
+   "cx": 308,
+   "cy": 620,
+   "w": 147,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(251.9px, 531.8px, 0px) rotate(-12deg) scale(1)"
+  },
+  "768x1024": {
+   "scrollY": 0,
+   "cx": 598,
+   "cy": 580,
+   "w": 217,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(514.3px, 450.2px, 0px) rotate(-12deg) scale(1)"
+  },
+  "1024x768": {
+   "scrollY": 0,
+   "cx": 745,
+   "cy": 353,
+   "w": 344,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(617.8px, 153.8px, 0px) rotate(-14deg) scale(1)"
+  },
+  "1440x900": {
+   "scrollY": 0,
+   "cx": 1048,
+   "cy": 378,
+   "w": 368,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(911.7px, 165.2px, 0px) rotate(-14deg) scale(1)"
+  },
+  "1920x1080": {
+   "scrollY": 0,
+   "cx": 1408,
+   "cy": 435,
+   "w": 431,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(1248px, 186px, 0px) rotate(-14deg) scale(1)"
+  }
+ },
+ "path": [
+  {
+   "scrollY": 0,
+   "cx": 1048,
+   "cy": 378,
+   "w": 368,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(911.7px, 165.2px, 0px) rotate(-14deg) scale(1)"
+  },
+  {
+   "scrollY": 100,
+   "cx": 1056,
+   "cy": 308,
+   "w": 360,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(919.4px, 95.1px, 0px) rotate(-13.34deg) scale(0.9888)"
+  },
+  {
+   "scrollY": 200,
+   "cx": 1110,
+   "cy": 282,
+   "w": 304,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(973.3px, 69.4px, 0px) rotate(-8.72deg) scale(0.91)"
+  },
+  {
+   "scrollY": 300,
+   "cx": 1225,
+   "cy": 291,
+   "w": 209,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(1088px, 78.1px, 0px) rotate(1.11deg) scale(0.7423)"
+  },
+  {
+   "scrollY": 400,
+   "cx": 1275,
+   "cy": 349,
+   "w": 209,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(1138.4px, 136.2px, 0px) rotate(5.43deg) scale(0.6685)"
+  },
+  {
+   "scrollY": 500,
+   "cx": 1282,
+   "cy": 360,
+   "w": 208,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(1145px, 147px, 0px) rotate(6deg) scale(0.6589)"
+  },
+  {
+   "scrollY": 600,
+   "cx": 1282,
+   "cy": 363,
+   "w": 207,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(1145px, 150.2px, 0px) rotate(5.68deg) scale(0.6589)"
+  },
+  {
+   "scrollY": 700,
+   "cx": 1282,
+   "cy": 384,
+   "w": 197,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(1145px, 170.7px, 0px) rotate(3.59deg) scale(0.6589)"
+  },
+  {
+   "scrollY": 1000,
+   "cx": 1282,
+   "cy": 468,
+   "w": 204,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "2",
+   "transform": "translate3d(1145px, 254.9px, 0px) rotate(-4.99deg) scale(0.6589)"
+  },
+  {
+   "scrollY": 1400,
+   "cx": 1282,
+   "cy": 441,
+   "w": 176,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "2",
+   "transform": "translate3d(1145px, 227.9px, 0px) rotate(0.28deg) scale(0.639)"
+  },
+  {
+   "scrollY": 1800,
+   "cx": 1282,
+   "cy": 396,
+   "w": 204,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "3",
+   "transform": "translate3d(1145px, 183.1px, 0px) rotate(8.99deg) scale(0.6062)"
+  },
+  {
+   "scrollY": 2200,
+   "cx": 1282,
+   "cy": 270,
+   "w": 206,
+   "opacity": 0,
+   "visibility": "hidden",
+   "key": "4",
+   "transform": "translate3d(1145px, 57px, 0px) rotate(18deg) scale(0.5271)"
+  },
+  {
+   "scrollY": 2600,
+   "cx": 1282,
+   "cy": 270,
+   "w": 206,
+   "opacity": 0,
+   "visibility": "hidden",
+   "key": "4",
+   "transform": "translate3d(1145px, 57px, 0px) rotate(18deg) scale(0.5271)"
+  }
+ ],
+ "reversibility": {
+  "start": {
+   "scrollY": 0,
+   "cx": 1048,
+   "cy": 378,
+   "w": 368,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(911.7px, 165.2px, 0px) rotate(-14deg) scale(1)"
+  },
+  "end": {
+   "scrollY": 6511,
+   "cx": 1282,
+   "cy": 270,
+   "w": 206,
+   "opacity": 0,
+   "visibility": "hidden",
+   "key": "4",
+   "transform": "translate3d(1145px, 57px, 0px) rotate(18deg) scale(0.5271)"
+  },
+  "back": {
+   "scrollY": 0,
+   "cx": 1048,
+   "cy": 378,
+   "w": 368,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(911.7px, 165.2px, 0px) rotate(-14deg) scale(1)"
+  },
+  "identical": true
+ },
+ "mobile390_short_path": [
+  {
+   "scrollY": 0,
+   "cx": 269,
+   "cy": 643,
+   "w": 147,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "0",
+   "transform": "translate3d(212.2px, 554.9px, 0px) rotate(-12deg) scale(1)"
+  },
+  {
+   "scrollY": 150,
+   "cx": 278,
+   "cy": 493,
+   "w": 124,
+   "opacity": 1,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(221.3px, 404.9px, 0px) rotate(-5.5deg) scale(0.961)"
+  },
+  {
+   "scrollY": 300,
+   "cx": 283,
+   "cy": 343,
+   "w": 111,
+   "opacity": 0.99,
+   "visibility": "visible",
+   "key": "1",
+   "transform": "translate3d(226.3px, 254.9px, 0px) rotate(-1.88deg) scale(0.9388)"
+  },
+  {
+   "scrollY": 450,
+   "cx": 291,
+   "cy": 193,
+   "w": 112,
+   "opacity": 0,
+   "visibility": "hidden",
+   "key": "2",
+   "transform": "translate3d(234.2px, 104.9px, 0px) rotate(5.98deg) scale(0.8602)"
+  },
+  {
+   "scrollY": 600,
+   "cx": 291,
+   "cy": 43,
+   "w": 112,
+   "opacity": 0,
+   "visibility": "hidden",
+   "key": "2",
+   "transform": "translate3d(234.2px, -45.1px, 0px) rotate(6deg) scale(0.86)"
+  }
+ ],
+ "note": "Generado con Playwright Chromium sobre next start (build de producción). cx/cy = centro del recuadro del mouse en px de viewport; w = ancho del recuadro girado."
+}

@@ -12,30 +12,38 @@ const publicRoutes = [
   "/contacto",
 ];
 
+// NEXO-V6-P2: the Home is the editorial composition. Its sections opt out of the
+// MotionEnhancer (data-motion="off") and use their own reveal, so the enhancer's
+// pending → visible checks run on an interior route that still uses it.
 test("hero, navigation and CTAs remain visible and usable", async ({ page }) => {
   await page.goto("/");
-  const hero = page.locator("main > div[data-proposal] > section").first();
-  await expect(hero.getByRole("heading", { level: 1, name: /Construye/ })).toBeVisible();
+  const hero = page.locator("#inicio");
+  await expect(hero.getByRole("heading", { level: 1, name: "Todo comienza con un clic." })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Explorar servicios" })).toBeVisible();
   await expect(hero.getByRole("link", { name: /Cotizar proyecto/ })).toBeVisible();
   await hero.getByRole("link", { name: "Explorar servicios" }).click();
   await expect(page).toHaveURL(/\/servicios$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goto("/");
-  await page.getByRole("link", { name: "Explora Nexo" }).click();
+  if ((page.viewportSize()?.width ?? 1440) < 1100) {
+    await page.getByText("Menú", { exact: true }).click();
+    await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Servicios" }).first().click();
+  } else {
+    await page.getByRole("navigation", { name: "Secciones de la página", exact: true }).getByRole("link", { name: "Servicios" }).click();
+  }
   await expect(page).toHaveURL(/#servicios$/);
 });
 
 test("below-the-fold reveal completes and a keyboard focus reveals its section", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile-375", "Este viewport ejecuta toda la suite con reduced motion.");
-  await page.goto("/");
-  const scrollSection = page.locator("#preguntas");
+  await page.goto("/servicios");
+  const scrollSection = page.locator("main section[data-motion]").first();
   await expect(scrollSection).toHaveAttribute("data-motion", "pending");
   await scrollSection.scrollIntoViewIfNeeded();
   await expect(scrollSection).toHaveAttribute("data-motion", "visible");
 
-  await page.goto("/");
-  const keyboardSection = page.locator("#conversemos");
+  await page.goto("/servicios");
+  const keyboardSection = page.locator("main section[data-motion]").last();
   await expect(keyboardSection).toHaveAttribute("data-motion", "pending");
   const focusable = keyboardSection.getByRole("link").first();
   await focusable.focus();
@@ -47,9 +55,12 @@ test("reduced motion disables motion and keeps all page content visible", async 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("main section[data-motion='pending']")).toHaveCount(0);
-  const heroTitle = page.locator(".motion-hero-title");
+  await expect(page.locator("[data-v6-r='pending']")).toHaveCount(0);
+  const heroTitle = page.getByRole("heading", { level: 1 });
   await expect(heroTitle).toBeVisible();
-  expect(await heroTitle.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  const letters = await page.locator("[data-v6-wordmark='hero'] span").evaluateAll((all) => all.map((element) => getComputedStyle(element).animationName));
+  expect(letters.length).toBe(4);
+  expect(letters.every((name) => name === "none")).toBe(true);
   expect(await page.locator("html").evaluate((element) => getComputedStyle(element).scrollBehavior)).toBe("auto");
 });
 
@@ -76,8 +87,8 @@ test("server-rendered content and CTA remain available when JavaScript is disabl
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /Construye/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Todo comienza con un clic." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Explorar servicios" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Lo que imaginas. Lo que hacemos." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lo que imaginas, lo construimos." })).toBeVisible();
   await context.close();
 });

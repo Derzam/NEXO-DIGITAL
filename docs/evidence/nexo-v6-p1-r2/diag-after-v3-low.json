@@ -1,0 +1,1043 @@
+{
+ "desktop-1440": {
+  "runs": [
+   {
+    "ttfb": 156,
+    "docEnd": 243,
+    "fcp": 1160,
+    "lcp": 2228,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 251207,
+    "cls": 0.0035,
+    "mouseReqStart": 172,
+    "mouseRespEnd": 2193,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3377,
+    "hydrated": 2511,
+    "insert": 1054,
+    "visible": 2208,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15803
+    },
+    "transfer": 496569,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 238,
+    "fcp": 1052,
+    "lcp": 2152,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 251207,
+    "cls": 0.0044,
+    "mouseReqStart": 165,
+    "mouseRespEnd": 2113,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3351,
+    "hydrated": 2494,
+    "insert": 930,
+    "visible": 2126,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15802
+    },
+    "transfer": 496568,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 152,
+    "docEnd": 238,
+    "fcp": 1224,
+    "lcp": 2220,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 251207,
+    "cls": 0,
+    "mouseReqStart": 165,
+    "mouseRespEnd": 2181,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3337,
+    "hydrated": 2498,
+    "insert": 1101,
+    "visible": 2198,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 16415
+    },
+    "transfer": 497181,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 152,
+    "docEnd": 238,
+    "fcp": 1216,
+    "lcp": 2208,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 251207,
+    "cls": 0,
+    "mouseReqStart": 164,
+    "mouseRespEnd": 2181,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3328,
+    "hydrated": 2472,
+    "insert": 1102,
+    "visible": 2186,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "image": 49828,
+     "script": 250389,
+     "fetch": 15803
+    },
+    "transfer": 496569,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 152,
+    "docEnd": 239,
+    "fcp": 1220,
+    "lcp": 2200,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 251207,
+    "cls": 0,
+    "mouseReqStart": 165,
+    "mouseRespEnd": 2174,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3321,
+    "hydrated": 2472,
+    "insert": 1103,
+    "visible": 2186,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15804
+    },
+    "transfer": 496570,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   }
+  ],
+  "summary": {
+   "ttfb": {
+    "median": 152,
+    "min": 152,
+    "max": 156,
+    "sd": 2
+   },
+   "fcp": {
+    "median": 1216,
+    "min": 1052,
+    "max": 1224,
+    "sd": 66
+   },
+   "lcp": {
+    "median": 2208,
+    "min": 2152,
+    "max": 2228,
+    "sd": 27
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0.0044,
+    "sd": 0
+   },
+   "mouseReqStart": {
+    "median": 165,
+    "min": 164,
+    "max": 172,
+    "sd": 3
+   },
+   "mouseRespEnd": {
+    "median": 2181,
+    "min": 2113,
+    "max": 2193,
+    "sd": 28
+   },
+   "scriptsEnd": {
+    "median": 3337,
+    "min": 3321,
+    "max": 3377,
+    "sd": 20
+   },
+   "hydrated": {
+    "median": 2494,
+    "min": 2472,
+    "max": 2511,
+    "sd": 15
+   },
+   "insert": {
+    "median": 1101,
+    "min": 930,
+    "max": 1103,
+    "sd": 67
+   },
+   "visible": {
+    "median": 2186,
+    "min": 2126,
+    "max": 2208,
+    "sd": 29
+   },
+   "ltTotal": {
+    "median": 0,
+    "min": 0,
+    "max": 0,
+    "sd": 0
+   },
+   "transfer": {
+    "median": 496569,
+    "min": 496568,
+    "max": 497181,
+    "sd": 245
+   }
+  },
+  "lcpEl": [
+   "IMG[product]"
+  ],
+  "mouseFetches": [
+   1
+  ],
+  "maxImgs": 1,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "desktop-1920": {
+  "runs": [
+   {
+    "ttfb": 152,
+    "docEnd": 238,
+    "fcp": 1220,
+    "lcp": 2208,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 320206,
+    "cls": 0,
+    "mouseReqStart": 164,
+    "mouseRespEnd": 2181,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3321,
+    "hydrated": 2471,
+    "insert": 1102,
+    "visible": 2183,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15804
+    },
+    "transfer": 496570,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 238,
+    "fcp": 1228,
+    "lcp": 2244,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 320206,
+    "cls": 0,
+    "mouseReqStart": 164,
+    "mouseRespEnd": 2204,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3336,
+    "hydrated": 2473,
+    "insert": 1108,
+    "visible": 2217,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15803
+    },
+    "transfer": 496569,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 238,
+    "fcp": 1228,
+    "lcp": 2224,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 320206,
+    "cls": 0,
+    "mouseReqStart": 165,
+    "mouseRespEnd": 2181,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3343,
+    "hydrated": 2482,
+    "insert": 1104,
+    "visible": 2195,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15803
+    },
+    "transfer": 496569,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 154,
+    "docEnd": 245,
+    "fcp": 1240,
+    "lcp": 2216,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 320206,
+    "cls": 0,
+    "mouseReqStart": 174,
+    "mouseRespEnd": 2188,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3350,
+    "hydrated": 2492,
+    "insert": 1112,
+    "visible": 2192,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15802
+    },
+    "transfer": 496568,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 238,
+    "fcp": 1136,
+    "lcp": 2204,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 320206,
+    "cls": 0.0029,
+    "mouseReqStart": 164,
+    "mouseRespEnd": 2172,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3327,
+    "hydrated": 2473,
+    "insert": 1017,
+    "visible": 2188,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 250389,
+     "fetch": 15802
+    },
+    "transfer": 496568,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   }
+  ],
+  "summary": {
+   "ttfb": {
+    "median": 153,
+    "min": 152,
+    "max": 154,
+    "sd": 1
+   },
+   "fcp": {
+    "median": 1228,
+    "min": 1136,
+    "max": 1240,
+    "sd": 38
+   },
+   "lcp": {
+    "median": 2216,
+    "min": 2204,
+    "max": 2244,
+    "sd": 14
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0.0029,
+    "sd": 0
+   },
+   "mouseReqStart": {
+    "median": 164,
+    "min": 164,
+    "max": 174,
+    "sd": 4
+   },
+   "mouseRespEnd": {
+    "median": 2181,
+    "min": 2172,
+    "max": 2204,
+    "sd": 11
+   },
+   "scriptsEnd": {
+    "median": 3336,
+    "min": 3321,
+    "max": 3350,
+    "sd": 10
+   },
+   "hydrated": {
+    "median": 2473,
+    "min": 2471,
+    "max": 2492,
+    "sd": 8
+   },
+   "insert": {
+    "median": 1104,
+    "min": 1017,
+    "max": 1112,
+    "sd": 36
+   },
+   "visible": {
+    "median": 2192,
+    "min": 2183,
+    "max": 2217,
+    "sd": 12
+   },
+   "ltTotal": {
+    "median": 0,
+    "min": 0,
+    "max": 0,
+    "sd": 0
+   },
+   "transfer": {
+    "median": 496569,
+    "min": 496568,
+    "max": 496570,
+    "sd": 1
+   }
+  },
+  "lcpEl": [
+   "IMG[product]"
+  ],
+  "mouseFetches": [
+   1
+  ],
+  "maxImgs": 1,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "tablet-1024": {
+  "runs": [
+   {
+    "ttfb": 152,
+    "docEnd": 238,
+    "fcp": 1212,
+    "lcp": 2204,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 133130,
+    "cls": 0,
+    "mouseReqStart": 163,
+    "mouseRespEnd": 2181,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3313,
+    "hydrated": 2487,
+    "insert": 1100,
+    "visible": 2186,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "image": 49828,
+     "script": 249764,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 152,
+    "docEnd": 238,
+    "fcp": 1220,
+    "lcp": 2212,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 133130,
+    "cls": 0,
+    "mouseReqStart": 164,
+    "mouseRespEnd": 2181,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3313,
+    "hydrated": 2482,
+    "insert": 1100,
+    "visible": 2195,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 249764,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 152,
+    "docEnd": 238,
+    "fcp": 1212,
+    "lcp": 2204,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 133130,
+    "cls": 0,
+    "mouseReqStart": 163,
+    "mouseRespEnd": 2180,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3290,
+    "hydrated": 2472,
+    "insert": 1101,
+    "visible": 2188,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 249764,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 239,
+    "fcp": 1216,
+    "lcp": 2232,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 133130,
+    "cls": 0,
+    "mouseReqStart": 166,
+    "mouseRespEnd": 2204,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3298,
+    "hydrated": 2485,
+    "insert": 1102,
+    "visible": 2220,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 249764,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 238,
+    "fcp": 1224,
+    "lcp": 2228,
+    "lcpEl": "IMG[product]",
+    "lcpSize": 133130,
+    "cls": 0,
+    "mouseReqStart": 166,
+    "mouseRespEnd": 2204,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3313,
+    "hydrated": 2495,
+    "insert": 1108,
+    "visible": 2211,
+    "longTasks": [],
+    "ltTotal": 0,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "image": 49828,
+     "css": 29903,
+     "script": 249764,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   }
+  ],
+  "summary": {
+   "ttfb": {
+    "median": 152,
+    "min": 152,
+    "max": 153,
+    "sd": 0
+   },
+   "fcp": {
+    "median": 1216,
+    "min": 1212,
+    "max": 1224,
+    "sd": 5
+   },
+   "lcp": {
+    "median": 2212,
+    "min": 2204,
+    "max": 2232,
+    "sd": 12
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0,
+    "sd": 0
+   },
+   "mouseReqStart": {
+    "median": 164,
+    "min": 163,
+    "max": 166,
+    "sd": 1
+   },
+   "mouseRespEnd": {
+    "median": 2181,
+    "min": 2180,
+    "max": 2204,
+    "sd": 11
+   },
+   "scriptsEnd": {
+    "median": 3313,
+    "min": 3290,
+    "max": 3313,
+    "sd": 10
+   },
+   "hydrated": {
+    "median": 2485,
+    "min": 2472,
+    "max": 2495,
+    "sd": 7
+   },
+   "insert": {
+    "median": 1101,
+    "min": 1100,
+    "max": 1108,
+    "sd": 3
+   },
+   "visible": {
+    "median": 2195,
+    "min": 2186,
+    "max": 2220,
+    "sd": 13
+   },
+   "ltTotal": {
+    "median": 0,
+    "min": 0,
+    "max": 0,
+    "sd": 0
+   },
+   "transfer": {
+    "median": 490390,
+    "min": 490390,
+    "max": 490390,
+    "sd": 0
+   }
+  },
+  "lcpEl": [
+   "IMG[product]"
+  ],
+  "mouseFetches": [
+   1
+  ],
+  "maxImgs": 1,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "mobile-390-cpu4": {
+  "runs": [
+   {
+    "ttfb": 153,
+    "docEnd": 243,
+    "fcp": 1112,
+    "lcp": 1112,
+    "lcpEl": "P.v6_lede__rljuS",
+    "lcpSize": 43623,
+    "cls": 0,
+    "mouseReqStart": 199,
+    "mouseRespEnd": 2456,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3565,
+    "hydrated": 2695,
+    "insert": 1022,
+    "visible": 2563,
+    "longTasks": [
+     [
+      955,
+      54
+     ],
+     [
+      2389,
+      168
+     ],
+     [
+      3570,
+      51
+     ]
+    ],
+    "ltTotal": 273,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "script": 249764,
+     "image": 49828,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 152,
+    "docEnd": 243,
+    "fcp": 1084,
+    "lcp": 1084,
+    "lcpEl": "P.v6_lede__rljuS",
+    "lcpSize": 43623,
+    "cls": 0,
+    "mouseReqStart": 200,
+    "mouseRespEnd": 2448,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3505,
+    "hydrated": 2670,
+    "insert": 979,
+    "visible": 2545,
+    "longTasks": [
+     [
+      1027,
+      51
+     ],
+     [
+      2401,
+      139
+     ]
+    ],
+    "ltTotal": 190,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "script": 249764,
+     "image": 49828,
+     "fetch": 10249
+    },
+    "transfer": 490390,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 241,
+    "fcp": 1152,
+    "lcp": 1152,
+    "lcpEl": "P.v6_lede__rljuS",
+    "lcpSize": 43623,
+    "cls": 0,
+    "mouseReqStart": 208,
+    "mouseRespEnd": 2461,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3631,
+    "hydrated": 2766,
+    "insert": 1065,
+    "visible": 2612,
+    "longTasks": [
+     [
+      968,
+      73
+     ],
+     [
+      1081,
+      60
+     ],
+     [
+      2411,
+      196
+     ],
+     [
+      3640,
+      109
+     ]
+    ],
+    "ltTotal": 438,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "script": 249764,
+     "image": 49828,
+     "fetch": 10248
+    },
+    "transfer": 490389,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 243,
+    "fcp": 1168,
+    "lcp": 1168,
+    "lcpEl": "P.v6_lede__rljuS",
+    "lcpSize": 43623,
+    "cls": 0,
+    "mouseReqStart": 217,
+    "mouseRespEnd": 2478,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3557,
+    "hydrated": 2706,
+    "insert": 1063,
+    "visible": 2577,
+    "longTasks": [
+     [
+      992,
+      53
+     ],
+     [
+      1093,
+      56
+     ],
+     [
+      2421,
+      150
+     ]
+    ],
+    "ltTotal": 259,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "script": 249764,
+     "image": 49828,
+     "fetch": 10248
+    },
+    "transfer": 490389,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   },
+   {
+    "ttfb": 153,
+    "docEnd": 242,
+    "fcp": 1196,
+    "lcp": 1196,
+    "lcpEl": "P.v6_lede__rljuS",
+    "lcpSize": 43623,
+    "cls": 0,
+    "mouseReqStart": 205,
+    "mouseRespEnd": 2469,
+    "mouseFetches": 1,
+    "mouseBytes": 49828,
+    "scriptsEnd": 3572,
+    "hydrated": 2719,
+    "insert": 1093,
+    "visible": 2569,
+    "longTasks": [
+     [
+      1015,
+      61
+     ],
+     [
+      1116,
+      67
+     ],
+     [
+      2393,
+      168
+     ],
+     [
+      3579,
+      67
+     ]
+    ],
+    "ltTotal": 363,
+    "maxImgs": 1,
+    "bytes": {
+     "font": 134152,
+     "css": 29903,
+     "script": 249764,
+     "image": 49828,
+     "fetch": 10248
+    },
+    "transfer": 490389,
+    "errors": [
+     "Failed to load resource: net::ERR_FAILED"
+    ]
+   }
+  ],
+  "summary": {
+   "ttfb": {
+    "median": 153,
+    "min": 152,
+    "max": 153,
+    "sd": 0
+   },
+   "fcp": {
+    "median": 1152,
+    "min": 1084,
+    "max": 1196,
+    "sd": 40
+   },
+   "lcp": {
+    "median": 1152,
+    "min": 1084,
+    "max": 1196,
+    "sd": 40
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0,
+    "sd": 0
+   },
+   "mouseReqStart": {
+    "median": 205,
+    "min": 199,
+    "max": 217,
+    "sd": 6
+   },
+   "mouseRespEnd": {
+    "median": 2461,
+    "min": 2448,
+    "max": 2478,
+    "sd": 10
+   },
+   "scriptsEnd": {
+    "median": 3565,
+    "min": 3505,
+    "max": 3631,
+    "sd": 40
+   },
+   "hydrated": {
+    "median": 2706,
+    "min": 2670,
+    "max": 2766,
+    "sd": 32
+   },
+   "insert": {
+    "median": 1063,
+    "min": 979,
+    "max": 1093,
+    "sd": 40
+   },
+   "visible": {
+    "median": 2569,
+    "min": 2545,
+    "max": 2612,
+    "sd": 22
+   },
+   "ltTotal": {
+    "median": 273,
+    "min": 190,
+    "max": 438,
+    "sd": 87
+   },
+   "transfer": {
+    "median": 490389,
+    "min": 490389,
+    "max": 490390,
+    "sd": 0
+   }
+  },
+  "lcpEl": [
+   "P.v6_lede__rljuS"
+  ],
+  "mouseFetches": [
+   1
+  ],
+  "maxImgs": 1,
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}
