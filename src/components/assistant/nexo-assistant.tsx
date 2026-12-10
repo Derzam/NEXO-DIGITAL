@@ -1,0 +1,189 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ASSISTANT_PANEL_ID, NexoAssistantPanel } from "./nexo-assistant-panel";
+import { NexoAssistantFallback } from "./nexo-assistant-fallback";
+import styles from "./nexo-assistant.module.css";
+
+/**
+ * NEXO-ASSISTANT-V1 · Asistente visual fijo en la esquina inferior derecha.
+ *
+ * - Aislado del hero y del ratón premium: vive en el layout raíz, fuera de <main>.
+ * - three.js no entra en la carga inicial: el póster (un render del mismo robot) se ve desde
+ *   el principio y la escena 3D se descarga con la primera interacción de la persona
+ *   (puntero, toque, desplazamiento o teclado), en un momento ocioso.
+ * - Sin WebGL, con movimiento reducido o con ahorro de datos se queda el póster.
+ * - El botón abre un panel comercial con mensajes de WhatsApp por tipo de proyecto.
+ */
+const loadScene = () => import("./nexo-assistant-scene");
+const NexoAssistantScene = dynamic(loadScene, { ssr: false, loading: () => null });
+
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const FINE = "(hover: hover) and (pointer: fine)";
+
+function subscribeMedia(onChange: () => void) {
+  const queries = [REDUCE, FINE].map((query) => window.matchMedia(query));
+  queries.forEach((query) => query.addEventListener("change", onChange));
+  return () => queries.forEach((query) => query.removeEventListener("change", onChange));
+}
+const prefersReduced = () => window.matchMedia(REDUCE).matches;
+const finePointer = () => window.matchMedia(FINE).matches;
+const serverFalse = () => false;
+const noSubscribe = () => () => {};
+
+let webglSupport: boolean | undefined;
+/** WebGL available and the person has not asked to save data. Checked once per page load. */
+function canRender3D() {
+  if (webglSupport === undefined) {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    try {
+      const canvas = document.createElement("canvas");
+      webglSupport = !connection?.saveData && Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    } catch {
+      webglSupport = false;
+    }
+  }
+  return webglSupport;
+}
+
+// First sign of a person: the scene's code starts downloading (network only, no main-thread cost).
+const INTERACTIONS = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown", "wheel"] as const;
+// Creating the WebGL scene costs one long task, so it waits until the page has been quiet
+// (no scrolling or typing) for a moment: it must never stall a scroll or a section's animation.
+const BUSY = ["scroll", "wheel", "touchmove", "keydown"] as const;
+const QUIET_MS = 1800;
+
+export function NexoAssistant() {
+  const pathname = usePathname();
+  // The admin panel is a private tool, not a sales page.
+  if (pathname?.startsWith("/admin")) return null;
+  return <Assistant />;
+}
+
+function Assistant() {
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [wanted, setWanted] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const reduce = useSyncExternalStore(subscribeMedia, prefersReduced, serverFalse);
+  const fine = useSyncExternalStore(subscribeMedia, finePointer, serverFalse);
+  const capable = useSyncExternalStore(noSubscribe, canRender3D, serverFalse);
+
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  const allow3D = capable && !reduce && !failed;
+
+  // The scene is requested on the first sign of a person and mounted once the page is quiet.
+  useEffect(() => {
+    if (!allow3D || wanted) return;
+    let idle = 0;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const mount = () => setWanted(true);
+    const whenIdle = () => {
+      BUSY.forEach((type) => window.removeEventListener(type, rearm));
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(mount, { timeout: 3000 });
+      else mount();
+    };
+    function rearm() {
+      if (quiet) clearTimeout(quiet);
+      quiet = setTimeout(whenIdle, QUIET_MS);
+    }
+    const request = () => {
+      INTERACTIONS.forEach((type) => window.removeEventListener(type, request));
+      void loadScene();
+      BUSY.forEach((type) => window.addEventListener(type, rearm, { passive: true }));
+      rearm();
+    };
+    INTERACTIONS.forEach((type) => window.addEventListener(type, request, { passive: true, once: true }));
+    return () => {
+      INTERACTIONS.forEach((type) => window.removeEventListener(type, request));
+      BUSY.forEach((type) => window.removeEventListener(type, rearm));
+      if (idle && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      if (quiet) clearTimeout(quiet);
+    };
+  }, [allow3D, wanted]);
+
+  // Intent towards the assistant itself (hover, focus, opening it) mounts the scene at once.
+  const intent = useCallback(() => {
+    if (allow3D) setWanted(true);
+  }, [allow3D]);
+
+  const close = useCallback((restoreFocus: boolean) => {
+    setOpen(false);
+    if (restoreFocus) trigger.current?.focus();
+  }, []);
+
+  // Open: focus the panel; Escape or a press outside closes it.
+  useEffect(() => {
+    if (!open) return;
+    panel.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (root.current && !root.current.contains(event.target as Node)) close(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open, close]);
+
+  const showScene = allow3D && wanted;
+
+  return (
+    <div
+      ref={root}
+      className={styles.root}
+      data-nexo-assistant=""
+      data-state={open ? "open" : "closed"}
+      data-scene={showScene ? (ready ? "ready" : "loading") : "poster"}
+    >
+      {open ? <NexoAssistantPanel ref={panel} onClose={() => close(true)} /> : null}
+      <button
+        ref={trigger}
+        type="button"
+        className={styles.trigger}
+        aria-expanded={open}
+        aria-controls={open ? ASSISTANT_PANEL_ID : undefined}
+        aria-haspopup="dialog"
+        aria-label={open ? "Cerrar el asistente de Nexo" : "Hola, soy Nexo. Cotiza tu proyecto por WhatsApp"}
+        onClick={() => {
+          intent();
+          setOpen((value) => !value);
+        }}
+        onFocus={intent}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "touch") return;
+          intent();
+          setHovered(true);
+        }}
+        onPointerLeave={() => setHovered(false)}
+      >
+        <span className={styles.halo} aria-hidden="true" />
+        <NexoAssistantFallback className={styles.poster} />
+        {showScene ? (
+          <span className={styles.scene} aria-hidden="true">
+            <NexoAssistantScene
+              active={open}
+              highlighted={hovered}
+              followPointer={fine}
+              onReady={() => setReady(true)}
+              onError={() => setFailed(true)}
+            />
+          </span>
+        ) : null}
+      </button>
+    </div>
+  );
+}
