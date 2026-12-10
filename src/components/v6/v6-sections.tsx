@@ -289,6 +289,34 @@ export function V6Lab() {
 
 const sectorTags = ["Comercio", "Movilidad", "Logística", "Servicios", "Empresas", "Emprendimiento"];
 
+/**
+ * NEXO-V5B-P2: la Home resume el catálogo (proyectos destacados) y deriva al
+ * portafolio completo. El ecosistema LlevaKí ocupa una sola fila y el estudio
+ * conceptual se mantiene identificado como exploración.
+ */
+const homeReferences = (() => {
+  const rows: { id: string; label: string; name: string; text: string; note: string }[] = [];
+  const families = new Set<string>();
+  for (const project of portfolioProjects) {
+    if (project.family) {
+      if (families.has(project.family)) continue;
+      families.add(project.family);
+      const apps = portfolioProjects.filter((item) => item.family === project.family);
+      rows.push({
+        id: project.id,
+        label: "Aplicaciones móviles",
+        name: `Ecosistema ${project.family}`,
+        text: `${apps.map((app) => app.shortName ?? app.name).join(", ").replace(/, ([^,]*)$/, " y $1")}: pedidos, repartidores y gestión de comercios.`,
+        note: project.nature.split(" · ")[0],
+      });
+      continue;
+    }
+    if (!project.featured) continue;
+    rows.push({ id: project.id, label: project.category, name: project.name, text: project.subtitle, note: project.nature });
+  }
+  return rows;
+})();
+
 export function V6Material() {
   return (
     <section
@@ -305,8 +333,8 @@ export function V6Material() {
             Referencias reales, <Em>dichas como son.</Em>
           </h2>
           <p className={styles.lede} data-v6-r="">
-            Capturas de demostración y una exploración del estudio. Sin clientes inventados ni métricas de
-            resultados.
+            Aplicaciones, sistemas y sitios web desarrollados por el estudio. Sin clientes inventados ni
+            métricas de resultados.
           </p>
           <p className={styles.more}>
             <Link className={styles.textLink} href="/portafolio">
@@ -315,15 +343,15 @@ export function V6Material() {
           </p>
         </div>
         <ul className={styles.rows} aria-label="Referencias del portafolio">
-          {portfolioProjects.map((project) => (
+          {homeReferences.map((project) => (
             <li key={project.id} className={styles.row} data-v6-r="" data-v6-project={project.id}>
-              <span className={styles.rowLabel}>{project.category}</span>
+              <span className={styles.rowLabel}>{project.label}</span>
               <span className={styles.rowBody}>
-                <Link className={styles.rowTitle} href="/portafolio#proyectos">
+                <Link className={styles.rowTitle} href={`/portafolio#proyecto-${project.id}`}>
                   {project.name}
                 </Link>
-                <span className={styles.rowText}>{project.subtitle}</span>
-                <span className={styles.rowNote}>{project.nature}</span>
+                <span className={styles.rowText}>{project.text}</span>
+                <span className={styles.rowNote}>{project.note}</span>
               </span>
               <span className={styles.rowValue} aria-hidden="true">
                 →

@@ -16,9 +16,10 @@ for (const route of ["/servicios", "/soluciones"]) {
 test("V5 portfolio distinguishes references from verified client outcomes", async ({ page }) => {
   await page.goto("/portafolio");
   await expect(page.getByRole("heading", { name: "Qué observar en una solución digital." })).toBeVisible();
-  await expect(page.getByText("Las capturas son de demostración y no acreditan métricas ni resultados comerciales de clientes.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Las capturas muestran interfaces reales y no acreditan métricas ni resultados comerciales.", { exact: false })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ORVENTI" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "LlevaKí" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "LlevaKí App Delivery" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Estudio conceptual" })).toBeVisible();
 });
 
 test("V5 pending blog offers useful service links without publishing fictional posts", async ({ page }) => {

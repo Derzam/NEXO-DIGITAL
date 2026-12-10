@@ -2,15 +2,21 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PortfolioPreview } from "@/components/proposal/product-previews";
 import { whatsappUrl } from "@/lib/content";
-import { ProjectCarousel, type CarouselProject } from "./project-carousel";
-import { portfolioProjects } from "./projects";
+import { ProjectCarousel, type CarouselProject, type ResolvedAction } from "./project-carousel";
+import { portfolioProjects, type ProjectAction } from "./projects";
 import styles from "./portfolio-sections.module.css";
+
+const resolve = (action: ProjectAction): ResolvedAction => {
+  if (action.whatsapp) return { label: action.label, href: whatsappUrl(action.whatsapp), external: true };
+  const href = action.href ?? "/contacto";
+  return { label: action.label, href, external: /^https?:\/\//.test(href) };
+};
 
 export function PortfolioProjects() {
   const projects: CarouselProject[] = portfolioProjects.map((project) => ({
     ...project,
-    actionHref: project.action.whatsapp ? whatsappUrl(project.action.whatsapp) : (project.action.href ?? "/contacto"),
-    external: Boolean(project.action.whatsapp),
+    primary: resolve(project.action),
+    second: project.secondary ? resolve(project.secondary) : undefined,
   }));
 
   return (
@@ -20,7 +26,7 @@ export function PortfolioProjects() {
           <p className={styles.eyebrow}>Proyectos destacados</p>
           <h2 id="portfolio-reference-title">Tecnología en contexto.</h2>
           <p className={styles.lead}>
-            Referencias que muestran cómo una idea puede tomar forma en una interfaz y un producto digital. Las capturas son de demostración y no acreditan métricas ni resultados comerciales de clientes.
+            Aplicaciones móviles, sistemas y sitios web desarrollados por el estudio, junto con un entorno Demo y una exploración conceptual. Las capturas muestran interfaces reales y no acreditan métricas ni resultados comerciales.
           </p>
         </header>
         <ProjectCarousel projects={projects} conceptVisual={<PortfolioPreview />} />
@@ -52,7 +58,7 @@ const solutions = [
     index: "01",
     title: "Sitios web y landing pages",
     problem: "Necesito presentar mi negocio con claridad y facilitar que me contacten.",
-    answer: "Sitios corporativos y páginas de campaña rápidas, accesibles y preparadas para buscadores.",
+    answer: "Sitios corporativos y catálogos digitales rápidos y accesibles, como Centro Psicológico Dharma o Sweets by Kate.",
     href: "/servicios/sitios-corporativos",
     link: "Explorar sitios web",
   },
@@ -68,7 +74,7 @@ const solutions = [
     index: "03",
     title: "Plataformas y aplicaciones móviles",
     problem: "Quiero conectar clientes, comercios o equipos desde el celular.",
-    answer: "Experiencias web y móviles para pedidos, reservas o gestión, como la referencia de LlevaKí.",
+    answer: "Experiencias móviles para pedidos, logística o gestión, como el ecosistema LlevaKí o Mouly Inventarios.",
     href: "/servicios/aplicaciones-moviles",
     link: "Explorar aplicaciones móviles",
   },

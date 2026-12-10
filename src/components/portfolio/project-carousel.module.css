@@ -620,3 +620,408 @@
     scroll-behavior: auto;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* NEXO-V5B-P2 · Filtros, ocho referencias y variantes de presentación  */
+/* ------------------------------------------------------------------ */
+
+.slide[hidden] {
+  display: none;
+}
+
+/*
+ * Una columna: la pista iguala la altura de las ocho diapositivas; el espacio
+ * sobrante queda al final para que el título siga justo después del objeto 3D.
+ */
+@media (max-width: 1023px) {
+  .slide {
+    align-content: start;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.filters[hidden] {
+  display: none;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px 8px 16px;
+  border: 1px solid #344c68;
+  border-radius: 999px;
+  background: transparent;
+  color: #c2d0e2;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.filter:hover {
+  border-color: #83cfff;
+  color: #fff;
+}
+
+.filter[aria-pressed="true"] {
+  border-color: #2164e8;
+  background: #2164e8;
+  color: #fff;
+}
+
+.filter:focus-visible {
+  outline: 3px solid #83cfff;
+  outline-offset: 3px;
+}
+
+.filterCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: rgb(131 207 255 / 0.12);
+  color: #d5e1ee;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter[aria-pressed="true"] .filterCount {
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+
+.counterFilter {
+  color: #a9bad0;
+  letter-spacing: 0.04em;
+}
+
+.dots {
+  flex-wrap: wrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+
+.meta div {
+  display: flex;
+  gap: 6px;
+}
+
+.meta dt {
+  color: #a9bad0;
+}
+
+.meta dt::after {
+  content: ":";
+}
+
+.meta dd {
+  margin: 0;
+  color: #e3ecf8;
+  font-weight: 600;
+}
+
+/* Tonos de marca: acentos localizados, la identidad general sigue siendo Nexo */
+.stage[data-tone="indigo"] {
+  --pf-tone: #a5a8ff;
+  --pf-spine: #4f46e5;
+  --pf-cover-inside: linear-gradient(140deg, #2f2a8f, #10112e 70%);
+}
+
+.stage[data-tone="plum"] {
+  --pf-tone: #c4a6ff;
+  --pf-spine: #5b21b6;
+  --pf-cover-inside: linear-gradient(140deg, #3d1880, #150b2c 70%);
+}
+
+.stage[data-tone="emerald"] {
+  --pf-tone: #e0b85a;
+  --pf-spine: #0f5c40;
+  --pf-cover-inside: linear-gradient(140deg, #0f4a36, #08201a 70%);
+}
+
+.stage[data-tone="lavender"] {
+  --pf-tone: #e5b3d6;
+  --pf-spine: #7a4c9e;
+  --pf-cover-inside: linear-gradient(140deg, #5a3a7a, #1d1328 70%);
+}
+
+.slide[data-tone="indigo"] .category {
+  color: #b9bbff;
+}
+
+.slide[data-tone="plum"] .category {
+  color: #d3bcff;
+}
+
+.slide[data-tone="emerald"] .category {
+  color: #7fdcb5;
+}
+
+.slide[data-tone="lavender"] .category {
+  color: #efc2e2;
+}
+
+.slide[data-tone="indigo"] .primary {
+  background: #4f46e5;
+}
+
+.slide[data-tone="indigo"] .primary:hover {
+  background: #5d55ea;
+}
+
+.slide[data-tone="plum"] .primary {
+  background: #6d28d9;
+}
+
+.slide[data-tone="plum"] .primary:hover {
+  background: #7a3be0;
+}
+
+.slide[data-tone="emerald"] .primary {
+  background: #0f6b4a;
+}
+
+.slide[data-tone="emerald"] .primary:hover {
+  background: #137a55;
+}
+
+.slide[data-tone="lavender"] .primary {
+  background: #7a4c9e;
+}
+
+.slide[data-tone="lavender"] .primary:hover {
+  background: #8657ab;
+}
+
+/* Variante C · sitio web: ventana de navegador con la proporción de la captura */
+.stage[data-presentation="website"] .object {
+  aspect-ratio: var(--pf-object-ratio, 1.9);
+}
+
+.stage[data-presentation="website"] .coverScreen img {
+  object-position: top center;
+}
+
+.address {
+  flex: 1;
+  max-width: 60%;
+  margin-inline: auto !important;
+  padding: 0.35cqw 1.4cqw;
+  border-radius: 999px;
+  background: #0b1628;
+  color: #c2d0e2 !important;
+  font-size: 1.15cqw !important;
+  letter-spacing: 0.04em !important;
+  text-align: center;
+  text-transform: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Variante B · aplicación móvil: smartphone con marco oscuro delgado */
+.stage[data-presentation="mobile-app"] {
+  aspect-ratio: 4 / 5;
+}
+
+.stage[data-presentation="mobile-app"] .object {
+  --d: 1.7cqw;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: 86%;
+  aspect-ratio: var(--pf-object-ratio, 0.5);
+  translate: -50% -50%;
+  transform: rotateY(calc(-22deg + var(--pf-tilt-x) * 12deg)) rotateX(calc(6deg - var(--pf-tilt-y) * 6deg));
+}
+
+/* Abierta: el par cubierta + página queda centrado (desplazamiento = (escala − 1) / 2) */
+.stage[data-presentation="mobile-app"][data-open="true"] .object {
+  translate: -4% -50%;
+  scale: 0.92;
+  transform: rotateY(calc(var(--pf-tilt-x) * 3deg)) rotateX(calc(var(--pf-tilt-y) * -2deg));
+}
+
+.stage[data-presentation="mobile-app"] .back {
+  border-radius: 9cqh;
+}
+
+.stage[data-presentation="mobile-app"] .edge {
+  top: 6%;
+  height: 88%;
+  border-radius: 2px;
+  background: linear-gradient(to right, #1a2333, #2b3648 50%, #1a2333);
+}
+
+.stage[data-presentation="mobile-app"] .spine {
+  top: 6%;
+  height: 88%;
+  border-radius: 2px;
+}
+
+.stage[data-presentation="mobile-app"] .spine > span {
+  font-size: 1.2cqw;
+}
+
+.stage[data-presentation="mobile-app"] .coverFront,
+.stage[data-presentation="mobile-app"] .coverInside {
+  border-radius: 5.2cqh;
+}
+
+.stage[data-presentation="mobile-app"] .coverFront {
+  padding: 1.15cqh;
+  background: #05080f;
+  box-shadow:
+    inset 0 0 0 1px #2a3445,
+    inset 0 0 0 2px #05080f,
+    inset 0 0 0 3px color-mix(in srgb, var(--pf-tone) 28%, transparent);
+}
+
+.stage[data-presentation="mobile-app"] .coverScreen {
+  border-radius: 4.3cqh;
+  background: #05080f;
+}
+
+.stage[data-presentation="mobile-app"] .coverScreen img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.camera {
+  position: absolute !important;
+  top: 1.75cqh;
+  left: 50%;
+  z-index: 1;
+  width: 1.5cqh;
+  height: 1.5cqh;
+  border-radius: 50%;
+  background: #05080f;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  translate: -50% 0;
+}
+
+.stage[data-presentation="mobile-app"] .page {
+  inset: 3% 2% 3% 0;
+  gap: 1.6cqh;
+  padding: 0 9% 0 12%;
+  border-radius: 4cqh;
+}
+
+.stage[data-presentation="mobile-app"] .pageEyebrow {
+  font-size: 1.25cqh;
+  letter-spacing: 0.12em;
+}
+
+.stage[data-presentation="mobile-app"] .pageTitle {
+  font-size: 3.3cqh;
+}
+
+.stage[data-presentation="mobile-app"] .pageList {
+  gap: 0.9cqh;
+  font-size: 1.65cqh;
+}
+
+.stage[data-presentation="mobile-app"] .pageFolio {
+  font-size: 1.2cqh;
+}
+
+.stage[data-presentation="mobile-app"] .coverInside {
+  padding: 14% 12%;
+}
+
+.stage[data-presentation="mobile-app"] .coverIndex {
+  font-size: 9cqh;
+}
+
+.stage[data-presentation="mobile-app"] .coverName {
+  font-size: 3.1cqh;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.stage[data-presentation="mobile-app"] .coverMark {
+  font-size: 1.3cqh;
+  letter-spacing: 0.14em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stage[data-presentation="mobile-app"]:hover .cover {
+    transform: rotateY(-12deg);
+  }
+
+  .stage[data-presentation="mobile-app"][data-open="true"]:hover .cover {
+    transform: rotateY(-178deg);
+  }
+}
+
+@media (min-width: 481px) and (max-width: 1023px) {
+  .stage[data-presentation="mobile-app"] {
+    aspect-ratio: 16 / 13;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stage[data-presentation="mobile-app"] {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* Móviles bajos (p. ej. 375 × 667): el título del proyecto sigue visible al llegar por anclaje */
+@media (max-width: 480px) and (max-height: 700px) {
+  .stage[data-presentation="mobile-app"] {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .dot {
+    min-width: 36px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .dots {
+    gap: 4px;
+  }
+
+  .filter {
+    padding-inline: 12px 10px;
+    font-size: 13px;
+  }
+
+  .stage[data-presentation="mobile-app"] .object {
+    left: 50%;
+    width: auto;
+  }
+
+  .stage[data-presentation="mobile-app"][data-open="true"] .object {
+    translate: -11% -50%;
+    scale: 0.78;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-presentation="mobile-app"] .object {
+    transform: rotateY(-16deg) rotateX(4deg);
+  }
+
+  .filter {
+    transition: none;
+  }
+}

@@ -464,6 +464,12 @@
   border-radius: 6px;
 }
 
+/* NEXO-V5B-P2: ocho referencias. Las apps de LlevaKí comparten prefijo atenuado. */
+.indexFamily {
+  color: #c3cfdf;
+  font-weight: 600;
+}
+
 /*
  * Tablet (R1): identidad → proyectos | propuesta y acción en dos columnas, para que el
  * mensaje comercial continúe bajo la tipografía. El índice cierra el hero en una fila.
@@ -490,65 +496,40 @@
     margin-top: 28px;
   }
 
+  /* NEXO-V5B-P2: STUDIO encabeza el índice y las ocho referencias se reparten en columnas */
   .index {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    column-gap: 40px;
     margin-top: 44px;
     padding-top: 24px;
   }
 
   .studio {
-    margin: 0;
+    margin: 0 0 12px;
     font-size: 8cqw;
   }
 
   .index ol {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
   }
 
-  .index li + li {
-    border-top: 0;
-  }
-}
-
-/* Tablet horizontal (p. ej. 1024 × 768): NEXO cede espacio al índice, como en escritorio */
-@media (min-width: 900px) and (max-width: 1199px) and (min-aspect-ratio: 5/4) {
-  .first {
-    font-size: 26cqw;
-  }
-
-  .index {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 4;
-    display: block;
-    width: 28cqw;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .studio {
-    margin-bottom: 2px;
-    font-size: 6.4cqw;
-  }
-
-  .index ol {
-    display: block;
-  }
-
+  .index li,
   .index li + li {
     border-top: 1px solid rgb(39 58 84 / 0.8);
   }
+}
 
-  .index a {
-    min-height: 44px;
-    padding-block: 3px;
+@media (min-width: 900px) and (max-width: 1199px) {
+  .index ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+}
+
+/* Tablet horizontal (p. ej. 1024 × 768): con ocho referencias el índice permanece en el flujo, bajo la propuesta */
+@media (min-width: 900px) and (max-width: 1199px) and (min-aspect-ratio: 5/4) {
+  .first {
+    font-size: 26cqw;
   }
 }
 
@@ -706,26 +687,51 @@
     height: 36px;
   }
 
+  /*
+   * NEXO-V5B-P2: STUDIO conserva su lugar junto a NEXO; las ocho referencias pasan
+   * a una rejilla de 4 × 2 bajo DIGITAL, a la derecha de la propuesta, sin tocar
+   * la tipografía monumental. La caja del índice no intercepta el puntero.
+   */
   .index {
     position: absolute;
     z-index: 6;
     top: calc(var(--top) - 4 * var(--u));
     right: 0;
-    width: calc(318 * var(--u));
+    left: calc(318 * var(--u));
+    bottom: 0;
     margin: 0;
     padding: 0;
     border: 0;
+    pointer-events: none;
   }
 
   .studio {
-    margin-bottom: calc(10 * var(--u));
+    width: calc(318 * var(--u));
+    margin: 0 0 0 auto;
     font-size: calc(82 * var(--u));
     letter-spacing: 0.02em;
   }
 
+  .index ol {
+    position: absolute;
+    top: calc(var(--last-top) - var(--top) + 226 * var(--u));
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: calc(22 * var(--u));
+    pointer-events: auto;
+  }
+
+  .index li,
+  .index li + li {
+    border-top: 1px solid rgb(39 58 84 / 0.8);
+  }
+
   .index a {
+    grid-template-columns: calc(30 * var(--u)) minmax(0, 1fr);
     min-height: 44px;
-    padding-block: calc(7 * var(--u));
+    padding-block: calc(9 * var(--u));
   }
 
   .indexName {
