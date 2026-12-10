@@ -4,10 +4,10 @@ import { portfolioProjects } from "@/components/portfolio/projects";
 import { industries, processSteps, services, whatsappUrl } from "@/lib/content";
 import { faqQuestions } from "@/lib/faq";
 import type { PublishedReview } from "@/lib/published-reviews";
-import { ReviewForm } from "@/components/proposal/review-form";
+import { darkReviewFormSkin, ReviewForm } from "@/components/proposal/review-form";
+import { NexoWordmark } from "@/components/nexo-wordmark";
 import { DigitalLab } from "./digital-lab";
 import styles from "./v6.module.css";
-import { editorialReviewFormSkin } from "./review-form-skin";
 
 /** "home" is the public editorial Home (/); "prototype" is the unindexed /v6 reference. */
 export type V6Variant = "home" | "prototype";
@@ -44,12 +44,22 @@ function Em({ children }: { children: ReactNode }) {
 function Kicker({ n, children }: { n: string; children: ReactNode }) {
   return (
     <p className={styles.kicker}>
-      <span aria-hidden="true">{n} · </span>
+      <span className={styles.kickerN} aria-hidden="true">
+        {n}
+      </span>
       {children}
     </p>
   );
 }
 
+const LETTERS = ["N", "E", "X", "O"] as const;
+
+/**
+ * Monumental NEXO (Manrope 800), as on /portafolio. In the hero it sits behind the
+ * product; its cyan outline twin (`data-v6-outline`) repeats the same letters on a
+ * layer above the product and is clipped to the corner where the product rests, so
+ * the product reads as standing between the two layers of the name.
+ */
 export function Wordmark({ variant }: { variant: "hero" | "close" }) {
   return (
     <div
@@ -58,11 +68,20 @@ export function Wordmark({ variant }: { variant: "hero" | "close" }) {
       role="img"
       aria-label="Nexo"
     >
-      {["N", "E", "X", "O"].map((letter, index) => (
+      {LETTERS.map((letter, index) => (
         <span key={letter} aria-hidden="true" className={styles.letter} style={{ ["--i" as string]: index }}>
           {letter}
         </span>
       ))}
+      {variant === "hero" ? (
+        <div className={styles.wordmarkOutline} data-v6-outline="" aria-hidden="true">
+          {LETTERS.map((letter, index) => (
+            <i key={letter} className={styles.letter} style={{ ["--i" as string]: index }}>
+              {letter}
+            </i>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -72,7 +91,7 @@ export function V6Nav({ variant }: { variant: V6Variant }) {
   return (
     <header className={styles.nav} data-v6-avoid="nav">
       <Link href="/" className={styles.brand} aria-label="Nexo Digital Studio, ir al inicio del sitio">
-        Nexo<span className={styles.brandDot}>.</span>
+        <NexoWordmark eager className={styles.logo} />
       </Link>
       <nav aria-label={sections} className={styles.navLinks}>
         {navLinks.map(([href, label]) => (
@@ -82,11 +101,14 @@ export function V6Nav({ variant }: { variant: V6Variant }) {
         ))}
       </nav>
       <a className={`${styles.button} ${styles.navButton}`} href={QUOTE_URL} {...external}>
-        Cotizar
+        Cotizar proyecto
         <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
       </a>
       <details className={styles.menu} data-v6-menu="">
-        <summary className={styles.menuToggle}>Menú</summary>
+        <summary className={styles.menuToggle}>
+          <span className={styles.menuIcon} aria-hidden="true" />
+          Menú
+        </summary>
         <nav aria-label={`${sections}, menú`} className={styles.menuPanel}>
           {variant === "home" ? <p className={styles.menuGroup}>En esta página</p> : null}
           {navLinks.map(([href, label]) => (
@@ -114,48 +136,69 @@ export function V6Nav({ variant }: { variant: V6Variant }) {
   );
 }
 
+/** Button content shared with /portafolio: label plus a disc with the direction mark. */
+function Cta({ children, mark }: { children: ReactNode; mark: "↗" | "→" }) {
+  return (
+    <>
+      <span>{children}</span>
+      <span className={styles.disc} aria-hidden="true">
+        {mark}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Hero · dirección A (cinematográfica), aprobada en NEXO-V6-P2-R1. NEXO monumental
+ * detrás, el ratón premium (el producto viajero, K0) en la escena reservada y el
+ * contorno cian de NEXO por delante; el H1 y las CTA quedan en primer plano.
+ * Contraste del ratón: la tipografía clara, un foco radial y una sombra de suelo,
+ * todos gradientes (ningún filtro sobre la imagen).
+ */
 export function V6Hero() {
   return (
     <section id="inicio" className={styles.hero} data-v6-hero="" data-motion="off" aria-labelledby="v6-title">
-      <div className={styles.heroGrid}>
-        <div className={styles.heroCopy}>
-          <p className={styles.kicker} data-v6-avoid="kicker">
-            Nexo Digital Studio · Ecuador
-          </p>
-          <h1 id="v6-title" className={styles.h1} data-v6-avoid="h1">
-            Todo comienza con <Em>un clic.</Em>
-          </h1>
-          <p className={styles.lede}>
-            Diseñamos y desarrollamos sitios web, software a medida, aplicaciones, automatizaciones e inteligencia
-            artificial para que tu negocio dé el siguiente paso.
-          </p>
-          <div className={styles.actions} data-v6-avoid="cta">
-            <a className={styles.button} href={QUOTE_URL} {...external}>
-              Cotizar proyecto
-              <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
-            </a>
-            <Link className={styles.buttonGhost} href="/servicios">
-              Explorar servicios
-            </Link>
-          </div>
-        </div>
-        <div className={styles.stage} data-v6-stage="" aria-hidden="true" />
-        <ul className={styles.strip} data-v6-avoid="strip" aria-label="Datos del estudio">
-          <li>
-            <span className={styles.label}>Base</span> Ecuador
-          </li>
-          <li>
-            <span className={styles.label}>Hacemos</span> Web · Software · Apps · IA
-          </li>
-          <li>
-            <span className={styles.label}>Este sitio</span> Next.js + pruebas automáticas
-          </li>
-          <li>
-            <span className={styles.label}>Cotización</span> Por WhatsApp, sin envío automático
-          </li>
-        </ul>
-      </div>
       <Wordmark variant="hero" />
+      <div className={styles.stage} data-v6-stage="" aria-hidden="true">
+        <span className={styles.stageSpot} />
+        <span className={styles.stageFloor} />
+      </div>
+      <div className={styles.heroCopy}>
+        <p className={styles.kicker} data-v6-avoid="kicker">
+          Nexo Digital Studio <span className={styles.kickerSlash}>/</span> Ecuador
+        </p>
+        <h1 id="v6-title" className={styles.h1} data-v6-avoid="h1">
+          Todo comienza <Em>con un clic.</Em>
+        </h1>
+        <span className={styles.gradientRule} aria-hidden="true" />
+        <p className={styles.lede}>
+          Diseñamos y desarrollamos sitios web, software a medida, aplicaciones, automatizaciones e inteligencia
+          artificial para que tu negocio dé el siguiente paso.
+        </p>
+        <div className={styles.actions} data-v6-avoid="cta">
+          <a className={styles.button} href={QUOTE_URL} {...external}>
+            <Cta mark="↗">Cotizar proyecto</Cta>
+            <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
+          </a>
+          <Link className={styles.buttonGhost} href="/servicios">
+            <Cta mark="→">Explorar servicios</Cta>
+          </Link>
+        </div>
+      </div>
+      <ul className={styles.strip} data-v6-avoid="strip" aria-label="Datos del estudio">
+        <li>
+          <span className={styles.label}>01 · Base</span> Ecuador
+        </li>
+        <li>
+          <span className={styles.label}>02 · Hacemos</span> Web · Software · Apps · IA
+        </li>
+        <li>
+          <span className={styles.label}>03 · Este sitio</span> Next.js + pruebas automáticas
+        </li>
+        <li>
+          <span className={styles.label}>04 · Cotización</span> Por WhatsApp, sin envío automático
+        </li>
+      </ul>
     </section>
   );
 }
@@ -311,7 +354,7 @@ const measures = [
   ["Anchos de pantalla verificados en esta página", "7"],
   ["Motores de navegador en las pruebas", "3"],
   ["Etapas de trabajo", String(processSteps.length)],
-  ["Radio de borde en esta página", "0 px"],
+  ["Familias tipográficas en esta página", "2"],
   ["Nivel de accesibilidad objetivo", "WCAG 2.1 AA"],
 ] as const;
 
@@ -379,8 +422,8 @@ export function V6Reviews({ reviews, submissionEnabled }: { reviews: PublishedRe
             quienes los escribieron.
           </p>
         </div>
-        {/* Same component, API and moderation flow as before; only the presentation changes. */}
-        <ReviewForm enabled={submissionEnabled} skin={editorialReviewFormSkin} />
+        {/* Same component, API and moderation flow; the dark skin the interior pages already use. */}
+        <ReviewForm enabled={submissionEnabled} skin={darkReviewFormSkin} />
       </div>
       <div className={styles.split}>
         <div className={styles.splitHead}>
@@ -468,15 +511,18 @@ export function V6Close({ variant }: { variant: V6Variant }) {
         </div>
         <div className={styles.closeActions}>
           <a className={styles.button} href={QUOTE_URL} {...external}>
-            Cotizar proyecto
+            <Cta mark="↗">Cotizar proyecto</Cta>
             <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
           </a>
           <Link className={styles.buttonGhost} href="/contacto">
-            Preparar mi solicitud
+            <Cta mark="→">Preparar mi solicitud</Cta>
           </Link>
         </div>
       </div>
       <footer className={styles.footer}>
+        <Link href="/" className={styles.footerBrand} aria-label="Nexo Digital Studio, ir al inicio del sitio">
+          <NexoWordmark className={styles.logo} />
+        </Link>
         <p>© {new Date().getFullYear()} Nexo Digital Studio · Ecuador</p>
         <nav aria-label="Pie de página">
           {footerLinks.map(([href, label]) => (

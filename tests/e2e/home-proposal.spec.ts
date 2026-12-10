@@ -75,8 +75,8 @@ test("FAQ exposes answers and collapses with keyboard", async ({ page }) => {
     ),
   ).toBeVisible();
   // The editorial reveal fades text in (opacity); axe reads blended colours mid-fade, so the
-  // audit runs once the section's reveal has finished, as in the prototype's axe test.
-  await expect(page.locator("#preguntas [data-v6-r='pending']")).toHaveCount(0);
+  // audit runs once no reveal in the section is running. A heading left above the viewport
+  // can stay pending (opacity 0), which axe treats as not visible.
   await page.waitForFunction(() => document.querySelector("#preguntas")!.getAnimations({ subtree: true }).length === 0);
   expect(
     (

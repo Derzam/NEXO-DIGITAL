@@ -33,14 +33,14 @@ export function k0Pose(aspect: number): K0 | null {
     return aspect * Math.cos(rad(deg)) + Math.sin(rad(deg));
   };
   const top = box.top + window.scrollY;
+  // P2-R1 · dirección A: the stage is drawn to the rotated product's proportions, so
+  // the product fills it (desktop −14°, below 1024px −12°), centred on its light.
   if (window.matchMedia("(min-width: 1024px)").matches) {
-    // Rotated box fills up to 92% of the stage width / 80% of its height.
-    const w0 = Math.min((box.width * 0.92) / bw(14), (box.height * 0.8) / bh(14), 600);
+    const w0 = Math.min(box.width / bw(14), box.height / bh(14), 640);
     return { desktop: true, x: box.left + box.width / 2, y: top + box.height / 2, w: w0, r: -14 };
   }
-  // Below 1024px: right-aligned in the reserved stage, 30px from its edge.
-  const w = Math.min((box.height * 0.9) / bh(12), (box.width * 0.62) / bw(12), 320);
-  return { desktop: false, x: box.left + box.width - (w * bw(12)) / 2 - 30, y: top + box.height / 2, w: w, r: -12 };
+  const w = Math.min(box.width / bw(12), box.height / bh(12), 340);
+  return { desktop: false, x: box.left + box.width / 2, y: top + box.height / 2, w: w, r: -12 };
 }
 
 /**
@@ -66,7 +66,7 @@ var state={done:false,sheet:sheet,update:null},last="",settled=!f,frame=0;
 function up(){if(state.done)return;var p=pose(A),css="";
 if(p){if(!settled&&f.status==="loaded")settled=true;
 var y=p.y-w.scrollY,s=p.w,h=s*A;
-if(p.desktop){var t=Math.abs(p.r)*Math.PI/180;y=Math.max(y,72+s*(A*Math.cos(t)+Math.sin(t))/2);}
+if(p.desktop){var t=Math.abs(p.r)*Math.PI/180;y=Math.max(y,78+s*(A*Math.cos(t)+Math.sin(t))/2);}
 css="[data-v6-product][data-v6-product]{visibility:"+(settled?"visible":"hidden")+";width:"+s.toFixed(1)+"px;height:"+h.toFixed(1)+"px;transform:translate3d("+(p.x-s/2).toFixed(1)+"px,"+(y-h/2).toFixed(1)+"px,0) rotate("+p.r+"deg)}";}
 if(css!==last){last=css;sheet.replaceSync(css);}}
 function later(){if(!frame)frame=w.requestAnimationFrame(function(){frame=0;up();});}

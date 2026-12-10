@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMetadata("/", "Páginas web y software a medida en Ecuador | Nexo Digital Studio", "Diseñamos páginas web, sistemas empresariales, aplicaciones móviles y soluciones de inteligencia artificial para negocios en Ecuador.");
 
 // Warm paper browser chrome for the editorial Home; interiors keep the dark theme colour.
-export const viewport: Viewport = { themeColor: "#EFE9DD", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#070c17", colorScheme: "dark" };
 
 // NEXO V6 "Beyond the Click". Previous Home: LegacyHome in
 // src/components/proposal/legacy-home.tsx (see the rollback plan in the P2 report).

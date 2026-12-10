@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
-export const viewport: Viewport = { themeColor: "#EFE9DD", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#070c17", colorScheme: "dark" };
 
 export default function V6PrototypePage() {
   return <V6Page variant="prototype" />;

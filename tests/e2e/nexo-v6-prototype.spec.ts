@@ -100,12 +100,13 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Todo comienza con un clic.");
-    await expect(page.locator("h1 em")).toHaveText("un clic.");
+    // P2-R1 · dirección A: the second line of the H1 («con un clic.») is the blue emphasis.
+    await expect(page.locator("h1 em")).toHaveText("con un clic.");
     // The global header/footer are replaced by the route's own editorial nav and footer strip.
     await expect(page.locator("header[data-proposal]")).toHaveCount(0);
     await expect(page.locator("footer[data-proposal]")).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Pie de página" })).toHaveCount(1);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#EFE9DD");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#070c17");
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).not.toContain("/v6");
@@ -280,12 +281,11 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
         expect(box.height).toBeGreaterThanOrEqual(44);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
       }
-      // Wordmark: full width, cropped by the hero frame, never widening the document.
-      // P2: measured once the letters' entrance (v6Rise) has finished. The previous check
-      // (letter box bottom > hero bottom) only held while the rise was still running: at
-      // rest the letter boxes end exactly at the frame (the WebKit flake, 1080 vs 1080).
-      // The crop at rest is that each letter's text line runs past the frame edge and the
-      // frame clips it, which is what is asserted now.
+      // Wordmark (P2-R1 · dirección A): monumental NEXO at the top of the hero, starting at
+      // the left margin, behind the product, with its cyan outline twin layered above the
+      // product and clipped to the corner where the product rests. Measured once the
+      // letters' entrance (v6Rise) has finished. Wider than the viewport on phones, it is
+      // cropped by the hero frame and never widens the document.
       await page.locator("[data-v6-wordmark='hero']").evaluate((el) =>
         Promise.all(
           el.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)),
@@ -294,24 +294,33 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
       const crop = await page.evaluate(() => {
         const frame = document.querySelector("[data-v6-hero]")!;
         const hero = frame.getBoundingClientRect();
-        const spans = Array.from(document.querySelectorAll("[data-v6-wordmark='hero'] span"));
-        const letters = spans.map((s) => s.getBoundingClientRect());
-        const lineBottom = Math.min(...spans.map((s, i) => letters[i].top + parseFloat(getComputedStyle(s).lineHeight)));
+        const word = document.querySelector("[data-v6-wordmark='hero']")!;
+        const letters = Array.from(word.querySelectorAll(":scope > span")).map((s) => s.getBoundingClientRect());
+        const outline = word.querySelector<HTMLElement>("[data-v6-outline]")!;
+        const product = document.querySelector<HTMLElement>("[data-v6-product]")!;
+        const h1 = document.querySelector("h1")!.getBoundingClientRect();
         return {
-          heroBottom: hero.bottom,
-          lettersBottom: Math.min(...letters.map((r) => r.bottom)),
-          lineBottom,
-          clip: getComputedStyle(frame).overflowY,
+          heroTop: hero.top,
+          heroRight: hero.right,
+          top: Math.min(...letters.map((r) => r.top)),
+          bottom: Math.max(...letters.map((r) => r.bottom)),
           first: letters[0].left,
           last: letters[3].right,
+          h1Top: h1.top,
+          clip: getComputedStyle(frame).overflowX,
+          outlineZ: Number(getComputedStyle(outline).zIndex),
+          outlineClip: getComputedStyle(outline).clipPath,
+          productZ: Number(getComputedStyle(product).zIndex),
           w: document.documentElement.clientWidth,
         };
       });
-      expect(crop.lettersBottom).toBeGreaterThanOrEqual(crop.heroBottom - 0.5);
-      expect(crop.lineBottom).toBeGreaterThan(crop.heroBottom + 4);
-      expect(["clip", "hidden"]).toContain(crop.clip);
       expect(crop.first).toBeLessThan(crop.w * 0.06);
-      expect(crop.last).toBeGreaterThan(crop.w * 0.94);
+      expect(crop.last).toBeGreaterThan(crop.w * 0.6);
+      expect(crop.top).toBeGreaterThanOrEqual(crop.heroTop);
+      expect(crop.bottom).toBeLessThan(crop.h1Top);
+      expect(["clip", "hidden"]).toContain(crop.clip);
+      expect(crop.outlineZ).toBeGreaterThan(crop.productZ);
+      expect(crop.outlineClip).toContain("inset");
 
       // Mouse: sample the whole path; whenever it is visible it covers no protected zone.
       const materialTop = await page.locator("[data-v6-section='material']").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -462,9 +471,10 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
       await page.keyboard.press("Tab");
       const focused = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
-        return { text: el.textContent, outline: getComputedStyle(el).outlineStyle, color: getComputedStyle(el).outlineColor };
+        return { label: el.getAttribute("aria-label") ?? "", outline: getComputedStyle(el).outlineStyle, color: getComputedStyle(el).outlineColor };
       });
-      expect(focused.text).toContain("Nexo");
+      // P2-R1: the brand is the official logo image; the link carries its name.
+      expect(focused.label).toContain("Nexo");
       expect(focused.outline).not.toBe("none");
       const servicios = page.getByRole("navigation", { name: "Secciones del prototipo" }).getByRole("link", { name: "Servicios" });
       await servicios.focus();

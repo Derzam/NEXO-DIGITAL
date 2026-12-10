@@ -8,6 +8,8 @@
 - `/v6/r1-a`: A, cinematográfica.
 - `/v6/r1-b`: B, tecnológica editorial.
 
+> Actualización: Alex eligió la A el 2026-12-10. Está aplicada a la Home y estas dos rutas se retiraron (ver `docs/NEXO-V6-P2-R1-IMPLEMENTACION.md`).
+
 **Qué no se tocó:**
 - la Home `/` ni ninguna otra sección;
 - el ratón premium (`nexo-v6-mouse-premium.webp`, sin modificar ni filtrar);

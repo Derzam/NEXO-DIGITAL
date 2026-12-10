@@ -1,60 +1,64 @@
 /*
- * NEXO V6 · Beyond the Click — estilos encapsulados de la ruta /v6.
- * Papel cálido, tinta, un azul que solo dibuja (texto, reglas, trazos) y radio 0.
+ * NEXO V6 · Beyond the Click — Home editorial (/) y su referencia /v6.
+ * NEXO-V6-P2-R1 · dirección A: la identidad del portafolio V5B-R1.
+ *   #070c17 fondo · #0d1524 superficie · #121f33 superficie elevada
+ *   #f0f5ff texto · #c3cfdf texto secundario · #357df4 azul eléctrico · #77cfff cian
+ *   Gradiente del logotipo oficial: cian → azul → violeta → magenta.
+ * Tipografía: Manrope (display) y DM Sans (texto), las fuentes globales del sitio.
  * Nada de este archivo alcanza otras rutas: cada selector depende de .root.
  */
 
 .root {
-  --paper: #efe9dd;
-  --paper-2: #e5ded0;
-  --ink: #141c2b;
-  --ink-2: #4a5364;
-  --blue: #2c4a8f;
-  --rule: rgba(20, 28, 43, 0.16);
-  --nav-h: 58px;
-  --pad: clamp(20px, 4.4vw, 64px);
+  --bg: #070c17;
+  --surface: #0d1524;
+  --raised: #121f33;
+  --ink: #f0f5ff;
+  --ink-2: #c3cfdf;
+  --muted: #a9c6e6;
+  --blue: #357df4;
+  /* Relleno de botones: #2164e8 da 5:1 con texto blanco; #357df4 queda para texto y luz. */
+  --blue-fill: #2164e8;
+  --cyan: #77cfff;
+  --rule: #273a54;
+  --edge: #587493;
+  --logo-gradient: linear-gradient(90deg, #22d3ff 0%, #357df4 38%, #7b3cf5 70%, #e04ce8 100%);
+  --nav-h: 64px;
+  --pad: clamp(20px, 5.5vw, 80px);
   --gutter: 0px;
-  --serif: var(--v6-serif), "Iowan Old Style", Georgia, serif;
-  --serif-italic: var(--v6-serif-italic), "Iowan Old Style", Georgia, serif;
-  --mono: var(--v6-mono), "Courier New", Courier, monospace;
+  --display: var(--font-display);
+  --text: var(--font-body);
 
   position: relative;
   overflow-x: clip;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
-  font-family: var(--mono);
-  font-size: 15px;
-  line-height: 1.9;
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Route-scoped page ground: only while the /v6 root is mounted. */
+/* Route-scoped page ground: only while the editorial root is mounted. */
 :global(html):has(.root) {
-  background: #efe9dd;
-  color-scheme: light;
-  scroll-padding-top: 72px;
+  background: #070c17;
+  color-scheme: dark;
+  scroll-padding-top: 80px;
   scrollbar-gutter: auto;
 }
 
 :global(body):has(.root) {
-  background: #efe9dd;
-  color: #141c2b;
-}
-
-.root *,
-.root *::before,
-.root *::after {
-  border-radius: 0;
+  background: #070c17;
+  color: #f0f5ff;
 }
 
 .root :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 3px solid var(--cyan);
   outline-offset: 3px;
 }
 
 .root ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--blue-fill);
+  color: #fff;
 }
 
 .root p,
@@ -88,110 +92,148 @@
 .h3 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--serif);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
 .h1 {
-  margin-top: 18px;
-  font-size: clamp(36px, 4.6vw, 68px);
-  line-height: 1.04;
+  max-width: 12ch;
+  margin-top: 14px;
+  font-size: clamp(42px, 11.5vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.h1 .em {
+  display: block;
 }
 
 .h2 {
-  margin-top: 14px;
-  font-size: clamp(30px, 3.6vw, 54px);
-  line-height: 1.08;
+  margin-top: 16px;
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.02;
 }
 
 .h3 {
   font-size: clamp(22px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .em {
   color: var(--blue);
-  font-family: var(--serif-italic);
-  font-style: italic;
-  font-weight: 400;
+  font-style: normal;
 }
 
 .kicker,
 .label {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 400;
+  font-family: var(--text);
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1.6;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 .kicker {
-  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  color: var(--muted);
+}
+
+.kickerN {
+  color: var(--cyan);
+}
+
+.kickerSlash {
+  margin-inline: 0.1em;
+  color: var(--cyan);
 }
 
 .label {
-  color: var(--blue);
+  color: var(--cyan);
+}
+
+.gradientRule {
+  display: block;
+  width: 52px;
+  height: 2px;
+  margin: 22px 0;
+  background: var(--logo-gradient);
 }
 
 .lede,
 .small {
-  max-width: 46ch;
+  max-width: 48ch;
   margin: 20px 0 0;
   color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.small {
   font-size: 15px;
-  line-height: 1.9;
 }
 
 .more {
-  margin: 24px 0 0;
+  margin: 28px 0 0;
 }
 
 .textLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 20px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
   color: var(--ink);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 6px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .textLink:hover {
-  color: var(--blue);
-  text-decoration-color: currentColor;
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
-/* ——— Buttons: square, ink or hairline; the blue never fills ——— */
+/* ——— Buttons: the portfolio's pill with a disc ——— */
 
 .button,
 .buttonGhost {
   display: inline-flex;
-  min-height: 48px;
+  min-height: 52px;
   align-items: center;
-  justify-content: center;
-  padding: 0 22px;
-  border: 1px solid var(--ink);
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 6px 6px 22px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  font-family: var(--text);
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.2;
-  text-transform: uppercase;
   white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .button {
-  background: var(--ink);
-  color: var(--paper) !important;
+  border-color: var(--blue-fill);
+  background: var(--blue-fill);
+  color: #fff !important;
 }
 
 .button:hover {
-  background: transparent;
-  color: var(--ink) !important;
+  border-color: #1a55cc;
+  background: #1a55cc;
 }
 
 .buttonGhost {
@@ -200,11 +242,32 @@
 }
 
 .buttonGhost:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--cyan);
 }
 
-/* ——— Nav: fixed 58px, translucent, hairline ——— */
+.disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  font-size: 17px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.button .disc {
+  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(7 12 23 / 0.18);
+}
+
+.button:hover .disc,
+.buttonGhost:hover .disc {
+  transform: translateX(3px);
+}
+
+/* ——— Nav: fixed, translucent navy, official logo ——— */
 
 .nav {
   position: fixed;
@@ -213,51 +276,48 @@
   display: flex;
   height: var(--nav-h);
   align-items: center;
-  gap: 28px;
+  gap: 24px;
   padding: 0 var(--pad);
-  border-bottom: 1px solid var(--rule);
-  background: rgba(239, 233, 221, 0.86);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgb(39 58 84 / 0.6);
+  background: rgb(7 12 23 / 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .brand {
+  display: inline-flex;
+  flex-shrink: 0;
   margin-right: auto;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1;
 }
 
-.brandDot {
-  color: var(--blue);
+.logo {
+  width: 168px;
+  height: auto;
 }
 
 .navLinks {
   display: none;
-  gap: 26px;
+  gap: 4px;
 }
 
-.navLinks a,
-.menuPanel a:not(.button) {
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  line-height: 1.6;
-  text-transform: uppercase;
+.navLinks a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--ink-2);
+  font-size: 14px;
 }
 
-.navLinks a:hover,
-.menuPanel a:not(.button):hover {
-  color: var(--blue);
+.navLinks a:hover {
+  color: var(--ink);
 }
 
 .navButton {
   display: none;
-  min-height: 36px;
-  padding: 0 16px;
-  font-size: 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
 }
 
 .menu {
@@ -268,13 +328,15 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  padding: 0 16px;
-  border: 1px solid var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  gap: 10px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #142033;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
   list-style: none;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -282,9 +344,17 @@
   display: none;
 }
 
+.menuIcon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
 .menu[open] .menuToggle {
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--cyan);
 }
 
 .menuPanel {
@@ -299,7 +369,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-bottom: 1px solid var(--rule);
-  background: var(--paper);
+  background: var(--bg);
 }
 
 .menuPanel a:not(.button) {
@@ -307,17 +377,49 @@
   min-height: 52px;
   align-items: center;
   border-bottom: 1px solid var(--rule);
-  font-size: 13px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.menuPanel a:not(.button):hover {
+  color: var(--cyan);
 }
 
 .menuPanel .button {
+  align-self: flex-start;
   margin-top: 20px;
+  padding: 0 22px;
 }
 
-@media (min-width: 900px) {
+.menuGroup {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.menuGroup:first-child {
+  margin-top: 4px;
+  padding-top: 0;
+}
+
+@media (min-width: 1100px) {
   .navLinks,
   .navButton {
     display: flex;
+  }
+
+  .navLinks {
+    margin-right: auto;
+  }
+
+  .brand {
+    margin-right: 0;
   }
 
   .menu {
@@ -325,102 +427,146 @@
   }
 }
 
-/* ——— 01 · Hero ——— */
+@media (max-width: 640px) {
+  .logo {
+    width: 148px;
+  }
+}
+
+/* ——— 01 · Hero · dirección A ——— */
 
 .hero {
   position: relative;
-  display: flex;
+  display: grid;
   min-height: 100svh;
-  flex-direction: column;
-  padding-top: var(--nav-h);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "giant"
+    "stage"
+    "copy"
+    "strip";
+  align-content: start;
+  padding: calc(var(--nav-h) + 32px) var(--pad) 28px;
   overflow: clip;
-  background: var(--paper-2);
+  background:
+    radial-gradient(60% 45% at 78% 30%, rgb(53 125 244 / 0.2), transparent 70%),
+    radial-gradient(50% 40% at 50% 105%, rgb(123 60 245 / 0.1), transparent 70%),
+    var(--bg);
 }
 
-.heroGrid {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: clamp(28px, 6vh, 72px) var(--pad) 0;
+/* The portfolio's faint editorial grid. */
+.hero::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(119 207 255 / 0.05) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
+  content: "";
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 70%, transparent);
+  pointer-events: none;
 }
 
 .heroCopy {
-  max-width: 640px;
-}
-
-.heroCopy .lede {
-  max-width: 44ch;
+  grid-area: copy;
+  position: relative;
+  margin-top: 12px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 30px;
+  gap: 10px;
+  margin-top: 26px;
 }
 
-/* The product's reserved stage. Mobile keeps it only when motion is allowed. */
+/* The product's reserved stage (K0): the rotated product fills it (see k0.ts). */
+/* Mobile: hangs from the lower part of NEXO, right-aligned; the copy follows it. */
 .stage {
-  min-height: 0;
+  grid-area: stage;
+  position: relative;
+  justify-self: end;
+  width: min(72vw, 330px);
+  margin-top: -20vw;
+  aspect-ratio: 1.42;
+  pointer-events: none;
 }
 
-@media (max-width: 1023px) {
-  .stage {
-    flex: 1 0 clamp(150px, 26vh, 220px);
-    margin-top: 12px;
-  }
+/* Contrast without a filter on the image: a radial light and a floor shadow, both gradients. */
+.stageSpot {
+  position: absolute;
+  inset: -45% -35%;
+  background: radial-gradient(closest-side, rgb(53 125 244 / 0.45), rgb(53 125 244 / 0.12) 55%, transparent);
 }
 
-@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+.stageFloor {
+  position: absolute;
+  inset: auto 10% -10% 10%;
+  height: 20%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
   .stage {
     display: none;
   }
 }
 
 .strip {
+  grid-area: strip;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 24px;
-  margin: 28px 0 0;
-  padding: 14px 0 16px;
+  gap: 14px 24px;
+  margin: 36px 0 0;
+  padding: 18px 0 0;
   border-top: 1px solid var(--rule);
   list-style: none;
-  font-size: 12px;
-  line-height: 1.6;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .strip li {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
 @media (min-width: 1024px) {
-  .heroGrid {
-    display: grid;
-    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 4%;
+  .hero {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "giant giant"
+      "copy  ."
+      "strip strip";
+    padding-top: calc(var(--nav-h) + 28px);
   }
 
   .heroCopy {
-    grid-column: 1;
-    grid-row: 1;
+    margin-top: 2.6vw;
   }
 
   .stage {
+    grid-area: auto;
     grid-column: 2;
     grid-row: 1 / span 2;
-    margin-bottom: 18px;
+    align-self: start;
+    justify-self: end;
+    width: min(40vw, 700px);
+    margin: 12vw 0 0;
+    aspect-ratio: 1.39;
   }
 
+  .h1 {
+    font-size: clamp(56px, 5vw, 96px);
+  }
+
+  /* Ends at the sections' content lane: the right gutter belongs to the travelling product. */
   .strip {
-    grid-column: 1;
-    grid-row: 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-self: end;
-  }
-
-  .lede {
-    font-size: 16px;
+    margin-right: calc(22vw - var(--pad));
+    font-size: 15px;
   }
 }
 
@@ -430,31 +576,51 @@
   }
 }
 
-/* ——— Wordmark: four letters, space-between, cropped by the frame ——— */
+/* ——— Monumental NEXO: behind the product, its cyan outline in front ——— */
 
 .wordmarkHero,
 .wordmarkClose {
+  position: relative;
   display: flex;
-  width: 102%;
-  margin-left: -1%;
-  justify-content: space-between;
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(92px, 25vw, 480px);
-  font-weight: 500;
+  font-family: var(--display);
+  font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 0.8;
+  line-height: 0.78;
+  white-space: nowrap;
   user-select: none;
 }
 
 .wordmarkHero {
-  height: 0.6em;
-  margin-top: clamp(10px, 2.4vh, 28px);
+  grid-area: giant;
+  margin-left: -0.06em;
+  font-size: 41vw;
 }
 
-.wordmarkClose {
-  height: 0.58em;
-  margin-top: clamp(28px, 5vw, 64px);
+.wordmarkOutline {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  display: flex;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(119 207 255 / 0.85);
+  clip-path: inset(48% 0 0 38%);
+  pointer-events: none;
+}
+
+.wordmarkOutline .letter {
+  font-style: normal;
+}
+
+@media (min-width: 1024px) {
+  .wordmarkHero {
+    margin-left: -0.05em;
+    font-size: 26.5vw;
+  }
+
+  .wordmarkOutline {
+    clip-path: inset(46% 0 0 52%);
+  }
 }
 
 .letter {
@@ -463,24 +629,24 @@
 
 .wordmarkHero .letter {
   --dx: 0vw;
-  transform: translate3d(calc(var(--dx) * var(--v6-spread, 0)), calc(var(--v6-spread, 0) * 0.32em), 0);
+  transform: translate3d(calc(var(--dx) * var(--v6-spread, 0)), calc(var(--v6-spread, 0) * 0.12em), 0);
   will-change: transform;
 }
 
 .wordmarkHero .letter:nth-child(1) {
-  --dx: -6vw;
+  --dx: -3vw;
 }
 
 .wordmarkHero .letter:nth-child(2) {
-  --dx: -2vw;
+  --dx: -1vw;
 }
 
 .wordmarkHero .letter:nth-child(3) {
-  --dx: 2vw;
+  --dx: 1vw;
 }
 
 .wordmarkHero .letter:nth-child(4) {
-  --dx: 6vw;
+  --dx: 3vw;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -492,19 +658,67 @@
 
 @keyframes v6Rise {
   from {
-    translate: 0 0.42em;
+    opacity: 0;
+    translate: 0 0.18em;
   }
 
   to {
+    opacity: 1;
     translate: 0 0;
   }
 }
 
-/* ——— Sections and the desktop lane (the right gutter belongs to the product) ——— */
+/* Close: the same name in cyan outline, cropped by the base of the page. */
+.wordmarkClose {
+  justify-content: space-between;
+  height: 0.5em;
+  margin: clamp(40px, 6vw, 80px) var(--pad) 0;
+  color: transparent;
+  font-size: clamp(96px, 24vw, 460px);
+  -webkit-text-stroke: 1.5px rgb(119 207 255 / 0.55);
+}
+
+/* ——— Sections: one continuous ground, moving lights and hairlines ——— */
 
 .section {
-  padding: clamp(72px, 10vw, 136px) var(--pad);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(80px, 10vw, 144px) var(--pad);
   border-top: 1px solid var(--rule);
+}
+
+.section::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(45% 40% at var(--lx, 85%) var(--ly, 15%), rgb(53 125 244 / 0.1), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.section[id="laboratorio"] {
+  --lx: 15%;
+  --ly: 30%;
+}
+
+.section[id="portafolio"] {
+  --lx: 90%;
+  --ly: 10%;
+}
+
+.section[id="metodologia"] {
+  --lx: 10%;
+  --ly: 20%;
+}
+
+.section[id="resenas"] {
+  --lx: 85%;
+  --ly: 40%;
+}
+
+.section[id="preguntas"] {
+  --lx: 15%;
+  --ly: 15%;
 }
 
 @media (min-width: 1024px) {
@@ -523,7 +737,7 @@
 }
 
 .split + .split {
-  margin-top: clamp(56px, 7vw, 96px);
+  margin-top: clamp(64px, 7vw, 104px);
 }
 
 @media (min-width: 1200px) {
@@ -533,7 +747,7 @@
   }
 }
 
-/* ——— Hairline rows ——— */
+/* ——— Numbered rows (the portfolio's index) ——— */
 
 .rows {
   margin: 0;
@@ -546,65 +760,79 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 20px;
-  padding: 18px 0;
+  padding: 22px 0;
   border-bottom: 1px solid var(--rule);
 }
 
 .rowLabel {
   grid-column: 1 / -1;
-  color: var(--blue);
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   line-height: 1.6;
   text-transform: uppercase;
 }
 
 .rowBody {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
 .rowLink,
 .rowTitle {
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(20px, 1.7vw, 24px);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
 a.rowLink:hover,
 a.rowTitle:hover {
-  color: var(--blue);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+  color: var(--cyan);
 }
 
 .rowText {
   color: var(--ink-2);
   font-size: 15px;
-  line-height: 1.75;
+  line-height: 1.65;
 }
 
 .rowNote {
-  color: var(--ink-2);
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.6;
 }
 
 .rowValue {
+  display: grid;
+  place-items: center;
   align-self: center;
-  color: var(--blue);
-  font-size: 18px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 16px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.row:hover .rowValue {
+  border-color: var(--blue-fill);
+  background: var(--blue-fill);
+  color: #fff;
+  transform: translateX(3px);
 }
 
 @media (min-width: 700px) {
   .row {
-    grid-template-columns: minmax(96px, 8.5em) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(96px, 9em) minmax(0, 1fr) auto;
     align-items: baseline;
   }
 
@@ -613,7 +841,7 @@ a.rowTitle:hover {
   }
 }
 
-/* ——— 03 · Digital Lab ——— */
+/* ——— 03 · Digital Lab: a window plate on the surface ——— */
 
 .labHead .lede {
   max-width: 58ch;
@@ -626,6 +854,7 @@ a.rowTitle:hover {
 .labControls {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
 .labControls[hidden] {
@@ -634,38 +863,42 @@ a.rowTitle:hover {
 
 .labButton {
   min-height: 44px;
-  margin: 0 -1px -1px 0;
   padding: 0 18px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--text);
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .labButton:hover {
-  color: var(--blue);
+  border-color: var(--cyan);
 }
 
 .labButton[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--blue-fill);
+  background: var(--blue-fill);
+  color: #fff;
 }
 
 .labPanel {
   display: grid;
-  margin-top: 16px;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid rgb(119 207 255 / 0.28);
+  border-radius: 16px;
+  background: var(--surface);
 }
 
 .labFrame {
   padding: clamp(12px, 2vw, 28px);
   border-bottom: 1px solid var(--rule);
+  background:
+    linear-gradient(rgb(119 207 255 / 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgb(119 207 255 / 0.05) 1px, transparent 1px) 0 0 / 32px 32px;
 }
 
 .labSvg {
@@ -678,21 +911,22 @@ a.rowTitle:hover {
 
 .labPath {
   fill: none;
-  stroke: var(--blue);
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke: var(--cyan);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .labLabel {
   fill: var(--ink-2);
-  font-family: var(--mono);
+  font-family: var(--text);
   font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .labCopy {
-  padding: clamp(16px, 2vw, 28px);
+  padding: clamp(18px, 2vw, 28px);
 }
 
 .labStatus {
@@ -701,14 +935,14 @@ a.rowTitle:hover {
   margin: 0;
   color: var(--ink-2);
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .labStatus strong {
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -721,8 +955,9 @@ a.rowTitle:hover {
 .labFacts li {
   padding: 10px 0;
   border-top: 1px solid var(--rule);
+  color: var(--ink-2);
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .labAll {
@@ -733,11 +968,11 @@ a.rowTitle:hover {
 
 .labAllTitle {
   margin: 0;
-  color: var(--blue);
-  font-family: var(--mono);
+  color: var(--cyan);
+  font-family: var(--text);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -752,11 +987,14 @@ a.rowTitle:hover {
   }
 }
 
-/* ——— 05 · Measures ——— */
+/* ——— 05 · Measures on the surface ——— */
 
 .measures {
   margin: 0;
-  border-top: 1px solid var(--rule);
+  padding: 4px 22px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--surface);
 }
 
 .measure {
@@ -764,48 +1002,61 @@ a.rowTitle:hover {
   align-items: baseline;
   justify-content: space-between;
   gap: 20px;
-  padding: 14px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--rule);
+}
+
+.measure:last-child {
+  border-bottom: 0;
 }
 
 .measure dt {
   color: var(--ink-2);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .measure dd {
   margin: 0;
-  color: var(--ink);
-  font-family: var(--serif);
+  color: var(--cyan);
+  font-family: var(--display);
   font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 700;
   font-variant-numeric: tabular-nums lining-nums;
   text-align: right;
   white-space: nowrap;
 }
 
-/* ——— Questions and reviews ——— */
+/* ——— Questions ——— */
 
 .faq {
-  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 10px;
 }
 
 .faqItem {
-  border-bottom: 1px solid var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.faqItem[open] {
+  border-color: rgb(119 207 255 / 0.4);
 }
 
 .faqItem summary {
   position: relative;
   display: flex;
-  min-height: 56px;
+  min-height: 60px;
   align-items: center;
-  padding: 12px 40px 12px 0;
+  padding: 14px 56px 14px 20px;
+  border-radius: 14px;
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(19px, 1.6vw, 22px);
-  font-weight: 500;
+  font-family: var(--display);
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1.3;
+  line-height: 1.35;
   list-style: none;
   cursor: pointer;
 }
@@ -816,10 +1067,10 @@ a.rowTitle:hover {
 
 .faqItem summary::after {
   position: absolute;
-  right: 4px;
-  color: var(--blue);
-  font-family: var(--mono);
-  font-size: 20px;
+  right: 18px;
+  color: var(--cyan);
+  font-size: 22px;
+  font-weight: 400;
   content: "+";
 }
 
@@ -828,26 +1079,26 @@ a.rowTitle:hover {
 }
 
 .faqItem summary:hover {
-  color: var(--blue);
+  color: var(--cyan);
 }
 
 .faqItem p {
   max-width: 62ch;
   margin: 0;
-  padding: 0 0 20px;
+  padding: 0 20px 20px;
   color: var(--ink-2);
   font-size: 15px;
 }
 
 .empty {
   margin: 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  padding: 18px 20px;
+  border: 1px dashed var(--rule);
+  border-radius: 14px;
   color: var(--ink-2);
 }
 
-/* ——— Reviews: published entries and the shared ReviewForm in editorial dress ——— */
+/* ——— Published reviews ——— */
 
 .review {
   display: grid;
@@ -871,7 +1122,7 @@ a.rowTitle:hover {
 
 @media (min-width: 700px) {
   .review {
-    grid-template-columns: minmax(96px, 8.5em) minmax(0, 1fr);
+    grid-template-columns: minmax(96px, 9em) minmax(0, 1fr);
     align-items: baseline;
   }
 
@@ -881,246 +1132,16 @@ a.rowTitle:hover {
   }
 }
 
-.form {
-  min-width: 0;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--ink);
-  background: var(--paper);
-}
-
-.formTitle {
-  font-family: var(--serif);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  font-size: clamp(22px, 2vw, 28px);
-  line-height: 1.2;
-}
-
-.formIntro,
-.formHint {
-  margin: 8px 0 0;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.formPending {
-  margin: 20px 0 0;
-  padding: 14px 16px;
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--blue);
-  background: var(--paper-2);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.formPendingLink {
-  color: var(--blue) !important;
-  text-decoration: underline !important;
-  text-underline-offset: 4px;
-}
-
-.formBody {
-  position: relative;
-  display: grid;
-  gap: 20px;
-  margin-top: 24px;
-}
-
-.formFieldset {
-  display: grid;
-  min-width: 0;
-  gap: 20px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.formFieldset:disabled {
-  opacity: 0.62;
-}
-
-.formPair {
-  display: grid;
-  gap: 16px;
-}
-
-@media (min-width: 640px) {
-  .formPair {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.formField {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.formLabel {
-  padding: 0;
-  color: var(--ink);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.formInput {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid var(--ink-2);
-  background: #f7f3ea;
-  box-shadow: none;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.formInput::placeholder {
-  color: #6b7280;
-}
-
-.formInput:focus-visible {
-  border-color: var(--ink);
-  box-shadow: none;
-}
-
-.formInput[aria-invalid="true"],
-.formInput:user-invalid {
-  border-color: #9b2c2c;
-}
-
-.formTextarea {
-  min-height: 128px;
-  resize: vertical;
-}
-
-.formRating {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.formRatingGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.formStar {
-  display: inline-flex;
-  min-width: 48px;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid var(--ink-2);
-  cursor: pointer;
-}
-
-.formStar:focus-within {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
-}
-
-.formStarOn {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.formStarOff {
-  background: transparent;
-  color: var(--ink);
-}
-
-.formStarOff:hover {
-  border-color: var(--blue);
-  color: var(--blue);
-}
-
-.formStarValue {
-  font-size: 14px;
-}
-
-.formCheck {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.formCheckbox {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: 4px;
-  accent-color: var(--ink);
-}
-
-.formHoneypot {
-  position: absolute;
-  left: -10000px;
-}
-
-.formSuccess {
-  margin: 0;
-  color: #1f5f3a;
-  font-size: 14px;
-}
-
-.formError {
-  margin: 0;
-  color: #9b2c2c;
-  font-size: 14px;
-}
-
-.form button[type="submit"] {
-  justify-self: start;
-  gap: 10px;
-  height: auto;
-  padding-block: 12px;
-  white-space: normal;
-  text-align: left;
-}
-
-.form button[type="submit"]:disabled {
-  cursor: not-allowed;
-}
-
-.menuGroup {
-  margin: 12px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-  color: var(--ink-2);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.menuGroup:first-child {
-  margin-top: 4px;
-  padding-top: 0;
-  border-top: 0;
-}
-
 /* ——— 06 · Close ——— */
 
 .close {
+  position: relative;
   overflow: clip;
-  padding-top: clamp(72px, 10vw, 136px);
+  padding-top: clamp(80px, 10vw, 144px);
   border-top: 1px solid var(--rule);
-  background: var(--paper-2);
+  background:
+    radial-gradient(55% 60% at 50% 100%, rgb(53 125 244 / 0.16), transparent 70%),
+    var(--bg);
 }
 
 .closeGrid {
@@ -1136,7 +1157,7 @@ a.rowTitle:hover {
 .closeActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 @media (min-width: 1024px) {
@@ -1155,20 +1176,22 @@ a.rowTitle:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 28px;
+  gap: 12px 28px;
   margin-top: clamp(56px, 8vw, 104px);
-  padding: 14px var(--pad);
+  padding: 20px var(--pad);
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
   color: var(--ink-2);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   line-height: 1.6;
-  text-transform: uppercase;
 }
 
 .footer p {
   margin: 0;
+}
+
+.footerBrand {
+  display: inline-flex;
 }
 
 .footer nav {
@@ -1184,8 +1207,8 @@ a.rowTitle:hover {
   color: var(--ink);
 }
 
-.footer a:hover {
-  color: var(--blue);
+.footer nav a:hover {
+  color: var(--cyan);
 }
 
 /* ——— Travelling product (no CSS filter: it inflates the paint area and the LCP size) ——— */

@@ -93,8 +93,10 @@ function plan(root: HTMLElement): Plan | null {
   const w = k0.w;
   const cx = k0.x;
   const cy = k0.y;
-  const fadeEnd = Math.max(1, stage.top - 58 - 8);
-  const fadeStart = Math.max(0, fadeEnd - stage.height * 0.9);
+  const fadeEnd = Math.max(1, stage.top - 64 - 8);
+  // P2-R1: the stage now sits right under the nav (it hangs from NEXO), so the drift
+  // can start at the first pixel; keeping fadeStart above 0 keeps every key distinct.
+  const fadeStart = Math.max(fadeEnd * 0.4, fadeEnd - stage.height * 0.9);
   const keys: Key[] = [
     { s: 0, x: cx, y: cy, w, r: k0.r, o: 1 },
     { s: fadeStart, x: cx + 14, y: cy, w: w * 0.94, r: -2, o: 1 },
@@ -180,15 +182,15 @@ export function V6Motion() {
       while (i < keys.length - 2 && y > keys[i + 1].s) i++;
       const a = keys[i];
       const b = keys[i + 1];
-      const t = ease(clamp((y - a.s) / (b.s - a.s)));
+      const t = ease(clamp((y - a.s) / Math.max(1e-3, b.s - a.s)));
       const w = mix(a.w, b.w, t);
       const x = mix(a.x, b.x, t);
       const r = mix(a.r, b.r, t);
       let cy = mix(a.y, b.y, t) - (anchor === null ? (i === 0 ? y * (1 - t) : 0) : y);
       if (anchor === null) {
-        // Desktop: the rotated box never rises under the 58px nav.
+        // Desktop: the rotated box never rises under the 64px nav.
         const half = (w * boxH(r)) / 2;
-        cy = Math.max(cy, 58 + 14 + half);
+        cy = Math.max(cy, 64 + 14 + half);
       }
       const o = mix(a.o, b.o, t);
       const s = w / base;
