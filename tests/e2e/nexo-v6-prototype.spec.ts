@@ -131,7 +131,12 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     await expect(hero.getByRole("link", { name: /Cotizar proyecto/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
     await expect(page.locator("#contacto").getByRole("link", { name: "Preparar mi solicitud" })).toHaveAttribute("href", "/contacto");
     await expect(page.locator("#servicios").getByRole("link")).toHaveCount(9);
-    await expect(page.locator("[data-v6-project]")).toHaveCount(3);
+    // NEXO-V5B-P2: resumen de destacados (el ecosistema LlevaKí en una fila); el catálogo completo vive en /portafolio.
+    await expect(page.locator("[data-v6-project]")).toHaveCount(6);
+    for (const id of ["orventi", "llevaki", "mouly-inventarios", "centro-psicologico-dharma", "sweets-by-kate", "estudio-conceptual"]) {
+      await expect(page.locator(`[data-v6-project='${id}']`).getByRole("link")).toHaveAttribute("href", `/portafolio#proyecto-${id}`);
+    }
+    await expect(page.locator("[data-v6-project='llevaki']")).toContainText("App Delivery, Rider, Negocios y Sitio web");
     await expect(page.locator("[data-v6-project='estudio-conceptual']")).toContainText("no es un cliente ni un producto entregado");
 
     const hrefs = await page.locator("[data-v6-root] a[href^='/']").evaluateAll((links) =>

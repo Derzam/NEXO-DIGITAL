@@ -93,8 +93,8 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
     await page.goto("/portafolio");
     await page.locator("#proyectos").scrollIntoViewIfNeeded();
     const counter = page.locator("#proyectos [aria-live='polite']");
-    const dots = ["01 ORVENTI", "02 LlevaKí", "03 Estudio conceptual"];
-    for (let i = 0; i < 7; i += 1) await page.getByRole("button", { name: dots[i % 3] }).click();
+    const dots = ["01 ORVENTI", "02 LlevaKí App Delivery", "07 Centro Psicológico Dharma", "09 Estudio conceptual"];
+    for (let i = 0; i < 7; i += 1) await page.getByRole("button", { name: dots[i % dots.length] }).click();
     await page.getByRole("button", { name: dots[1] }).click();
     await expect(counter).toContainText("LlevaKí");
     await expect(page.getByRole("button", { name: dots[1] })).toBeFocused();
@@ -104,13 +104,13 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
     await expect.poll(offset).toBeLessThanOrEqual(4);
 
     await page.keyboard.press("ArrowRight");
-    await expect(counter).toContainText("Estudio conceptual");
+    await expect(counter).toContainText("LlevaKí Rider");
     await page.keyboard.press("ArrowLeft");
-    await expect(counter).toContainText("LlevaKí");
+    await expect(counter).toContainText("LlevaKí App Delivery");
 
-    const open = page.getByRole("button", { name: "Abrir la vista 3D de LlevaKí" });
+    const open = page.getByRole("button", { name: "Abrir la vista 3D de LlevaKí App Delivery" });
     await open.click();
-    const close = page.getByRole("button", { name: "Cerrar la vista 3D de LlevaKí" });
+    const close = page.getByRole("button", { name: "Cerrar la vista 3D de LlevaKí App Delivery" });
     await expect(close).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(1100);
     const bounds = await page.locator("#proyecto-llevaki [data-open]").evaluate((stage) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import type { PortfolioProject } from "./projects";
 import styles from "./project-carousel.module.css";
@@ -11,7 +11,31 @@ import styles from "./project-carousel.module.css";
  * puntero, su cubierta se levanta al pasar y, al activarla, se abre como una
  * puerta para mostrar la ficha interior. La información completa del proyecto
  * vive como texto junto al objeto, por lo que el 3D nunca la oculta.
+ *
+ * NEXO-V5B-P2: un mismo objeto admite cuatro presentaciones (data-presentation):
+ * ventana de sistema (ORVENTI), smartphone (capturas verticales), ventana de
+ * navegador (sitios web) y concepto. La proporción del objeto se calcula a partir
+ * de la captura para no recortarla ni deformarla.
  */
+
+/** Alto de la barra de ventana respecto del ancho del objeto (4,4cqw / 72%). */
+const BAR = 4.4 / 72;
+const SIZES: Record<PortfolioProject["presentation"], string> = {
+  "desktop-system": "(max-width: 767px) 86vw, (max-width: 1099px) 70vw, 600px",
+  website: "(max-width: 767px) 86vw, (max-width: 1099px) 70vw, 600px",
+  "mobile-app": "(max-width: 767px) 52vw, (max-width: 1099px) 36vw, 300px",
+  concept: "600px",
+};
+
+function objectRatio(project: PortfolioProject) {
+  const image = project.image;
+  if (!image) return undefined;
+  if (project.presentation === "website") return 1 / (image.height / image.width + BAR);
+  if (project.presentation === "mobile-app") return image.width / image.height;
+  return undefined;
+}
+
+const hostOf = (url?: string) => (url ? new URL(url).host.replace(/^www\./, "") : undefined);
 export function ProjectCard3D({ project, active, visual }: { project: PortfolioProject; active: boolean; visual?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -34,6 +58,8 @@ export function ProjectCard3D({ project, active, visual }: { project: PortfolioP
       data-open={open ? "true" : "false"}
       data-active={active ? "true" : "false"}
       data-tone={project.tone}
+      data-presentation={project.presentation}
+      style={{ "--pf-object-ratio": objectRatio(project) } as CSSProperties}
     >
       <div className={styles.shadow} aria-hidden="true" />
       <div className={styles.object}>
@@ -57,12 +83,20 @@ export function ProjectCard3D({ project, active, visual }: { project: PortfolioP
         <span className={styles.hinge}>
           <span className={styles.cover}>
             <span className={styles.coverFront}>
-              <span className={styles.coverBar} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <b>{project.name}</b>
-              </span>
+              {project.presentation === "mobile-app" ? (
+                <span className={styles.camera} aria-hidden="true" />
+              ) : (
+                <span className={styles.coverBar} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  {project.presentation === "website" ? (
+                    <b className={styles.address}>{hostOf(project.publicUrl) ?? project.name}</b>
+                  ) : (
+                    <b>{project.name}</b>
+                  )}
+                </span>
+              )}
               <span className={styles.coverScreen}>
                 {project.image ? (
                   <Image
@@ -70,7 +104,7 @@ export function ProjectCard3D({ project, active, visual }: { project: PortfolioP
                     alt={project.image.alt}
                     width={project.image.width}
                     height={project.image.height}
-                    sizes="(max-width: 767px) 86vw, (max-width: 1099px) 70vw, 600px"
+                    sizes={SIZES[project.presentation]}
                   />
                 ) : (
                   <span className={styles.coverVisual}>{visual}</span>

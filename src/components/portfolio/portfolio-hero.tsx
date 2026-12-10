@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { INTRO_SCRIPT } from "./intro";
-import { portfolioProjects } from "./projects";
+import { portfolioProjects, type PortfolioProject } from "./projects";
 import styles from "./portfolio-hero.module.css";
 
 /**
@@ -45,6 +45,25 @@ function MaskedWord({ text, from, reverse = false, delay }: MaskedWordProps) {
         );
       })}
     </span>
+  );
+}
+
+/** Entrada del índice. Las aplicaciones de un ecosistema (LlevaKí) comparten prefijo y numeración contigua. */
+function IndexLink({ project }: { project: PortfolioProject }) {
+  return (
+    <a href={`#proyecto-${project.id}`} data-family={project.family}>
+      <span className={styles.indexNumber}>{project.index}</span>
+      <span className={styles.indexName}>
+        {project.family ? (
+          <>
+            <span className={styles.indexFamily}>{project.family}</span> {project.shortName}
+          </>
+        ) : (
+          project.name
+        )}
+      </span>
+      <span className={styles.indexCategory}>{project.indexLabel}</span>
+    </a>
   );
 }
 
@@ -130,11 +149,7 @@ export function PortfolioHero() {
             <ol>
               {portfolioProjects.map((project) => (
                 <li key={project.id}>
-                  <a href={`#proyecto-${project.id}`}>
-                    <span className={styles.indexNumber}>{project.index}</span>
-                    <span className={styles.indexName}>{project.name}</span>
-                    <span className={styles.indexCategory}>{project.category}</span>
-                  </a>
+                  <IndexLink project={project} />
                 </li>
               ))}
             </ol>
