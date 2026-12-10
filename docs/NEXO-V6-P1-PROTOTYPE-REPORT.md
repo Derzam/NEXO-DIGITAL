@@ -2,6 +2,8 @@
 
 **Rama:** `feat/nds-v6-beyond-the-click` (desde `main` 9812a73) · **Ruta:** `/v6` (aislada, `noindex, nofollow`) · **Fecha:** 2026-12-09
 
+> **Actualización R1 (2026-12-10):** el ratón provisional se sustituyó por el recurso premium del propietario. Ver `docs/NEXO-V6-P1-R1-REPORT.md`.
+
 Primer prototipo funcional de NEXO V6, fiel al prompt original «A maker's landing page built on one travelling product». La Home de producción no cambia. Las mediciones de este informe se tomaron en local sobre `next build` + `next start` con Playwright Chromium; Firefox y WebKit se validan en el flujo de CI «Portfolio cross-browser», ampliado a `/v6`.
 
 ---

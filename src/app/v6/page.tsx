@@ -64,7 +64,7 @@ export default async function V6Page() {
       <link
         rel="preload"
         as="image"
-        href="/images/v6/nexo-mouse-provisional.webp"
+        href="/images/v6/nexo-v6-mouse-premium.webp"
         media="(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
         fetchPriority="high"
       />

@@ -3,9 +3,10 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import styles from "./v6.module.css";
 
-/** Natural size of /images/v6/nexo-mouse-provisional.webp. */
-const IMG_W = 440;
-const IMG_H = 686;
+/** Natural size of /images/v6/nexo-v6-mouse-premium.webp (horizontal cut-out). */
+const IMG_SRC = "/images/v6/nexo-v6-mouse-premium.webp";
+const IMG_W = 1000;
+const IMG_H = 576;
 const ASPECT = IMG_H / IMG_W;
 const DESKTOP = "(min-width: 1024px)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
@@ -24,6 +25,10 @@ type Plan = { keys: Key[]; base: number; anchor: number | null; heroH: number };
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const rad = (deg: number) => (Math.abs(deg) * Math.PI) / 180;
+/** Width and height of the rotated box, per unit of image width. */
+const boxW = (deg: number) => Math.cos(rad(deg)) + ASPECT * Math.sin(rad(deg));
+const boxH = (deg: number) => ASPECT * Math.cos(rad(deg)) + Math.sin(rad(deg));
 
 function docRect(el: Element | null) {
   if (!el) return null;
@@ -52,9 +57,11 @@ function plan(root: HTMLElement): Plan | null {
     const laneRight = Math.max(...lanes.map((el) => el.getBoundingClientRect().right));
     const gutterW = vw - laneRight - 16;
     const gx = laneRight + 8 + gutterW / 2;
-    const w0 = Math.min(stage.width * 0.56, (stage.height * 0.8) / ASPECT, 320);
-    const wg = Math.min(gutterW * 0.6, 180);
-    if (wg < 60) return null;
+    // Framing for the horizontal cut-out: sizes come from the rotated box, so the
+    // product fits its stage and the right gutter at every stop.
+    const w0 = Math.min((stage.width * 0.92) / boxW(14), (stage.height * 0.8) / boxH(14), 600);
+    const wg = Math.min((gutterW - 16) / boxW(18), 280);
+    if (wg < 80) return null;
     const s1 = hero.height * 0.55;
     const s2 = Math.max(s1 + 1, hero.height + 0.15 * vh);
     const s3 = Math.max(s2 + 1, lab.top - 0.2 * vh);
@@ -70,8 +77,8 @@ function plan(root: HTMLElement): Plan | null {
   }
 
   // Short path: positions are relative to the stage, which scrolls with the page.
-  const w = Math.min((stage.height * 0.9) / 1.75, (stage.width * 0.45) / 1.3, 190);
-  const cx = stage.left + stage.width - w * 0.65 - 28;
+  const w = Math.min((stage.height * 0.9) / boxH(12), (stage.width * 0.62) / boxW(12), 320);
+  const cx = stage.left + stage.width - (w * boxW(12)) / 2 - 30;
   const cy = stage.top + stage.height / 2;
   const fadeEnd = Math.max(1, stage.top - 58 - 8);
   const fadeStart = Math.max(0, fadeEnd - stage.height * 0.9);
@@ -167,8 +174,7 @@ export function V6Motion() {
       let cy = mix(a.y, b.y, t) - (anchor === null ? (i === 0 ? y * (1 - t) : 0) : y);
       if (anchor === null) {
         // Desktop: the rotated box never rises under the 58px nav.
-        const rad = (Math.abs(r) * Math.PI) / 180;
-        const half = (w * (ASPECT * Math.cos(rad) + Math.sin(rad))) / 2;
+        const half = (w * boxH(r)) / 2;
         cy = Math.max(cy, 58 + 14 + half);
       }
       const o = mix(a.o, b.o, t);
@@ -211,7 +217,7 @@ export function V6Motion() {
     <img
       ref={img}
       className={styles.product}
-      src="/images/v6/nexo-mouse-provisional.webp"
+      src={IMG_SRC}
       width={IMG_W}
       height={IMG_H}
       alt=""

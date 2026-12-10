@@ -918,7 +918,7 @@ a.rowTitle:hover {
   color: var(--blue);
 }
 
-/* ——— Travelling product: the only element with a shadow (baked into the cut-out) ——— */
+/* ——— Travelling product (no CSS filter: it inflates the paint area and the LCP size) ——— */
 
 .product {
   position: fixed;
