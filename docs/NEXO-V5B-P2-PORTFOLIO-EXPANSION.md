@@ -223,7 +223,7 @@ El movimiento reducido se cubre en el proyecto `mobile-375` (`reducedMotion: red
 Ejecutados en local:
 
 - `npm ci`, `npm run lint` (0 avisos), `npm run typecheck` y `npm run build` (webpack): correctos.
-- `npm run test:e2e` (Chromium, 4 proyectos) con las nueve referencias: **461 correctas, 28 omitidas y 1 fallo**. El fallo es `v4-1-motion-visibility › record a short real-motion browser demonstration`, , que necesita `ffmpeg` y falla igual en `main` dentro de este entorno (condición preexistente).
+- `npm run test:e2e` (Chromium, 4 proyectos) con las nueve referencias: **461 correctas, 28 omitidas y 1 fallo**. El fallo es `v4-1-motion-visibility › record a short real-motion browser demonstration`, que necesita `ffmpeg` y falla igual en `main` dentro de este entorno (condición preexistente).
 - Firefox y WebKit no se pueden descargar en este entorno (el proxy devuelve 403). Se validan con el flujo de GitHub Actions «Portfolio cross-browser», que se activa por las rutas del portafolio e incluye la nueva suite.
 
 **Cobertura añadida** (`v5b-p2-portfolio.spec.ts`), por proyecto:
