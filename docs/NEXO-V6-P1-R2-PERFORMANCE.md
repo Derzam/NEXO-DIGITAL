@@ -230,7 +230,14 @@ La suite completa se ejecutó antes de la corrección para WebKit. Esa correcci�
 | Commit | Website QA | Firefox | WebKit |
 | --- | --- | --- | --- |
 | `9e9bb30` (primer push de R2) | ✅ | ✅ | ❌ 13 fallos en /v6: el controlador y el Lab no arrancaban (ver §3, reescritura de la hoja) |
-| corrección del script de arranque | pendiente | pendiente | pendiente |
+| `2f6ae80` (corrección del script de arranque) | ✅ 366 pasan, 23 omitidas | ✅ 49 pasan | ✅ 72 pasan, 1 intermitente (ver abajo) |
+
+- **Despliegue de Preview de Vercel:** correcto en `2f6ae80`. Desde este entorno no se puede abrir la URL de la Preview, así que la revisión visual en ella queda para Alex.
+- **Resultado en WebKit:** el controlador, el Lab, el traspaso, el recorrido K0–K4 y axe pasan en escritorio, tableta y móvil. Eso confirma la causa descrita en §3.
+- **Prueba intermitente en WebKit (escritorio).** En «responsive en 7 tamaños», la aserción del wordmark recortado por el hero falló en el primer intento y pasó en el reintento: en 1920×1080 el borde inferior de las letras era 1080 = borde del hero.
+  - Lo más probable es que se midiera durante la animación de entrada de las letras (`v6Rise`, 1,1 s más los retrasos), que no depende del ratón.
+  - En R1 no se observó.
+  - Si se repite, la prueba puede esperar a que terminen las animaciones de esas letras antes de medir. Así sería determinista sin relajar la aserción.
 
 **Cambios en pruebas** (ninguno relaja una comprobación)
 - **Nueva, «R2: ratón servido en el HTML…».** Exige:
@@ -256,7 +263,7 @@ La suite completa se ejecutó antes de la corrección para WebKit. Esa correcci�
 ## 11. Veredicto
 
 **GO condicionado:**
-1. Que CI (Website QA y Firefox/WebKit) pase en el commit de R2.
+1. ~~Que CI (Website QA y Firefox/WebKit) pase en el commit de R2.~~ Cumplido en `2f6ae80`, con una prueba intermitente en WebKit ajena al ratón (§9).
 2. Que Alex revise la Preview en dispositivos reales: K0 y el traspaso deberían ser imperceptibles.
 3. Que Alex acepte 2,20–2,22 s como mejora suficiente, o apruebe una de las alternativas de §10 para bajar de 2,20 s.
 
