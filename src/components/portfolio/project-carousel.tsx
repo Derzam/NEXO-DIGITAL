@@ -130,6 +130,27 @@ export function ProjectCarousel({ projects, conceptVisual }: { projects: Carouse
     };
   }, [projects, visible, goTo]);
 
+  // Carga directa con anclaje (#proyecto-…): algunos motores (WebKit) no llegan a la
+  // diapositiva si el desplazamiento nativo ocurre antes de asentar el diseño. Se
+  // repite una vez, tras cargar las fuentes, sin tocar la posición si no hay anclaje.
+  const initialHashRef = useRef(false);
+  useEffect(() => {
+    if (initialHashRef.current) return;
+    initialHashRef.current = true;
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (!hash.startsWith(SLIDE_PREFIX)) return;
+    const id = hash.slice(SLIDE_PREFIX.length);
+    const position = projects.findIndex((project) => project.id === id);
+    if (position === -1) return;
+    document.fonts.ready.then(() => {
+      const slide = slideOf(id);
+      const track = trackRef.current;
+      if (!slide || !track) return;
+      track.scrollTo({ left: slide.offsetLeft, behavior: "auto" });
+      slide.scrollIntoView({ block: "start" });
+    });
+  }, [projects, slideOf]);
+
   // Tras un cambio de filtro, la pista vuelve al inicio o a la referencia del anclaje pendiente.
   useEffect(() => {
     if (appliedFilterRef.current === filter) return;

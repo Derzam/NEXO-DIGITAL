@@ -145,6 +145,8 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
   test("las aplicaciones móviles se abren en 3D sin deformar la captura", async ({ page }) => {
     await page.goto("/portafolio#proyecto-llevaki-negocios");
     const slide = page.locator("#proyecto-llevaki-negocios");
+    // La captura es diferida: se espera a que termine de cargar antes de medirla.
+    await expect.poll(() => slide.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     const ratio = await slide.locator("img").evaluate((image: HTMLImageElement) => {
       const box = image.getBoundingClientRect();
       return { box: box.width / box.height, natural: image.naturalWidth / image.naturalHeight };
