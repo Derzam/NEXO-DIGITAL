@@ -23,34 +23,37 @@ async function saveEvidence(
   });
 }
 
+// NEXO-V6-P2: the Home is now the editorial composition, whose sections opt out of the
+// MotionEnhancer (data-motion="off") and use their own entrance and reveals. The
+// enhancer's cases (reveal transition, stagger, hover lift, reduced motion) therefore run
+// on /servicios, the public route that still uses it; the Home hero case measures the
+// editorial wordmark entrance (v6Rise) instead of the retired .motion-hero-title.
+// See docs/NEXO-V6-P2-HOME-INTEGRATION.md §8.
+
 test("hero shows observable initial, middle, and final motion frames", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "La evidencia principal del hero se captura en escritorio.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const hero = page.locator("main > div[data-proposal] > section").first();
-  const title = page.locator(".motion-hero-title");
-  await expect(title).toBeVisible();
+  const hero = page.locator("#inicio");
+  const letter = page.locator("[data-v6-wordmark='hero'] span").first();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   const setFrame = async (progress: number) => {
-    return title.evaluate((element, value) => {
+    return letter.evaluate((element, value) => {
       const animation = element
         .getAnimations()
         .find(
           (candidate) =>
             candidate instanceof CSSAnimation &&
-            candidate.animationName === "motion-hero-rise",
+            candidate.animationName.includes("v6Rise"),
         ) as CSSAnimation | undefined;
-      if (!animation) throw new Error("No se encontró la animación motion-hero-rise");
+      if (!animation) throw new Error("No se encontró la animación v6Rise");
       const timing = animation.effect?.getTiming();
       if (typeof timing?.duration !== "number") throw new Error("Duración de hero inválida");
       animation.pause();
       animation.currentTime = (timing.delay as number) + timing.duration * value;
-      const style = getComputedStyle(element);
-      return {
-        opacity: Number(style.opacity),
-        transform: style.transform,
-        y: style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42,
-      };
+      const translate = getComputedStyle(element).translate;
+      return { translate, y: translate === "none" ? 0 : parseFloat(translate.split(" ")[1] ?? "0") };
     }, progress);
   };
 
@@ -61,11 +64,9 @@ test("hero shows observable initial, middle, and final motion frames", async ({ 
   const final = await setFrame(1);
   await saveEvidence(testInfo, "hero-final.png", page);
 
-  expect(initial.opacity).toBeLessThan(0.05);
   expect(Math.abs(initial.y)).toBeGreaterThanOrEqual(30);
-  expect(middle.opacity).toBeGreaterThan(initial.opacity);
   expect(Math.abs(middle.y - initial.y)).toBeGreaterThan(8);
-  expect(final.opacity).toBeGreaterThan(0.99);
+  expect(Math.abs(middle.y)).toBeLessThan(Math.abs(initial.y));
   expect(Math.abs(final.y)).toBeLessThan(0.1);
   await expect(hero.getByRole("link", { name: "Explorar servicios" })).toBeEnabled();
   await expect(hero.getByRole("link", { name: /Cotizar proyecto/ })).toBeEnabled();
@@ -75,9 +76,10 @@ test("hero shows observable initial, middle, and final motion frames", async ({ 
 
 test("scroll reveal records before, during, and after one real transition", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const section = page.locator("#preguntas");
+  await page.goto("/servicios", { waitUntil: "networkidle" });
+  const section = page.locator("main section[data-motion]").first();
   await expect(section).toHaveAttribute("data-motion", "pending");
+  await section.evaluate((element) => element.setAttribute("data-motion-test-target", ""));
   const before = await section.evaluate((element) => {
     const style = getComputedStyle(element);
     return {
@@ -90,8 +92,8 @@ test("scroll reveal records before, during, and after one real transition", asyn
   await saveEvidence(testInfo, "reveal-before.png", page, true);
 
   await page.evaluate(() => {
-    const target = document.querySelector<HTMLElement>("#preguntas");
-    if (!target) throw new Error("No se encontró #preguntas");
+    const target = document.querySelector<HTMLElement>("[data-motion-test-target]");
+    if (!target) throw new Error("No se encontró la sección de prueba");
     target.dataset.motionTestRuns = "0";
     target.addEventListener("transitionrun", (event) => {
       if (event.target === target && event.propertyName === "transform") {
@@ -100,8 +102,8 @@ test("scroll reveal records before, during, and after one real transition", asyn
     });
   });
   await page.evaluate(() => {
-    const target = document.querySelector<HTMLElement>("#preguntas");
-    if (!target) throw new Error("No se encontró #preguntas");
+    const target = document.querySelector<HTMLElement>("[data-motion-test-target]");
+    if (!target) throw new Error("No se encontró la sección de prueba");
     document.documentElement.style.scrollBehavior = "auto";
     window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4);
   });
@@ -158,15 +160,20 @@ test("scroll reveal records before, during, and after one real transition", asyn
   expect(await section.getAttribute("data-motion-test-runs")).toBe("1");
 
   if (testInfo.project.name === "desktop-1440") {
-    const serviceSection = page.locator("#servicios");
+    // Stagger of motion items. On /servicios the catalogue starts above the fold at 900 px,
+    // so a 400 px-tall window places it below the fold, where the enhancer staggers its tiles.
+    await page.setViewportSize({ width: 1440, height: 400 });
+    await page.goto("/servicios", { waitUntil: "networkidle" });
+    const catalog = page.locator("main section.interior-catalog");
+    await expect(catalog).toHaveAttribute("data-motion", "pending");
     await page.evaluate(() => {
-      const target = document.querySelector<HTMLElement>("#servicios");
-      if (!target) throw new Error("No se encontró #servicios");
+      const target = document.querySelector<HTMLElement>("main section.interior-catalog");
+      if (!target) throw new Error("No se encontró el catálogo");
       document.documentElement.style.scrollBehavior = "auto";
       window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4);
     });
-    await expect(serviceSection).toHaveAttribute("data-motion", "visible");
-    const card = serviceSection.locator(".proposal-grid-card").first();
+    await expect(catalog).toHaveAttribute("data-motion", "visible");
+    const card = catalog.locator(".interior-service-tile").nth(1);
     const stagger = await card.evaluate((element) => {
       const animation = element
         .getAnimations()
@@ -193,45 +200,33 @@ test("scroll reveal records before, during, and after one real transition", asyn
 test("public service card gains depth on hover and returns at rest", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "El hover se mide solo con puntero fino de escritorio.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const section = page.locator("#servicios");
-  await section.scrollIntoViewIfNeeded();
-  const card = section.locator(".proposal-grid-card").first();
+  await page.goto("/servicios", { waitUntil: "networkidle" });
+  const card = page.locator(".service-card").first();
   await card.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
   const before = await card.evaluate((element) => {
     const style = getComputedStyle(element);
-    return {
-      transform: style.transform,
-      y: style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42,
-      borderColor: style.borderColor,
-    };
+    return { y: style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42 };
   });
+  expect(Math.abs(before.y)).toBeLessThan(0.1);
   await saveEvidence(testInfo, "card-rest.png", page);
   await card.hover();
   await page.waitForFunction(() => {
-    const element = document.querySelector("#servicios .proposal-grid-card");
+    const element = document.querySelector(".service-card");
     if (!element) return false;
     const transform = getComputedStyle(element).transform;
     return (transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42) <= -5.5;
   });
   const hovered = await card.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      transform: style.transform,
-      y: style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42,
-      borderColor: style.borderColor,
-      boxShadow: style.boxShadow,
-    };
+    const transform = getComputedStyle(element).transform;
+    return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
   });
-  expect(hovered.y).toBeLessThanOrEqual(-5.5);
-  expect(hovered.borderColor).not.toBe(before.borderColor);
-  expect(hovered.boxShadow).not.toBe("none");
+  expect(hovered).toBeLessThanOrEqual(-5.5);
   await saveEvidence(testInfo, "card-hover.png", page);
 
   await page.mouse.move(0, 0);
   await page.waitForFunction(() => {
-    const element = document.querySelector("#servicios .proposal-grid-card");
+    const element = document.querySelector(".service-card");
     if (!element) return false;
     const transform = getComputedStyle(element).transform;
     return Math.abs(transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42) < 0.1;
@@ -245,30 +240,21 @@ test("public service card gains depth on hover and returns at rest", async ({ pa
 
 test("reduced motion removes decorative animation and dynamically reveals pending content", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const section = page.locator("#preguntas");
+  await page.goto("/servicios", { waitUntil: "networkidle" });
+  const section = page.locator("main section[data-motion]").first();
   await expect(section).toHaveAttribute("data-motion", "pending");
+  await section.evaluate((element) => element.setAttribute("data-motion-test-target", ""));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("main section[data-motion='pending']")).toHaveCount(0);
-  await expect(page.locator(".motion-hero-title")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explorar servicios" })).toBeVisible();
   const reduced = await page.evaluate(() => {
-    const title = document.querySelector(".motion-hero-title");
-    const ambient = document.querySelector(".cinematic-scene");
-    const target = document.querySelector("#preguntas");
+    const target = document.querySelector("[data-motion-test-target]");
     return {
-      heroAnimation: title ? getComputedStyle(title).animationName : null,
-      ambientAnimation: ambient ? getComputedStyle(ambient, "::before").animationName : null,
-      ambientOpacity: ambient ? getComputedStyle(ambient, "::before").opacity : null,
       pending: document.querySelectorAll("main section[data-motion='pending']").length,
       sectionTransform: target ? getComputedStyle(target).transform : null,
       sectionOpacity: target ? getComputedStyle(target).opacity : null,
       scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
     };
   });
-  expect(reduced.heroAnimation).toBe("none");
-  expect(reduced.ambientAnimation).toBe("none");
-  expect(reduced.ambientOpacity).toBe("0");
   expect(reduced.pending).toBe(0);
   expect(reduced.sectionTransform).toBe("none");
   expect(reduced.sectionOpacity).toBe("1");
@@ -278,6 +264,19 @@ test("reduced motion removes decorative animation and dynamically reveals pendin
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("main section[data-motion='pending']")).toHaveCount(0);
   await expect(section).toHaveAttribute("data-motion", "visible");
+
+  // Home: the editorial entrance and reveals stand down under reduced motion as well.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.getByRole("link", { name: "Explorar servicios" })).toBeVisible();
+  const home = await page.evaluate(() => ({
+    letters: Array.from(document.querySelectorAll("[data-v6-wordmark='hero'] span"), (node) => getComputedStyle(node).animationName),
+    pending: document.querySelectorAll("[data-v6-r='pending']").length,
+    product: getComputedStyle(document.querySelector("[data-v6-product]")!).display,
+  }));
+  expect(home.letters).toEqual(["none", "none", "none", "none"]);
+  expect(home.pending).toBe(0);
+  expect(home.product).toBe("none");
 });
 
 test("public content and links remain available without JavaScript", async ({ browser }) => {
@@ -297,7 +296,8 @@ test("public content and links remain available without JavaScript", async ({ br
           const style = getComputedStyle(section);
           return style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0;
         }).length,
-        motionAttributes: document.querySelectorAll("main [data-motion]").length,
+        // data-motion="off" is the editorial Home's server-rendered opt-out marker, not a motion state.
+        motionAttributes: document.querySelectorAll("main [data-motion]:not([data-motion='off'])").length,
         links: Array.from(document.querySelectorAll("main a")).filter((link) =>
           getComputedStyle(link).visibility !== "hidden",
         ).length,
@@ -349,19 +349,18 @@ test("record a short real-motion browser demonstration", async ({ browser }, tes
   });
   const page = await context.newPage();
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".motion-hero-title")).toBeVisible();
-  await page.locator(".motion-hero-title").evaluate(async (element) => {
-    const animation = element
-      .getAnimations()
-      .find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === "motion-hero-rise");
-    if (animation) await animation.finished;
+  const wordmark = page.locator("[data-v6-wordmark='hero']");
+  await expect(wordmark).toBeVisible();
+  await wordmark.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
   });
-  await page.locator("#servicios").scrollIntoViewIfNeeded();
-  await expect(page.locator("#servicios")).toHaveAttribute("data-motion", "visible");
-  const card = page.locator("#servicios .proposal-grid-card").first();
+  await page.evaluate(() => window.scrollTo({ top: 700, behavior: "instant" as ScrollBehavior }));
+  await page.waitForTimeout(400);
+  await page.goto("/servicios", { waitUntil: "networkidle" });
+  const card = page.locator(".service-card").first();
   await card.hover();
   await page.waitForFunction(() => {
-    const element = document.querySelector("#servicios .proposal-grid-card");
+    const element = document.querySelector(".service-card");
     if (!element) return false;
     const transform = getComputedStyle(element).transform;
     return (transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42) <= -5.5;

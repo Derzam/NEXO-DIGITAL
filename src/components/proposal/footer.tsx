@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isEditorialRoute } from "@/lib/editorial-routes";
 import { ArrowUpRight } from "lucide-react";
 import { NexoWordmark } from "@/components/nexo-wordmark";
 import { whatsappUrl } from "@/lib/content";
 export function ProposalFooter() {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
-  // NEXO V6 prototype (/v6) renders its own route-scoped editorial nav/footer.
-  if (pathname === "/v6" || pathname?.startsWith("/v6/")) return null;
+  // The editorial Home and the /v6 prototype render their own nav and footer.
+  if (isEditorialRoute(pathname)) return null;
   return (
     <footer
       data-proposal

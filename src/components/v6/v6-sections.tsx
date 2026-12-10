@@ -4,18 +4,37 @@ import { portfolioProjects } from "@/components/portfolio/projects";
 import { industries, processSteps, services, whatsappUrl } from "@/lib/content";
 import { faqQuestions } from "@/lib/faq";
 import type { PublishedReview } from "@/lib/published-reviews";
+import { ReviewForm } from "@/components/proposal/review-form";
 import { DigitalLab } from "./digital-lab";
 import styles from "./v6.module.css";
+import { editorialReviewFormSkin } from "./review-form-skin";
+
+/** "home" is the public editorial Home (/); "prototype" is the unindexed /v6 reference. */
+export type V6Variant = "home" | "prototype";
 
 const QUOTE_URL = whatsappUrl("Hola, quiero cotizar un proyecto digital con Nexo Digital Studio.");
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
+// Section anchors keep the ids the previous Home exposed (/#servicios, /#portafolio,
+// /#metodologia, /#resenas, /#preguntas, /#conversemos); the prototype's own ids
+// (#material, #proceso, #contacto) live on the first visible block of each section.
 const navLinks = [
   ["#servicios", "Servicios"],
   ["#laboratorio", "Laboratorio"],
-  ["#material", "Portafolio"],
-  ["#proceso", "Proceso"],
-  ["#contacto", "Contacto"],
+  ["#portafolio", "Portafolio"],
+  ["#metodologia", "Proceso"],
+  ["#conversemos", "Contacto"],
+] as const;
+
+// Site pages, offered in the mobile menu and the footer so the editorial Home keeps
+// every destination of the interior header and footer.
+const siteLinks = [
+  ["/servicios", "Servicios"],
+  ["/soluciones", "Soluciones"],
+  ["/portafolio", "Portafolio"],
+  ["/nosotros", "Nosotros"],
+  ["/blog", "Blog"],
+  ["/contacto", "Contacto"],
 ] as const;
 
 function Em({ children }: { children: ReactNode }) {
@@ -48,13 +67,14 @@ export function Wordmark({ variant }: { variant: "hero" | "close" }) {
   );
 }
 
-export function V6Nav() {
+export function V6Nav({ variant }: { variant: V6Variant }) {
+  const sections = variant === "home" ? "Secciones de la página" : "Secciones del prototipo";
   return (
     <header className={styles.nav} data-v6-avoid="nav">
       <Link href="/" className={styles.brand} aria-label="Nexo Digital Studio, ir al inicio del sitio">
         Nexo<span className={styles.brandDot}>.</span>
       </Link>
-      <nav aria-label="Secciones del prototipo" className={styles.navLinks}>
+      <nav aria-label={sections} className={styles.navLinks}>
         {navLinks.map(([href, label]) => (
           <a key={href} href={href}>
             {label}
@@ -67,12 +87,22 @@ export function V6Nav() {
       </a>
       <details className={styles.menu} data-v6-menu="">
         <summary className={styles.menuToggle}>Menú</summary>
-        <nav aria-label="Secciones del prototipo, menú" className={styles.menuPanel}>
+        <nav aria-label={`${sections}, menú`} className={styles.menuPanel}>
           {navLinks.map(([href, label]) => (
             <a key={href} href={href}>
               {label}
             </a>
           ))}
+          {variant === "home" ? (
+            <>
+              <p className={styles.menuGroup}>Páginas</p>
+              {siteLinks.map(([href, label]) => (
+                <Link key={href} href={href}>
+                  {label}
+                </Link>
+              ))}
+            </>
+          ) : null}
           <a className={styles.button} href={QUOTE_URL} {...external}>
             Cotizar proyecto
             <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
@@ -208,13 +238,13 @@ const sectorTags = ["Comercio", "Movilidad", "Logística", "Servicios", "Empresa
 export function V6Material() {
   return (
     <section
-      id="material"
+      id="portafolio"
       className={styles.section}
       data-v6-section="material"
       data-motion="off"
       aria-labelledby="v6-material-title"
     >
-      <div className={styles.split}>
+      <div className={styles.split} id="material">
         <div className={styles.splitHead}>
           <Kicker n="04">Material</Kicker>
           <h2 id="v6-material-title" className={styles.h2} data-v6-r="">
@@ -248,7 +278,7 @@ export function V6Material() {
           ))}
         </ul>
       </div>
-      <div className={styles.split}>
+      <div className={styles.split} id="soluciones">
         <div className={styles.splitHead}>
           <h3 className={styles.h3} data-v6-r="">
             Soluciones por sector
@@ -286,8 +316,8 @@ const measures = [
 
 export function V6Process() {
   return (
-    <section id="proceso" className={styles.section} data-motion="off" aria-labelledby="v6-process-title">
-      <div className={styles.split}>
+    <section id="metodologia" className={styles.section} data-motion="off" aria-labelledby="v6-process-title">
+      <div className={styles.split} id="proceso">
         <div className={styles.splitHead}>
           <Kicker n="05">Proceso y capacidades</Kicker>
           <h2 id="v6-process-title" className={styles.h2} data-v6-r="">
@@ -330,15 +360,72 @@ export function V6Process() {
   );
 }
 
-export function V6Questions({ reviews }: { reviews: PublishedReview[] }) {
+export function V6Reviews({ reviews, submissionEnabled }: { reviews: PublishedReview[]; submissionEnabled: boolean }) {
+  return (
+    <section id="resenas" className={styles.section} data-motion="off" aria-labelledby="resenas-heading">
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <Kicker n="—">Reseñas</Kicker>
+          <h2 id="resenas-heading" className={styles.h2}>
+            Tu experiencia <Em>también cuenta.</Em>
+          </h2>
+          <p className={styles.lede}>
+            Si trabajaste con Nexo Digital Studio, cuéntanos cómo fue la experiencia. Nos interesa conocer lo que
+            funcionó y lo que podemos mejorar.
+          </p>
+          <p className={styles.small}>
+            Las opiniones pasan por revisión antes de publicarse. Solo mostramos testimonios reales autorizados por
+            quienes los escribieron.
+          </p>
+        </div>
+        {/* Same component, API and moderation flow as before; only the presentation changes. */}
+        <ReviewForm enabled={submissionEnabled} skin={editorialReviewFormSkin} />
+      </div>
+      <div className={styles.split}>
+        <div className={styles.splitHead}>
+          <h3 className={styles.h3}>Reseñas publicadas</h3>
+          <p className={styles.small}>Solo se publican reseñas con consentimiento y después de una moderación.</p>
+        </div>
+        {reviews.length > 0 ? (
+          <ul className={styles.rows} aria-label="Reseñas publicadas">
+            {reviews.map((review) => (
+              <li key={review.id} className={styles.row}>
+                <figure className={styles.review}>
+                  <span className={styles.rowLabel} role="img" aria-label={`${review.rating} de 5 estrellas`}>
+                    {"★".repeat(review.rating)}
+                    <span aria-hidden="true" className={styles.starOff}>
+                      {"★".repeat(5 - review.rating)}
+                    </span>
+                  </span>
+                  <blockquote className={styles.rowText}>“{review.comment}”</blockquote>
+                  <figcaption className={styles.rowNote}>
+                    <strong>{review.displayName}</strong>
+                    {review.organization ? <span> · {review.organization}</span> : null}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>Las reseñas aprobadas aparecerán aquí.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function V6Questions() {
   return (
     <section id="preguntas" className={styles.section} data-motion="off" aria-labelledby="v6-faq-title">
       <div className={styles.split}>
         <div className={styles.splitHead}>
-          <Kicker n="—">Preguntas y reseñas</Kicker>
+          <Kicker n="—">Preguntas frecuentes</Kicker>
           <h2 id="v6-faq-title" className={styles.h2} data-v6-r="">
             Antes de <Em>empezar.</Em>
           </h2>
+          <p className={styles.lede} data-v6-r="">
+            Lo esencial para dar el primer paso con una idea más clara.
+          </p>
         </div>
         <div className={styles.faq}>
           {faqQuestions.map(([question, answer]) => (
@@ -349,54 +436,25 @@ export function V6Questions({ reviews }: { reviews: PublishedReview[] }) {
           ))}
         </div>
       </div>
-      <div className={styles.split} id="resenas-v6">
-        <div className={styles.splitHead}>
-          <h3 className={styles.h3}>Reseñas verificadas</h3>
-          <p className={styles.small}>Solo se publican reseñas con consentimiento y después de una moderación.</p>
-        </div>
-        <div>
-          {reviews.length > 0 ? (
-            <ul className={styles.rows} aria-label="Reseñas publicadas">
-              {reviews.map((review) => (
-                <li key={review.id} className={styles.row}>
-                  <span className={styles.rowLabel}>Valoración {review.rating}/5</span>
-                  <span className={styles.rowBody}>
-                    <span className={styles.rowText}>“{review.comment}”</span>
-                    <span className={styles.rowNote}>
-                      {review.displayName}
-                      {review.organization ? ` · ${review.organization}` : ""}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.empty}>Las reseñas aprobadas aparecerán aquí.</p>
-          )}
-          <p className={styles.more}>
-            <Link className={styles.textLink} href="/#resenas">
-              Dejar una reseña →
-            </Link>
-          </p>
-        </div>
-      </div>
     </section>
   );
 }
 
+// Same destinations as the interior footer (ProposalFooter).
 const footerLinks = [
   ["/servicios", "Servicios"],
   ["/soluciones", "Soluciones"],
-  ["/portafolio", "Portafolio"],
   ["/nosotros", "Nosotros"],
+  ["/portafolio", "Portafolio"],
   ["/#resenas", "Reseñas"],
+  ["/blog", "Blog"],
   ["/contacto", "Contacto"],
 ] as const;
 
-export function V6Close() {
+export function V6Close({ variant }: { variant: V6Variant }) {
   return (
-    <section id="contacto" className={styles.close} data-motion="off" aria-labelledby="v6-close-title">
-      <div className={styles.closeGrid}>
+    <section id="conversemos" className={styles.close} data-motion="off" aria-labelledby="v6-close-title">
+      <div className={styles.closeGrid} id="contacto">
         <div>
           <Kicker n="06">Contacto</Kicker>
           <h2 id="v6-close-title" className={styles.h2} data-v6-r="">
@@ -426,7 +484,7 @@ export function V6Close() {
             </Link>
           ))}
         </nav>
-        <p>Prototipo V6 · vista previa no indexada</p>
+        <p>{variant === "home" ? "Ecuador · Atención online" : "Prototipo V6 · vista previa no indexada"}</p>
       </footer>
       <Wordmark variant="close" />
     </section>

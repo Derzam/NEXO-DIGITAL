@@ -113,10 +113,17 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     await expect(page.locator('a[href^="/v6"]')).toHaveCount(0);
   });
 
-  test("estructura: seis secciones, CTAs y enlaces internos reales", async ({ page, request }) => {
+  test("estructura: secciones, anclajes, CTAs y enlaces internos reales", async ({ page, request }) => {
     await openV6(page);
-    for (const id of ["inicio", "servicios", "laboratorio", "material", "proceso", "contacto"]) {
+    // P2: /v6 and the Home share one composition. Sections carry the Home's historical
+    // anchors; the prototype's own anchors (#material, #proceso, #contacto) stay on the
+    // first block of their section, so both sets resolve once and to a visible target.
+    for (const id of ["inicio", "servicios", "laboratorio", "portafolio", "metodologia", "resenas", "preguntas", "conversemos"]) {
       await expect(page.locator(`section#${id}`)).toHaveCount(1);
+    }
+    for (const id of ["material", "soluciones", "proceso", "contacto"]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+      await expect(page.locator(`#${id}`)).toBeVisible();
     }
     const hero = page.locator("#inicio");
     await expect(hero.getByRole("link", { name: "Explorar servicios" })).toHaveAttribute("href", "/servicios");
@@ -217,7 +224,7 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     else expect(maxShift).toBeGreaterThan(20);
 
     // Fades before the material section and is hidden at the end.
-    const materialTop = await page.locator("#material").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    const materialTop = await page.locator("[data-v6-section='material']").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     await scrollTo(page, materialTop);
     expect((await product(page))!.visible).toBe(false);
     await scrollTo(page, 1e6);
@@ -274,17 +281,40 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
         expect(box.x + box.width).toBeLessThanOrEqual(width);
       }
       // Wordmark: full width, cropped by the hero frame, never widening the document.
+      // P2: measured once the letters' entrance (v6Rise) has finished. The previous check
+      // (letter box bottom > hero bottom) only held while the rise was still running: at
+      // rest the letter boxes end exactly at the frame (the WebKit flake, 1080 vs 1080).
+      // The crop at rest is that each letter's text line runs past the frame edge and the
+      // frame clips it, which is what is asserted now.
+      await page.locator("[data-v6-wordmark='hero']").evaluate((el) =>
+        Promise.all(
+          el.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
       const crop = await page.evaluate(() => {
-        const hero = document.querySelector("[data-v6-hero]")!.getBoundingClientRect();
-        const letters = Array.from(document.querySelectorAll("[data-v6-wordmark='hero'] span")).map((s) => s.getBoundingClientRect());
-        return { heroBottom: hero.bottom, lettersBottom: Math.max(...letters.map((r) => r.bottom)), first: letters[0].left, last: letters[3].right, w: document.documentElement.clientWidth };
+        const frame = document.querySelector("[data-v6-hero]")!;
+        const hero = frame.getBoundingClientRect();
+        const spans = Array.from(document.querySelectorAll("[data-v6-wordmark='hero'] span"));
+        const letters = spans.map((s) => s.getBoundingClientRect());
+        const lineBottom = Math.min(...spans.map((s, i) => letters[i].top + parseFloat(getComputedStyle(s).lineHeight)));
+        return {
+          heroBottom: hero.bottom,
+          lettersBottom: Math.min(...letters.map((r) => r.bottom)),
+          lineBottom,
+          clip: getComputedStyle(frame).overflowY,
+          first: letters[0].left,
+          last: letters[3].right,
+          w: document.documentElement.clientWidth,
+        };
       });
-      expect(crop.lettersBottom).toBeGreaterThan(crop.heroBottom);
+      expect(crop.lettersBottom).toBeGreaterThanOrEqual(crop.heroBottom - 0.5);
+      expect(crop.lineBottom).toBeGreaterThan(crop.heroBottom + 4);
+      expect(["clip", "hidden"]).toContain(crop.clip);
       expect(crop.first).toBeLessThan(crop.w * 0.06);
       expect(crop.last).toBeGreaterThan(crop.w * 0.94);
 
       // Mouse: sample the whole path; whenever it is visible it covers no protected zone.
-      const materialTop = await page.locator("#material").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      const materialTop = await page.locator("[data-v6-section='material']").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
       let visibleSamples = 0;
       for (let y = 0; y <= materialTop; y += 50) {
         await scrollTo(page, y);
@@ -464,10 +494,15 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     }
   });
 
-  test("integridad: Home, portafolio, servicios y admin conservan su cabecera y pie", async ({ page }) => {
+  test("integridad: portafolio, servicios y admin conservan su cabecera y pie; la Home es editorial", async ({ page }) => {
+    // P2: the Home now renders the same editorial composition (indexable) instead of the
+    // previous dark hero; interiors keep the global header and footer.
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Construye\s*lo que sigue\./);
-    for (const path of ["/", "/portafolio", "/servicios"]) {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Todo comienza con un clic.");
+    await expect(page.locator("[data-v6-root]")).toHaveCount(1);
+    await expect(page.locator("header[data-proposal]")).toHaveCount(0);
+    await expect(page.locator("footer[data-proposal]")).toHaveCount(0);
+    for (const path of ["/portafolio", "/servicios"]) {
       await page.goto(path);
       await expect(page.locator("header[data-proposal]")).toBeVisible();
       await expect(page.locator("footer[data-proposal]")).toHaveCount(1);

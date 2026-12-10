@@ -1,4 +1,4 @@
-/** Preguntas frecuentes compartidas por la Home (acordeón) y el prototipo /v6 (details). */
+/** Preguntas frecuentes de la Home editorial y del prototipo /v6 (details nativo); la Home anterior (LegacyHome) usaba un acordeón. */
 export const faqQuestions: ReadonlyArray<readonly [question: string, answer: string]> = [
   [
     "¿Por dónde empezamos?",

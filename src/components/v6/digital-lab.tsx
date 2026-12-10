@@ -65,6 +65,39 @@ export function DigitalLab() {
 
   useEffect(() => () => animation.current?.cancel(), []);
 
+  // P2: the server markup carries the no-JS layout (all three variants), which is
+  // taller than the interactive one. When the page opens on a fragment below the Lab
+  // (/#resenas, /#preguntas…), the browser has already scrolled with the taller layout,
+  // so re-anchor that target right after hydration swaps the layout, and once more when
+  // the web fonts and the page finish loading. Any user scroll intent ends it at once.
+  useEffect(() => {
+    if (!ready) return;
+    const frame = frameRef.current;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (!frame || !target) return;
+    if (!(frame.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    let active = true;
+    const intents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    const stop = () => {
+      active = false;
+    };
+    const anchor = () => {
+      if (active) target.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    intents.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+    window.addEventListener("load", anchor);
+    anchor();
+    document.fonts?.ready.then(() => requestAnimationFrame(anchor));
+    const limit = window.setTimeout(stop, 4000);
+    return () => {
+      stop();
+      window.clearTimeout(limit);
+      intents.forEach((type) => window.removeEventListener(type, stop));
+      window.removeEventListener("load", anchor);
+    };
+  }, [ready]);
+
   return (
     <div className={styles.lab} data-v6-lane="" data-v6-avoid="lab">
       <div className={styles.labControls} role="group" aria-label="Variantes del laboratorio" hidden={!ready}>

@@ -1,49 +1,28 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("refined previews and solutions support pointer, keyboard and route discovery", async ({
+// NEXO-V6-P2: previously the Home had product previews ([data-ui]) and a solutions tablist.
+// The editorial Home keeps the same discovery paths as rows: a service preview row opens its
+// service page, the sector rows open /soluciones, and the honest-portfolio wording stays.
+
+test("service and solution rows support pointer, keyboard and route discovery", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#servicios [data-ui]").first().click();
+  await page.locator('#servicios a[href="/servicios/sitios-corporativos"]').click();
   await expect(page).toHaveURL("/servicios/sitios-corporativos");
   await page.goto("/");
   await expect(
-    page.getByText(
-      "Conceptos de diseño y exploración. Datos ficticios, sin clientes ni productos entregados.",
-    ),
-  ).toBeVisible();
-  await expect(
-    page.getByText(
-      "Concepto de diseño y exploración de Nexo. Sin clientes ni producto entregado.",
-    ),
-  ).toBeVisible();
-  const tablist = page.getByRole("tablist", { name: "Soluciones por negocio" });
-  const firstHeading = await page
-    .getByRole("heading", { name: /Del catálogo/ })
-    .boundingBox();
-  for (const tab of await tablist.getByRole("tab").all()) {
-    const box = await tab.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(firstHeading!.y);
+    page.locator("[data-v6-project='estudio-conceptual']"),
+  ).toContainText("no es un cliente ni un producto entregado");
+  const solutions = page.locator("#soluciones");
+  const rows = solutions.getByRole("listitem");
+  expect(await rows.count()).toBeGreaterThanOrEqual(4);
+  for (const link of await solutions.getByRole("link").all()) {
+    await expect(link).toHaveAttribute("href", "/soluciones");
+    const box = await link.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(24);
   }
-  const professional = page.getByRole("tab", {
-    name: "Profesionales",
-    exact: true,
-  });
-  await professional.click();
-  await expect(professional).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", { name: /De la consulta/ }),
-  ).toBeVisible();
-  await professional.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(
-    page.getByRole("tab", { name: "Equipos", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", { name: /Menos pasos/ }),
-  ).toBeVisible();
   expect(
     (
       await new AxeBuilder({ page })
@@ -51,8 +30,8 @@ test("refined previews and solutions support pointer, keyboard and route discove
         .analyze()
     ).violations,
   ).toEqual([]);
-  await page
-    .getByRole("link", { name: "Explorar soluciones", exact: true })
-    .click();
+  const first = solutions.getByRole("link").first();
+  await first.focus();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/soluciones");
 });

@@ -61,7 +61,10 @@ test("Vercel Web Analytics is loaded once by the root layout", async ({ page }) 
 });
 
 test("main navigation and mobile keyboard dismissal", async ({ page }, testInfo) => {
-  await page.goto("/");
+  // NEXO-V6-P2: the global header lives on interior routes; the Home has the editorial nav
+  // (covered in nexo-v6-home.spec.ts). The walk starts on an interior page and still ends
+  // on "Inicio" → "/".
+  await page.goto("/contacto");
   const mobile = testInfo.project.name !== "desktop-1440";
   if (mobile) {
     const toggle = page.getByRole("button", { name: /^(Abrir|Cerrar) menú$/ });
@@ -76,7 +79,9 @@ test("main navigation and mobile keyboard dismissal", async ({ page }, testInfo)
     const nav = page.getByRole("navigation", { name: mobile ? "Navegación móvil" : "Navegación principal", exact: true });
     await nav.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(path);
-    if (mobile) await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
+    // "Inicio" lands on the editorial Home, which has its own (closed) menu instead.
+    if (mobile && path === "/") await expect(page.locator("details[open]")).toHaveCount(0);
+    else if (mobile) await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
   }
 });
 
@@ -231,7 +236,9 @@ for (const route of ["/", "/contacto"]) {
 
 
 test("premium methodology opens by pointer and keyboard", async ({ page }) => {
-  await page.goto("/");
+  // NEXO-V6-P2: the interactive methodology now lives on /nosotros (the Home shows the
+  // process as editorial rows). The Home's reduced-motion check moved to nexo-v6-home.spec.ts.
+  await page.goto("/nosotros");
   if (page.viewportSize()!.width <= 1100) await expect(page.getByRole("link", { name: "Escribir por WhatsApp", exact: true })).toBeVisible();
   const development = page.locator(".method-step").filter({ has: page.getByRole("button", { name: "Desarrollo", exact: true }) });
   await development.getByRole("button", { name: "Desarrollo", exact: true }).click();
@@ -241,5 +248,7 @@ test("premium methodology opens by pointer and keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(validation.locator("p")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await page.locator(".cinematic-scene").evaluate(element => getComputedStyle(element).animationName)).toBe("none");
+  await page.goto("/");
+  const letters = await page.locator("[data-v6-wordmark='hero'] span").evaluateAll(all => all.map(element => getComputedStyle(element).animationName));
+  expect(letters).toEqual(["none", "none", "none", "none"]);
 });

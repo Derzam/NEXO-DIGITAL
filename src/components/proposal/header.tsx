@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { isEditorialRoute } from "@/lib/editorial-routes";
 import { navigationCurrent } from "@/lib/premium-routes";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
@@ -46,8 +47,8 @@ export function ProposalHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
-  // NEXO V6 prototype (/v6) renders its own route-scoped editorial nav/footer.
-  if (pathname === "/v6" || pathname?.startsWith("/v6/")) return null;
+  // The editorial Home and the /v6 prototype render their own nav and footer.
+  if (isEditorialRoute(pathname)) return null;
   return (
     <header
       data-proposal
