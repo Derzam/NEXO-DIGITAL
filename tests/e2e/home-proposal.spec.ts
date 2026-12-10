@@ -100,7 +100,8 @@ test("portfolio area remains honest and links to the existing route", async ({
 }) => {
   await page.goto("/");
   const portfolio = page.locator("#portafolio");
-  await expect(portfolio.getByText("Sin clientes inventados ni métricas de resultados.", { exact: false })).toBeVisible();
+  await expect(portfolio.getByText("Explora algunos de los proyectos desarrollados por Nexo Digital Studio.", { exact: false })).toBeVisible();
+  await expect(page.locator("[data-v6-project='orventi']")).toContainText("entorno Demo");
   await expect(page.locator("[data-v6-project='estudio-conceptual']")).toContainText("no es un cliente ni un producto entregado");
   await portfolio
     .getByRole("link", { name: "Ver el portafolio completo →", exact: true })

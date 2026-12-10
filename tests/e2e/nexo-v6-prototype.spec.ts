@@ -56,7 +56,7 @@ async function product(page: Page) {
   });
 }
 
-/** Rectangles the product must never cover: nav, H1, CTAs, headings, hero strip and the whole Lab. */
+/** Rectangles the product must never cover: nav, H1, CTAs, headings and the whole Lab (P3 removed the hero strip). */
 async function avoidZones(page: Page) {
   return page.evaluate(() => {
     const selectors = [

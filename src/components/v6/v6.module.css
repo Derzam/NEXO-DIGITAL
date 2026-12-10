@@ -438,15 +438,15 @@
 .hero {
   position: relative;
   display: grid;
-  min-height: 100svh;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "giant"
     "stage"
-    "copy"
-    "strip";
+    "copy";
   align-content: start;
-  padding: calc(var(--nav-h) + 32px) var(--pad) 28px;
+  /* NEXO-V6-P3: without the old data strip the CTAs close the hero; this bottom space
+     is the only gap before the border of Servicios. */
+  padding: calc(var(--nav-h) + 32px) var(--pad) clamp(48px, 6vw, 88px);
   overflow: clip;
   background:
     radial-gradient(60% 45% at 78% 30%, rgb(53 125 244 / 0.2), transparent 70%),
@@ -509,36 +509,17 @@
   }
 }
 
-.strip {
-  grid-area: strip;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 24px;
-  margin: 36px 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--rule);
-  list-style: none;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.strip li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 @media (min-width: 1024px) {
   .hero {
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-    grid-template-rows: auto auto 1fr;
+    /* NEXO-V6-P3: the hero fills the first screen only on desktop, where the product's
+       K0–K4 path is planned against it; below 1024px it ends after the CTAs, so the
+       removed data strip leaves no empty band before Servicios. */
+    min-height: 100svh;
+    grid-template-rows: auto auto;
     grid-template-areas:
       "giant giant"
-      "copy  ."
-      "strip strip";
+      "copy  .";
     padding-top: calc(var(--nav-h) + 28px);
   }
 
@@ -559,14 +540,6 @@
 
   .h1 {
     font-size: clamp(56px, 5vw, 96px);
-  }
-
-  /* Ends at the sections' content lane: the right gutter belongs to the travelling product. */
-  .strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-self: end;
-    margin-right: calc(22vw - var(--pad));
-    font-size: 15px;
   }
 }
 
@@ -745,6 +718,11 @@
   background: radial-gradient(45% 40% at var(--lx, 85%) var(--ly, 15%), rgb(53 125 244 / 0.1), transparent 70%);
   content: "";
   pointer-events: none;
+}
+
+/* NEXO-V6-P3: Servicios follows the hero's CTAs directly, so it opens a little closer. */
+.section[id="servicios"] {
+  padding-top: clamp(64px, 7.5vw, 112px);
 }
 
 .section[id="laboratorio"] {
@@ -1038,44 +1016,85 @@ a.rowTitle:hover {
   }
 }
 
-/* ——— 05 · Measures on the surface ——— */
+/* ——— NEXO-V6-P3 · Nuestros estándares de desarrollo ———
+   Six principles as an editorial index: a cyan number, a Manrope title and one line,
+   separated by the page's rules. No cards and no icons. */
 
-.measures {
-  margin: 0;
-  padding: 4px 22px;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--surface);
+.section[id="estandares"] {
+  --lx: 80%;
+  --ly: 25%;
 }
 
-.measure {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px 0;
+.standardsHead .lede {
+  max-width: 52ch;
+}
+
+.standards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+.standard {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 6px 16px;
+  padding: 24px 0;
   border-bottom: 1px solid var(--rule);
 }
 
-.measure:last-child {
-  border-bottom: 0;
-}
-
-.measure dt {
-  color: var(--ink-2);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.measure dd {
-  margin: 0;
+.standardN {
+  grid-row: 1 / span 2;
   color: var(--cyan);
   font-family: var(--display);
-  font-size: clamp(20px, 1.8vw, 26px);
+  font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.9;
   font-variant-numeric: tabular-nums lining-nums;
-  text-align: right;
-  white-space: nowrap;
+}
+
+.standardTitle {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.standardText {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+@media (min-width: 640px) {
+  .standards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(28px, 4vw, 56px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .standards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .standard {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 0 32px;
+  }
+
+  .standardN {
+    grid-row: auto;
+    margin-bottom: 14px;
+  }
 }
 
 /* ——— Questions ——— */

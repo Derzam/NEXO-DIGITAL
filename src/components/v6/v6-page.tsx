@@ -12,6 +12,7 @@ import {
   V6Questions,
   V6Reviews,
   V6Services,
+  V6Standards,
   type V6Variant,
 } from "./v6-sections";
 import styles from "./v6.module.css";
@@ -49,6 +50,7 @@ export async function V6Page({ variant }: { variant: V6Variant }) {
       <V6Lab />
       <V6Material />
       <V6Process />
+      <V6Standards />
       <V6Reviews reviews={reviews} submissionEnabled={reviewSubmissionEnabled()} />
       <V6Questions />
       <V6Close variant={variant} />
