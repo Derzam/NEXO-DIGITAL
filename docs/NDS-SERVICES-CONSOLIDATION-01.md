@@ -157,4 +157,18 @@ En `docs/evidence/nds-services-consolidation-01/`:
 
 ### 5.2 CI
 
-(se completa con el CI del PR)
+**`ba8f1f6`:**
+- Website QA (Chromium) y Firefox: en verde.
+- WebKit: falló «navegación del cliente» de `portfolio-engines`. Tras pulsar «Servicios» en el pie de `/portafolio`, en escritorio y tableta la galería quedaba fuera de pantalla. Era un fallo real de navegación y se corrigió en `ca4c8e1` (§2.5).
+- En el mismo job, el responsive de `/v6` en escritorio fue intermitente: superó el tiempo en un `page.evaluate` y pasó al reintento.
+
+**`ca4c8e1`, primer intento:**
+- Website QA: 689 pasan, 43 omitidas. Firefox: 210 pasan.
+- WebKit: 320 pasan y hubo dos problemas:
+  - «mouse viajero» de `/v6` falló en tableta en los dos intentos. La clave del ratón estaba vacía porque la prueba leyó la pose de arranque K0 (visible antes de hidratar, R2) antes de que el controlador escribiera `data-v6-key`. Es una carrera de tiempo de la prueba con la hidratación: en esa página no hay fragmento, así que esta rama no interviene, y la misma prueba había pasado en tableta en el job anterior.
+  - Colisiones del robot: intermitente en `/` a 5940 px. Pasó al reintento. Es el residual de WebKit por software documentado en P4-B §9.6.
+
+**`ca4c8e1`, una única re-ejecución del job fallido:**
+- WebKit: 322 pasan (más 40/40 del Laboratorio ×20), sin fallos ni intermitencias. Firefox: 210 pasan.
+
+No se ha flexibilizado ni ocultado ninguna prueba. Las dos intermitencias de WebKit quedan registradas aquí.
