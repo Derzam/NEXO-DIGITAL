@@ -145,7 +145,7 @@ export function PortfolioMethodology() {
               <span className={styles.stepNumber} aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <h3 className={styles.stepVerb}>
+              <h3 className={styles.stepVerb} data-verb={step.verb}>
                 <span className={styles.stepMask}>
                   <span>{step.verb}</span>
                 </span>
