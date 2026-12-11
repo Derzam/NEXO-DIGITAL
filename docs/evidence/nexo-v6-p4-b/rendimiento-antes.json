@@ -1,0 +1,134 @@
+{
+  "desktop-1440": [
+    {
+      "lcp": 344,
+      "cls": 0,
+      "longTasks": [
+        259,
+        129,
+        1053
+      ],
+      "initialKB": {
+        "script": 274.4,
+        "image": 77,
+        "other": 163.6
+      },
+      "afterScrollKB": {
+        "script": 559.5,
+        "image": 175.1,
+        "other": 219.4
+      }
+    },
+    {
+      "lcp": 212,
+      "cls": 0,
+      "longTasks": [
+        134,
+        932
+      ],
+      "initialKB": {
+        "script": 274.4,
+        "image": 77,
+        "other": 163.3
+      },
+      "afterScrollKB": {
+        "script": 559.5,
+        "image": 175.1,
+        "other": 219.1
+      }
+    },
+    {
+      "lcp": 200,
+      "cls": 0,
+      "longTasks": [
+        54,
+        124,
+        928
+      ],
+      "initialKB": {
+        "script": 274.4,
+        "image": 77,
+        "other": 163.3
+      },
+      "afterScrollKB": {
+        "script": 559.5,
+        "image": 175.1,
+        "other": 219.1
+      }
+    }
+  ],
+  "mobile-390": [
+    {
+      "lcp": 372,
+      "cls": 0,
+      "longTasks": [
+        54,
+        81,
+        145,
+        112,
+        53,
+        142,
+        421,
+        1115
+      ],
+      "initialKB": {
+        "script": 266,
+        "image": 77,
+        "other": 130.7
+      },
+      "afterScrollKB": {
+        "script": 559.5,
+        "image": 144.3,
+        "other": 219.1
+      }
+    },
+    {
+      "lcp": 572,
+      "cls": 0,
+      "longTasks": [
+        60,
+        108,
+        160,
+        105,
+        69,
+        157,
+        61,
+        411,
+        1049
+      ],
+      "initialKB": {
+        "script": 266,
+        "image": 77,
+        "other": 130.7
+      },
+      "afterScrollKB": {
+        "script": 559.5,
+        "image": 144.3,
+        "other": 219.1
+      }
+    },
+    {
+      "lcp": 404,
+      "cls": 0,
+      "longTasks": [
+        156,
+        98,
+        61,
+        171,
+        69,
+        456,
+        1039
+      ],
+      "initialKB": {
+        "script": 266,
+        "image": 77,
+        "other": 130.7
+      },
+      "afterScrollKB": {
+        "script": 559.5,
+        "image": 144.3,
+        "other": 219.1
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import { darkReviewFormSkin, ReviewForm } from "@/components/proposal/review-for
 import { NexoWordmark } from "@/components/nexo-wordmark";
 import { DigitalLab } from "./digital-lab";
 import { ProjectFolders, type ProjectFolder } from "./project-folders";
+import { ServiceGallery, type GalleryChapter, type GalleryScene } from "./service-gallery";
 import folderStyles from "./project-folders.module.css";
 import styles from "./v6.module.css";
 
@@ -202,52 +203,63 @@ export function V6Hero() {
   );
 }
 
-const serviceRows = [
-  { label: "Web", slugs: ["sitios-corporativos", "landing-pages"] },
-  { label: "Software", slugs: ["sistemas-web"] },
-  { label: "Apps", slugs: ["aplicaciones-moviles"] },
-  { label: "Automatización", slugs: ["automatizacion"] },
-  { label: "IA", slugs: ["inteligencia-artificial"] },
-  { label: "Complementos", slugs: ["integraciones", "auditoria-qa", "seo"] },
-] as const;
+/**
+ * NEXO-V6-P4-B: the nine services, grouped in six chapters. Titles, texts, bullets and links come
+ * from src/lib/content.ts (the single source); here only the grouping, the chapter names and the
+ * drawn scene of each chapter are set.
+ */
+const serviceChapters: readonly {
+  id: string;
+  label: string;
+  tag: string;
+  scene: GalleryScene;
+  glow: string;
+  slugs: readonly string[];
+}[] = [
+  { id: "web", label: "Desarrollo web", tag: "Web", scene: "web", glow: "#163a73", slugs: ["sitios-corporativos", "landing-pages"] },
+  { id: "software", label: "Software empresarial", tag: "Software", scene: "software", glow: "#13306a", slugs: ["sistemas-web"] },
+  { id: "apps", label: "Aplicaciones móviles", tag: "Apps", scene: "apps", glow: "#183f7a", slugs: ["aplicaciones-moviles"] },
+  { id: "automatizacion", label: "Automatización", tag: "Flujos", scene: "flows", glow: "#0f3a5e", slugs: ["automatizacion"] },
+  { id: "ia", label: "Inteligencia artificial", tag: "IA", scene: "ai", glow: "#1b3d80", slugs: ["inteligencia-artificial"] },
+  { id: "complementos", label: "Complementos", tag: "APIs · QA · SEO", scene: "extras", glow: "#13306a", slugs: ["integraciones", "auditoria-qa", "seo"] },
+];
+
+const galleryChapters: GalleryChapter[] = serviceChapters.map((chapter, index) => {
+  const items = chapter.slugs.map((slug) => {
+    const service = services.find((entry) => entry.slug === slug);
+    if (!service) throw new Error(`Servicio desconocido en la galería: ${slug}`);
+    return service;
+  });
+  return {
+    id: chapter.id,
+    n: String(index + 1).padStart(2, "0"),
+    label: chapter.label,
+    tag: chapter.tag,
+    scene: chapter.scene,
+    glow: chapter.glow,
+    short: items[0].short,
+    // Multi-service chapters list one strength of each service; single ones show its three.
+    bullets: items.length > 1 ? items.map((item) => item.bullets[0]) : items[0].bullets,
+    links: items.map((item) => ({ slug: item.slug, title: item.title })),
+  };
+});
 
 export function V6Services() {
-  const bySlug = new Map(services.map((service) => [service.slug, service]));
   return (
     <section id="servicios" className={styles.section} data-motion="off" aria-labelledby="v6-services-title">
-      <div className={styles.split} data-v6-lane="">
-        <div className={styles.splitHead}>
+      <div className={styles.servicesHead} data-v6-lane="">
+        <div>
           <Kicker n="02">Servicios</Kicker>
           <h2 id="v6-services-title" className={styles.h2} data-v6-avoid="h2" data-v6-r="">
             Lo que imaginas, <Em>lo construimos.</Em>
           </h2>
-          <p className={styles.lede} data-v6-r="">
-            Un mismo equipo para la página, el sistema, la app y el flujo que los conecta, con un alcance y unos
-            entregables definidos para cada servicio.
-          </p>
         </div>
-        <ul className={styles.rows} aria-label="Servicios">
-          {serviceRows.map((row) => {
-            const items = row.slugs.map((slug) => bySlug.get(slug)).filter((item) => item !== undefined);
-            return (
-              <li key={row.label} className={styles.row} data-v6-r="">
-                <span className={styles.rowLabel}>{row.label}</span>
-                <span className={styles.rowBody}>
-                  {items.map((item) => (
-                    <Link key={item.slug} className={styles.rowLink} href={`/servicios/${item.slug}`}>
-                      {item.title}
-                    </Link>
-                  ))}
-                  <span className={styles.rowText}>{items[0]?.short}</span>
-                </span>
-                <span className={styles.rowValue} aria-hidden="true">
-                  →
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <p className={styles.lede} data-v6-r="">
+          Un mismo equipo para la página, el sistema, la app y el flujo que los conecta, con un alcance y unos
+          entregables definidos para cada servicio.
+        </p>
       </div>
+      <ServiceGallery chapters={galleryChapters} />
     </section>
   );
 }

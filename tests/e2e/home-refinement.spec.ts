@@ -15,7 +15,8 @@ test("service and solution rows support pointer, keyboard and route discovery", 
   await page.goto("/", { waitUntil: "networkidle" });
   const serviceLink = page.locator('#servicios a[href="/servicios/sitios-corporativos"]');
   await serviceLink.scrollIntoViewIfNeeded();
-  const serviceRow = page.locator("#servicios li", {
+  // NEXO-V6-P4-B: services are chapters of the cinematic gallery (each chapter lists its links).
+  const serviceRow = page.locator("#servicios [data-sg-chapter]", {
     has: page.locator('a[href="/servicios/sitios-corporativos"]'),
   });
   await expect(serviceRow).not.toHaveAttribute("data-v6-r", "pending");

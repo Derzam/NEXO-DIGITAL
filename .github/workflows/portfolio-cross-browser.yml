@@ -23,6 +23,8 @@ on:
       - "src/components/shadcn/glass-folder-cards.tsx"
       - "src/components/shadcn/glass-folder-cards.module.css"
       - "tests/e2e/nexo-v6-p4-folders.spec.ts"
+      - "tests/e2e/nexo-v6-p4-b-services.spec.ts"
+      - "src/lib/content.ts"
       - "src/app/layout.tsx"
       - "src/app/page.tsx"
       - "src/components/proposal/review-form.tsx"
