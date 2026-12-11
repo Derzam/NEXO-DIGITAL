@@ -40,10 +40,9 @@
   height: 34%;
   border-radius: 50%;
   background:
-    radial-gradient(50% 50% at 50% 50%, rgba(53, 125, 244, 0.28), transparent 70%),
-    radial-gradient(30% 40% at 50% 50%, rgba(119, 207, 255, 0.16), transparent 70%);
-  filter: blur(calc(var(--u) * 2));
-  transform: rotateX(70deg) scale(calc(0.8 + var(--n) * 0.2));
+    radial-gradient(50% 50% at 50% 50%, rgba(53, 125, 244, 0.24), rgba(53, 125, 244, 0.08) 45%, transparent 72%),
+    radial-gradient(30% 40% at 50% 50%, rgba(119, 207, 255, 0.14), transparent 75%);
+  transform: rotateX(70deg);
 }
 
 /* ——— Shared materials ——— */
@@ -55,11 +54,9 @@
   border-radius: calc(var(--u) * 1.6);
   background: #0a1324;
   box-shadow:
-    0 calc(var(--u) * 5) calc(var(--u) * 9) calc(var(--u) * -3) rgba(0, 0, 0, 0.75),
+    0 calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * -1) rgba(0, 0, 0, 0.7),
     0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-    0 1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 0 calc(var(--u) * 6) rgba(53, 125, 244, 0.12);
-  transform-style: preserve-3d;
+    0 1px 0 rgba(255, 255, 255, 0.1) inset;
 }
 
 .browserBar {
@@ -129,10 +126,9 @@
   border-radius: calc(var(--u) * 1.8);
   background: var(--glass);
   box-shadow:
-    0 calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * -3) rgba(0, 0, 0, 0.7),
+    0 calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * -1) rgba(0, 0, 0, 0.65),
     0 1px 0 rgba(255, 255, 255, 0.09) inset;
   color: #dbe6f7;
-  backdrop-filter: blur(6px);
 }
 
 .moduleHead {
@@ -338,7 +334,6 @@
   top: 50%;
   left: 50%;
   width: 33%;
-  transform-style: preserve-3d;
   translate: -50% -54%;
 }
 
@@ -367,8 +362,7 @@
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08) inset,
     0 0 0 calc(var(--u) * 0.25) #05080f,
-    0 calc(var(--u) * 6) calc(var(--u) * 10) calc(var(--u) * -3) rgba(0, 0, 0, 0.8),
-    0 0 calc(var(--u) * 7) rgba(53, 125, 244, 0.18);
+    0 calc(var(--u) * 3.5) calc(var(--u) * 6) calc(var(--u) * -1) rgba(0, 0, 0, 0.75);
 }
 
 /* Side keys. */
@@ -415,8 +409,8 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.22) 0%, transparent 32%, transparent 70%, rgba(255, 255, 255, 0.06) 100%);
+  opacity: 0.7;
   transform: translateX(calc(var(--l) * 30%));
-  mix-blend-mode: screen;
 }
 
 .deviceLabel {
@@ -448,7 +442,7 @@
   background:
     radial-gradient(circle at 1px 1px, rgba(170, 196, 255, 0.12) 1px, transparent 0) 0 0 / calc(var(--u) * 2.4) calc(var(--u) * 2.4),
     var(--glass);
-  box-shadow: 0 calc(var(--u) * 5) calc(var(--u) * 10) calc(var(--u) * -4) rgba(0, 0, 0, 0.75);
+  box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * -1) rgba(0, 0, 0, 0.7);
   transform: rotateX(calc(14deg - var(--n) * 6deg)) rotateY(calc(var(--l) * -8deg));
 }
 
@@ -570,7 +564,7 @@
   border: 1px solid var(--edge);
   border-radius: calc(var(--u) * 1.6);
   background: rgba(3, 7, 15, 0.9);
-  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * -3) rgba(0, 0, 0, 0.75);
+  box-shadow: 0 calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * -1) rgba(0, 0, 0, 0.7);
   transform: translate3d(calc((1 - var(--n)) * 12%), calc((1 - var(--n)) * 16%), 50px) rotateX(6deg) rotateY(-6deg);
 }
 
@@ -685,7 +679,6 @@
 
 .spin circle {
   fill: #77cfff;
-  filter: drop-shadow(0 0 4px #77cfff);
   opacity: clamp(0.35, var(--n) * 1.2 - (var(--i) / 40), 1);
 }
 
@@ -694,7 +687,6 @@
 }
 
 .core {
-  filter: drop-shadow(0 0 18px rgba(119, 207, 255, 0.65));
   transform: scale(calc(0.88 + var(--n) * 0.12));
   transform-box: fill-box;
   transform-origin: center;
@@ -721,7 +713,7 @@
   border: 1px solid var(--edge);
   border-radius: calc(var(--u) * 2.2);
   background: var(--glass);
-  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * -3) rgba(0, 0, 0, 0.7);
+  box-shadow: 0 calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * -1) rgba(0, 0, 0, 0.65);
   font-size: max(9px, calc(var(--u) * 1.6));
   transform: translate3d(calc((1 - var(--n)) * 18%), 0, 40px) rotateY(-6deg);
 }
@@ -945,6 +937,34 @@
   box-shadow: 0 0 14px #77cfff;
   transform: translate(calc(clamp(0, var(--f) * 2, 1) * 12cqw - 50%), -50%);
   opacity: calc(var(--n));
+}
+
+/*
+ * Every piece that moves with the scroll gets its own compositing layer, so a frame only recomposes
+ * layers instead of repainting shadows and captures (costly where the engine paints in software).
+ */
+.scene,
+.neural,
+.window,
+.module,
+.device,
+.terminal,
+.chat,
+.flowBoard,
+.packet,
+.flowFill,
+.extraPacket,
+.glare,
+.viewport::after,
+.scrolling img,
+.bars i,
+.stockRows i::after,
+.flowIcon::after,
+.checks li i::after,
+.ask,
+.answer,
+.thinking {
+  will-change: transform, opacity;
 }
 
 /* ——— Small containers (phones): simplify the busiest compositions ——— */

@@ -62,31 +62,43 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
     };
     const items = () => Array.from(node.querySelectorAll<HTMLElement>("[data-sg-chapter]"));
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    /** Writes the scroll-linked scene inputs on one chapter (see service-scenes.tsx). */
+    /**
+     * Writes the scroll-linked scene inputs on one chapter (see service-scenes.tsx). Values are
+     * rounded and only written when they change, so a chapter far from view costs nothing per frame:
+     * every write restyles the chapter's scene, which is costly on software-rendered engines.
+     */
+    const written = new WeakMap<HTMLElement, string>();
     const paint = (item: HTMLElement, local: number, flow: number) => {
       const l = Math.min(1, Math.max(-1, local));
-      item.style.setProperty("--sg-local", l.toFixed(3));
-      item.style.setProperty("--sg-near", (1 - Math.abs(l)).toFixed(3));
-      item.style.setProperty("--sg-flow", Math.min(1, Math.max(0, flow)).toFixed(3));
+      const f = Math.min(1, Math.max(0, flow));
+      const key = `${l.toFixed(2)}|${f.toFixed(2)}`;
+      if (written.get(item) === key) return;
+      written.set(item, key);
+      item.style.setProperty("--sg-local", l.toFixed(2));
+      item.style.setProperty("--sg-near", (1 - Math.abs(l)).toFixed(2));
+      item.style.setProperty("--sg-flow", f.toFixed(2));
     };
     const update = () => {
       frame = 0;
       if (still.matches) return;
+      const list = items();
       if (!media.matches) {
-        // Stacked chapters: each scene plays as its card crosses the viewport.
+        // Stacked chapters: each scene plays as its card crosses the viewport. All boxes are read
+        // before any write, so the loop never forces a layout per chapter.
         const vh = window.innerHeight;
-        for (const item of items()) {
-          const box = item.getBoundingClientRect();
-          if (box.bottom < -vh || box.top > vh * 2) continue;
+        const boxes = list.map((item) => item.getBoundingClientRect());
+        list.forEach((item, index) => {
+          const box = boxes[index];
+          if (box.bottom < -vh || box.top > vh * 2) return;
           paint(item, (vh / 2 - (box.top + box.height / 2)) / vh, (vh - box.top) / (vh * 0.75));
-        }
+        });
         return;
       }
       const { top, step } = geometry.current;
       const progress = (window.scrollY - top) / step;
       const next = Math.min(chapters.length - 1, Math.max(0, Math.round(progress)));
       // Pinned stage: a chapter's position against the stage, 0 when it is centred.
-      items().forEach((item, index) => paint(item, progress - index, progress - index + 0.5));
+      list.forEach((item, index) => paint(item, progress - index, progress - index + 0.5));
       if (next !== current) {
         current = next;
         setActive(next);
@@ -101,7 +113,10 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
       setPinned(pin);
       if (still.matches) {
         // Reduced motion: drop the inputs so every scene shows its complete, resting state.
-        for (const item of items()) for (const name of ["--sg-local", "--sg-near", "--sg-flow"]) item.style.removeProperty(name);
+        for (const item of items()) {
+          written.delete(item);
+          for (const name of ["--sg-local", "--sg-near", "--sg-flow"]) item.style.removeProperty(name);
+        }
       }
       if (pin) measure();
       update();

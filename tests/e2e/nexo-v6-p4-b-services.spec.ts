@@ -222,13 +222,27 @@ test.describe("NEXO-V6-P4-B · Galería cinematográfica de servicios", () => {
           window.scrollTo({ top: window.scrollY + box.top - window.innerHeight * (0.9 - pos), behavior: "instant" });
         }
       }, position);
+    // Reads once the value has stopped changing (the gallery writes it on the next frame).
+    const settledRead = async () => {
+      let last = Number.NaN;
+      await expect
+        .poll(async () => {
+          const value = await read();
+          const same = value === last;
+          last = value;
+          return same;
+        })
+        .toBe(true);
+      return last;
+    };
     await scrollToChapter(-0.4);
-    await expect.poll(read).toBeLessThan(0.4);
-    const early = await read();
+    const early = await settledRead();
+    expect(early).toBeLessThan(0.4);
     await scrollToChapter(0.4);
-    await expect.poll(read).toBeGreaterThan(early + 0.3);
+    const late = await settledRead();
+    expect(late).toBeGreaterThan(early + 0.3);
     await scrollToChapter(-0.4);
-    await expect.poll(read).toBeLessThan(early + 0.05);
+    expect(Math.abs((await settledRead()) - early)).toBeLessThanOrEqual(0.02);
   });
 
   test("accesibilidad WCAG 2.1 AA de la galería", async ({ page }) => {
