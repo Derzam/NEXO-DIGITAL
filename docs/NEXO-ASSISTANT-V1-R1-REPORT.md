@@ -2,7 +2,7 @@
 
 Este trabajo está en la misma rama `feat/nds-nexo-assistant-v1` y en el mismo PR #32, que sigue en **borrador**. No se fusiona ni se despliega sin la autorización del propietario.
 
-**Estado (2026-12-11):** el propietario aprobó visualmente R1 tras revisar la Preview de Vercel. No hay más cambios visuales ni funcionales; los commits posteriores solo tocan pruebas, CI y documentación.
+**Estado (2026-12-11):** el propietario aprobó visualmente R1 tras revisar la Preview de Vercel. No hay más cambios visuales. Después solo se tocaron pruebas, CI y documentación, más un ajuste invisible del momento de carga de la escena que el propietario aprobó (§8).
 
 - Primera iteración: `docs/NEXO-ASSISTANT-V1-REPORT.md`.
 - Evidencias de esta iteración: `docs/evidence/nexo-assistant-v1-r1/`.
@@ -271,6 +271,7 @@ Spec `tests/e2e/nexo-assistant.spec.ts`. Se ejecuta en 7 tamaños más movimient
 ### Correcciones tras la primera pasada en CI
 
 - **WebKit móvil y tablet:** `page.mouse.wheel` no existe en WebKit móvil y hacía fallar 3 pruebas en esos dos proyectos. Ahora la primera interacción es un scroll de la página, que el asistente también escucha (`b6da95f`). No cambia el componente.
+- **Laboratorio de la Home en WebKit móvil y tablet (ajuste aprobado por el propietario):** la prueba del trazo fallaba de forma intermitente solo desde que existe el asistente, porque crear la escena 3D (una tarea larga) frenaba la animación. Ahora, tras la pausa de 1,8 s, el asistente también espera a que terminen las animaciones finitas de la página (un trazo, un revelado), comprobándolo cada 250 ms y como máximo 6 s. Los bucles infinitos no cuentan. Pasar el cursor, enfocar o abrir el robot sigue creando la escena al momento. No cambia nada visible.
 - **Barrido de colisiones en WebKit tablet:** la prueba leía las colisiones justo al hacer scroll, a mitad del movimiento del robot (re-chequeo más transición de 0,35 s). Ahora espera hasta 2 s a que quede libre (`d117938`). No cambia el componente.
 
 ## 9. Procedencia, licencia y atribución

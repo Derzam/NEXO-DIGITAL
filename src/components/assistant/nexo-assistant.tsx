@@ -63,6 +63,21 @@ const INTERACTIONS = ["pointermove", "pointerdown", "touchstart", "scroll", "key
 // (no scrolling or typing) for a moment: it must never stall a scroll or a section's animation.
 const BUSY = ["scroll", "wheel", "touchmove", "keydown"] as const;
 const QUIET_MS = 1800;
+// It also waits for the page's own finite animations (a drawing, a reveal) to end, re-checking
+// every ANIMATION_POLL_MS, for at most ANIMATION_WAIT_MS; endless ambient loops don't count.
+const ANIMATION_POLL_MS = 250;
+const ANIMATION_WAIT_MS = 6000;
+
+function pageIsAnimating(own: Element | null) {
+  if (typeof document.getAnimations !== "function") return false;
+  return document.getAnimations().some((animation) => {
+    if (animation.playState !== "running") return false;
+    const effect = animation.effect;
+    if (!effect || !Number.isFinite(Number(effect.getComputedTiming().endTime))) return false;
+    const target = effect instanceof KeyframeEffect ? effect.target : null;
+    return !(target && own?.contains(target));
+  });
+}
 
 export function NexoAssistant() {
   const pathname = usePathname();
@@ -93,13 +108,20 @@ function Assistant() {
     let idle = 0;
     let quiet: ReturnType<typeof setTimeout> | undefined;
     const mount = () => setWanted(true);
+    let waitedSince = 0;
     const whenIdle = () => {
+      if (!waitedSince) waitedSince = performance.now();
+      if (pageIsAnimating(root.current) && performance.now() - waitedSince < ANIMATION_WAIT_MS) {
+        quiet = setTimeout(whenIdle, ANIMATION_POLL_MS);
+        return;
+      }
       BUSY.forEach((type) => window.removeEventListener(type, rearm));
       if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(mount, { timeout: 3000 });
       else mount();
     };
     function rearm() {
       if (quiet) clearTimeout(quiet);
+      waitedSince = 0;
       quiet = setTimeout(whenIdle, QUIET_MS);
     }
     const request = () => {
