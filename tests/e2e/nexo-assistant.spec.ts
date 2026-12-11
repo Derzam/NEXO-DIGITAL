@@ -104,6 +104,13 @@ async function collisions(page: Page) {
 
 
 
+// A first interaction that every engine supports: mobile WebKit has no mouse.wheel, so scroll the page
+// (the assistant listens for scroll as well as wheel) and let the event reach its listeners.
+async function nudge(page: Page, dy: number) {
+  await page.evaluate((delta) => window.scrollBy(0, delta), dy);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 function waText(href: string | null) {
   const url = new URL(href ?? "");
   expect(url.origin + url.pathname).toBe("https://wa.me/593984447960");
@@ -172,7 +179,7 @@ test.describe("NEXO-ASSISTANT-V1", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await open(page);
     await page.mouse.move(200, 200);
-    await page.mouse.wheel(0, 40);
+    await nudge(page, 40);
     const webgl = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
@@ -472,7 +479,7 @@ test.describe("NEXO-ASSISTANT-V1-R1 · acabado, colisiones y respaldo", () => {
     });
     await open(page);
     await page.mouse.move(100, 100);
-    await page.mouse.wheel(0, 30);
+    await nudge(page, 30);
     await page.waitForTimeout(2600);
     await expect(assistant(page)).toHaveAttribute("data-scene", "poster");
     await expect(assistant(page).locator("canvas")).toHaveCount(0);
@@ -517,7 +524,7 @@ test.describe("NEXO-ASSISTANT-V1 con movimiento reducido", () => {
   test("se queda el póster: three.js no se descarga aunque haya interacción", async ({ page }) => {
     await open(page);
     await page.mouse.move(300, 300);
-    await page.mouse.wheel(0, 60);
+    await nudge(page, 60);
     await page.waitForTimeout(1500);
     await expect(assistant(page)).toHaveAttribute("data-scene", "poster");
     await expect(assistant(page).locator("canvas")).toHaveCount(0);
