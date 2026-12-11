@@ -139,10 +139,11 @@ test.describe("NEXO-V6-P3 · Home comercial", () => {
       "Transformamos ideas en soluciones digitales.",
     );
     await expect(section).toContainText("Explora algunos de los proyectos desarrollados por Nexo Digital Studio.");
-    const rows = section.getByRole("list", { name: "Proyectos destacados" }).locator("[data-v6-project]");
-    await expect(rows).toHaveCount(6);
-    for (const id of ["orventi", "llevaki", "mouly-inventarios", "centro-psicologico-dharma", "sweets-by-kate", "estudio-conceptual"]) {
-      await expect(section.locator(`[data-v6-project='${id}']`).getByRole("link")).toHaveAttribute("href", `/portafolio#proyecto-${id}`);
+    // NEXO-V6-P4-A: las filas pasan a ser las hojas de las cuatro carpetas (las nueve referencias).
+    const rows = section.locator("[data-v6-project]");
+    await expect(rows).toHaveCount(9);
+    for (const id of ["orventi", "llevaki", "llevaki-rider", "llevaki-negocios", "llevaki-web", "mouly-inventarios", "centro-psicologico-dharma", "sweets-by-kate", "estudio-conceptual"]) {
+      await expect(section.locator(`[data-v6-project='${id}']`)).toHaveAttribute("href", `/portafolio#proyecto-${id}`);
     }
     // Las aclaraciones honestas de cada referencia se mantienen.
     await expect(section.locator("[data-v6-project='orventi']")).toContainText("entorno Demo");
@@ -176,7 +177,7 @@ test.describe("NEXO-V6-P3 sin JavaScript", () => {
   test("los estándares y los proyectos destacados están en el HTML del servidor", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("section#estandares [data-v6-standard]")).toHaveCount(6);
-    await expect(page.locator("section#portafolio [data-v6-project]")).toHaveCount(6);
+    await expect(page.locator("section#portafolio [data-v6-project]")).toHaveCount(9);
     await expect(page.locator("[data-v6-avoid='strip']")).toHaveCount(0);
   });
 });

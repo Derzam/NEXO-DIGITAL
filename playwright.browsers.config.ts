@@ -7,13 +7,14 @@ import { defineConfig, devices } from "@playwright/test";
  * NEXO-V5B-P2: añade el catálogo ampliado (ocho referencias, filtros y variantes).
  * NEXO-V6-P3: añade el refinamiento comercial de la Home.
  * NEXO-ASSISTANT-V1: añade el asistente 3D (WebGL y su respaldo) en Firefox y WebKit.
+ * NEXO-V6-P4-A: añade las carpetas de proyectos de la Home (Glass Folder Cards).
  * Se ejecuta solo en el flujo "Portfolio cross-browser" (filtrado por rutas);
  * no forma parte de "Website QA", que sigue en Chromium.
  * Retirar este archivo y .github/workflows/portfolio-cross-browser.yml no afecta al resto de la suite.
  */
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["e2e/v5b-portfolio.spec.ts", "e2e/v5b-p2-portfolio.spec.ts", "e2e/nexo-v6-prototype.spec.ts", "e2e/nexo-v6-home.spec.ts", "e2e/nexo-v6-p3-commercial.spec.ts", "e2e/nexo-assistant.spec.ts", "cross-browser/*.spec.ts"],
+  testMatch: ["e2e/v5b-portfolio.spec.ts", "e2e/v5b-p2-portfolio.spec.ts", "e2e/nexo-v6-prototype.spec.ts", "e2e/nexo-v6-home.spec.ts", "e2e/nexo-v6-p3-commercial.spec.ts", "e2e/nexo-assistant.spec.ts", "e2e/nexo-v6-p4-folders.spec.ts", "cross-browser/*.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

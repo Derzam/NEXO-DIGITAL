@@ -1,12 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { portfolioProjects } from "@/components/portfolio/projects";
+import { portfolioProjects, type PortfolioProject } from "@/components/portfolio/projects";
+import { PortfolioPreview } from "@/components/proposal/product-previews";
 import { industries, processSteps, services, whatsappUrl } from "@/lib/content";
 import { faqQuestions } from "@/lib/faq";
 import type { PublishedReview } from "@/lib/published-reviews";
 import { darkReviewFormSkin, ReviewForm } from "@/components/proposal/review-form";
 import { NexoWordmark } from "@/components/nexo-wordmark";
 import { DigitalLab } from "./digital-lab";
+import { ProjectFolders, type ProjectFolder } from "./project-folders";
+import folderStyles from "./project-folders.module.css";
 import styles from "./v6.module.css";
 
 /** "home" is the public editorial Home (/); "prototype" is the unindexed /v6 reference. */
@@ -276,32 +279,56 @@ export function V6Lab() {
 const sectorTags = ["Comercio", "Movilidad", "Logística", "Servicios", "Empresas", "Emprendimiento"];
 
 /**
- * NEXO-V5B-P2: la Home resume el catálogo (proyectos destacados) y deriva al
- * portafolio completo. El ecosistema LlevaKí ocupa una sola fila y el estudio
- * conceptual se mantiene identificado como exploración.
+ * NEXO-V6-P4-A: «Proyectos destacados» presenta el catálogo completo del portafolio en
+ * cuatro carpetas. La pertenencia sale del filtro de cada referencia en projects.ts (la
+ * fuente única); aquí solo se fija el nombre de cada carpeta y qué proyecto va delante.
  */
-const homeReferences = (() => {
-  const rows: { id: string; label: string; name: string; text: string; note: string }[] = [];
-  const families = new Set<string>();
-  for (const project of portfolioProjects) {
-    if (project.family) {
-      if (families.has(project.family)) continue;
-      families.add(project.family);
-      const apps = portfolioProjects.filter((item) => item.family === project.family);
-      rows.push({
-        id: project.id,
-        label: "Apps y sitio web",
-        name: `Ecosistema ${project.family}`,
-        text: `${apps.map((app) => app.shortName ?? app.name).join(", ").replace(/, ([^,]*)$/, " y $1")}: pedidos, repartidores, gestión de comercios y presencia web.`,
-        note: project.nature.split(" · ")[0],
-      });
-      continue;
-    }
-    if (!project.featured) continue;
-    rows.push({ id: project.id, label: project.category, name: project.name, text: project.subtitle, note: project.nature });
-  }
-  return rows;
-})();
+const folderPlan: readonly {
+  id: string;
+  index: string;
+  label: string;
+  filter: PortfolioProject["filter"];
+  noun: readonly [string, string];
+  lead?: readonly string[];
+}[] = [
+  { id: "carpeta-web", index: "01", label: "Desarrollo web", filter: "sitios-web", noun: ["proyecto", "proyectos"], lead: ["centro-psicologico-dharma", "sweets-by-kate", "llevaki-web"] },
+  { id: "carpeta-apps", index: "02", label: "Aplicaciones móviles", filter: "apps", noun: ["proyecto", "proyectos"], lead: ["llevaki", "llevaki-rider", "llevaki-negocios", "mouly-inventarios"] },
+  { id: "carpeta-sistemas", index: "03", label: "Sistemas empresariales", filter: "sistemas", noun: ["proyecto", "proyectos"] },
+  { id: "carpeta-concepto", index: "04", label: "Estudio conceptual", filter: "conceptos", noun: ["referencia", "referencias"] },
+];
+
+/** Distingue proyectos reales, entornos Demo y exploraciones conceptuales. */
+function natureTag(project: PortfolioProject) {
+  if (project.presentation === "concept") return "Concepto";
+  if (/demo/i.test(project.nature)) return "Entorno demo";
+  return "Proyecto real";
+}
+
+const projectFolders: ProjectFolder[] = folderPlan.map((plan) => {
+  const rank = (id: string) => {
+    const at = plan.lead?.indexOf(id) ?? -1;
+    return at < 0 ? Number.MAX_SAFE_INTEGER : at;
+  };
+  const members = portfolioProjects
+    .filter((project) => project.filter === plan.filter)
+    .sort((a, b) => rank(a.id) - rank(b.id));
+  return {
+    id: plan.id,
+    index: plan.index,
+    label: plan.label,
+    meta: `${members.length} ${plan.noun[members.length === 1 ? 0 : 1]}`,
+    projects: members.map((project) => ({
+      id: project.id,
+      name: project.name,
+      category: project.category,
+      tag: natureTag(project),
+      description: project.nature,
+      href: `/portafolio#proyecto-${project.id}`,
+      image: project.image ? { src: project.image.src, width: project.image.width, height: project.image.height } : undefined,
+      layout: !project.image ? "visual" : project.presentation === "mobile-app" ? "portrait" : "landscape",
+    })),
+  };
+});
 
 export function V6Material() {
   return (
@@ -312,38 +339,26 @@ export function V6Material() {
       data-motion="off"
       aria-labelledby="v6-material-title"
     >
-      <div className={styles.split} id="material">
-        <div className={styles.splitHead}>
-          <Kicker n="04">Proyectos destacados</Kicker>
-          <h2 id="v6-material-title" className={styles.h2} data-v6-r="">
-            Transformamos ideas en <Em>soluciones digitales.</Em>
-          </h2>
-          <p className={styles.lede} data-v6-r="">
-            Explora algunos de los proyectos desarrollados por Nexo Digital Studio.
-          </p>
-          <p className={styles.more}>
-            <Link className={styles.textLink} href="/portafolio">
-              Ver el portafolio completo →
-            </Link>
-          </p>
+      <div className={folderStyles.block} id="material">
+        <div className={folderStyles.head}>
+          <div>
+            <Kicker n="04">Proyectos destacados</Kicker>
+            <h2 id="v6-material-title" className={styles.h2} data-v6-r="">
+              Transformamos ideas en <Em>soluciones digitales.</Em>
+            </h2>
+          </div>
+          <div className={folderStyles.headAside}>
+            <p className={styles.lede} data-v6-r="">
+              Explora algunos de los proyectos desarrollados por Nexo Digital Studio.
+            </p>
+            <p className={styles.more}>
+              <Link className={styles.textLink} href="/portafolio">
+                Ver el portafolio completo →
+              </Link>
+            </p>
+          </div>
         </div>
-        <ul className={styles.rows} aria-label="Proyectos destacados">
-          {homeReferences.map((project) => (
-            <li key={project.id} className={styles.row} data-v6-r="" data-v6-project={project.id}>
-              <span className={styles.rowLabel}>{project.label}</span>
-              <span className={styles.rowBody}>
-                <Link className={styles.rowTitle} href={`/portafolio#proyecto-${project.id}`}>
-                  {project.name}
-                </Link>
-                <span className={styles.rowText}>{project.text}</span>
-                <span className={styles.rowNote}>{project.note}</span>
-              </span>
-              <span className={styles.rowValue} aria-hidden="true">
-                →
-              </span>
-            </li>
-          ))}
-        </ul>
+        <ProjectFolders folders={projectFolders} conceptVisual={<PortfolioPreview />} />
       </div>
       <div className={styles.split} id="soluciones">
         <div className={styles.splitHead}>

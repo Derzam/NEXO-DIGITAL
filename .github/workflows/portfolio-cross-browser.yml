@@ -2,6 +2,7 @@ name: Portfolio cross-browser
 
 # NDS-V5B-R1: valida /portafolio en Firefox y WebKit. Solo corre cuando cambia el portafolio.
 # NEXO-V6-P1: también valida el prototipo aislado /v6.
+# NEXO-V6-P4-A: también las carpetas de proyectos de la Home y la estabilidad del Laboratorio en WebKit móvil.
 # Independiente de "Website QA"; puede retirarse sin afectarlo.
 on:
   pull_request:
@@ -19,6 +20,9 @@ on:
       - "tests/e2e/nexo-assistant.spec.ts"
       - "src/components/assistant/**"
       - "src/components/shadcn/companion-robot.tsx"
+      - "src/components/shadcn/glass-folder-cards.tsx"
+      - "src/components/shadcn/glass-folder-cards.module.css"
+      - "tests/e2e/nexo-v6-p4-folders.spec.ts"
       - "src/app/layout.tsx"
       - "src/app/page.tsx"
       - "src/components/proposal/review-form.tsx"
@@ -33,7 +37,7 @@ jobs:
   engines:
     name: engines (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +63,11 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Portfolio on ${{ matrix.browser }}
         run: npx playwright test --config playwright.browsers.config.ts --project "${{ matrix.browser }}-*"
+      # NEXO-V6-P4-A: el trazo del Laboratorio fue intermitente en WebKit móvil (resuelto en PR #32);
+      # se repite 20 veces sin reintentos para comprobar que las carpetas no lo reactivan.
+      - name: Digital Lab stability (WebKit mobile ×20)
+        if: matrix.browser == 'webkit'
+        run: npx playwright test --config playwright.browsers.config.ts --project webkit-mobile --repeat-each 20 --retries 0 -g "Laboratorio" tests/e2e/nexo-v6-prototype.spec.ts tests/e2e/nexo-v6-home.spec.ts
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -166,11 +166,22 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
   test("Home → Portafolio → Home: «Proyectos destacados» resume y enlaza referencias", async ({ page }) => {
     await page.goto("/");
     const material = page.locator("section#portafolio");
-    await expect(material.locator("[data-v6-project]")).toHaveCount(6);
-    const row = material.locator("[data-v6-project='mouly-inventarios']").getByRole("link");
-    await row.scrollIntoViewIfNeeded();
+    // NEXO-V6-P4-A: las nueve referencias, en carpetas; Mouly está en «Aplicaciones móviles».
+    await expect(material.locator("[data-v6-project]")).toHaveCount(9);
+    const folder = material.locator("[data-pf-folder='carpeta-apps']");
+    await folder.scrollIntoViewIfNeeded();
     await page.waitForTimeout(900);
-    await row.click();
+    await folder.locator("button[aria-expanded]").click();
+    await page.waitForTimeout(900);
+    // En táctil (< 1024 px) se pulsa en la bandeja; en escritorio, la hoja del abanico.
+    const row = page.viewportSize()!.width < 1024
+      ? folder.locator("[data-pf-card='mouly-inventarios']")
+      : folder.locator("[data-v6-project='mouly-inventarios']");
+    await row.scrollIntoViewIfNeeded();
+    // En el abanico, las hojas de atrás se pulsan por su franja superior (la del nombre); la hoja
+    // está girada, así que se apunta al centro de esa franja.
+    const box = (await row.boundingBox())!;
+    await row.click(page.viewportSize()!.width < 1024 ? undefined : { position: { x: box.width / 2, y: 28 } });
     await expect(page).toHaveURL(/\/portafolio#proyecto-mouly-inventarios$/);
     await expect(page.getByRole("heading", { name: "Mouly Inventarios", exact: true })).toBeInViewport();
     await page.goBack();
