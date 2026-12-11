@@ -362,7 +362,9 @@ test.describe("NEXO-ASSISTANT-V1-R1 · acabado, colisiones y respaldo", () => {
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < height; y += Math.round(viewport.height * 0.6)) {
         await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" as ScrollBehavior }), y);
-        expect(await collisions(page), `${path} @ ${y}px`).toEqual([]);
+        // The robot re-checks after the scroll settles and moves with a 0.35 s transition; content may
+        // also be revealing. It must be clear of every control within 2 s of the scroll stopping.
+        await expect.poll(() => collisions(page), { message: `${path} @ ${y}px`, timeout: 2000 }).toEqual([]);
       }
     }
   });
