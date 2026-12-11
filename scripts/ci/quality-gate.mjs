@@ -114,7 +114,6 @@ const browserJobs = [
   ["firefox", "Firefox (shards)"],
   ["webkit", "WebKit (shards)"],
   ["digital-lab", "Digital Lab ×20 (WebKit móvil)"],
-  ["reports", "Fusión de informes"],
 ];
 
 rows.push("| Comprobación | Job / alcance | Resultado | Estado |", "|---|---|---|---|");
