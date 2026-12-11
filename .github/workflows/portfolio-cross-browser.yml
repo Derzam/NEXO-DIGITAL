@@ -5,38 +5,10 @@ name: Portfolio cross-browser
 # NEXO-SERVICES-CONSOLIDATION-01: también la redirección /servicios → /#servicios y la navegación hacia Servicios.
 # NEXO-V6-P4-A: también las carpetas de proyectos de la Home y la estabilidad del Laboratorio en WebKit móvil.
 # Independiente de "Website QA"; puede retirarse sin afectarlo.
+# NEXO-CI-OPTIMIZATION-01: Firefox, WebKit y el Laboratorio ×20 se ejecutan ahora en «Website QA»
+# (con shards y Quality Gate) en todos los PR técnicos. Este flujo queda solo para diagnósticos
+# manuales (workflow_dispatch con una rama) y como vía de rollback.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "src/components/portfolio/**"
-      - "src/app/portafolio/**"
-      - "tests/cross-browser/**"
-      - "tests/e2e/v5b-portfolio.spec.ts"
-      - "src/app/v6/**"
-      - "src/components/v6/**"
-      - "tests/e2e/nexo-v6-prototype.spec.ts"
-      - "tests/e2e/nexo-v6-home.spec.ts"
-      - "tests/e2e/nexo-v6-p3-commercial.spec.ts"
-      - "tests/e2e/nexo-assistant.spec.ts"
-      - "src/components/assistant/**"
-      - "src/components/shadcn/companion-robot.tsx"
-      - "src/components/shadcn/glass-folder-cards.tsx"
-      - "src/components/shadcn/glass-folder-cards.module.css"
-      - "tests/e2e/nexo-v6-p4-folders.spec.ts"
-      - "tests/e2e/nexo-v6-p4-b-services.spec.ts"
-      - "tests/e2e/services-consolidation.spec.ts"
-      - "next.config.ts"
-      - "src/lib/premium-routes.ts"
-      - "src/components/proposal/header.tsx"
-      - "src/components/proposal/footer.tsx"
-      - "src/components/interiors/shell.tsx"
-      - "src/lib/content.ts"
-      - "src/app/layout.tsx"
-      - "src/app/page.tsx"
-      - "src/components/proposal/review-form.tsx"
-      - "playwright.browsers.config.ts"
-      - ".github/workflows/portfolio-cross-browser.yml"
   workflow_dispatch:
 
 permissions:

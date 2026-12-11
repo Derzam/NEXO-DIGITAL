@@ -1,0 +1,27 @@
+name: Node.js y dependencias
+description: >-
+  NEXO-CI-OPTIMIZATION-01. Configura Node.js, restaura la caché de npm (clave: SO, arquitectura,
+  versión exacta de Node y package-lock.json) e instala dependencias con npm ci. Sin caché, npm ci
+  descarga del registro igual que antes: la caché nunca es requisito.
+outputs:
+  node-version:
+    description: Versión exacta de Node.js instalada.
+    value: ${{ steps.node.outputs.node-version }}
+runs:
+  using: composite
+  steps:
+    - name: Configure Node.js
+      id: node
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22'
+    - name: Restore npm cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+        restore-keys: |
+          npm-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund

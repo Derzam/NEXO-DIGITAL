@@ -1,19 +1,54 @@
 name: Website QA
 
+# NEXO-CI-OPTIMIZATION-01 — CI inteligente (ver docs/NEXO-CI-OPTIMIZATION-01.md).
+#
+#   classify ─┐                    ┌─ chromium ×3 ─┐
+#   static ───┤                    ├─ firefox ×2 ──┤
+#   docs-check┤   build (una vez) ─┼─ webkit ×3 ───┼─ reports ─┐
+#             └────────────────────┴─ digital-lab ─┘           └─ Quality Gate (GO / NO-GO)
+#
+# - La compilación se hace una sola vez y su artefacto (sellado con el SHA y el run) se reparte.
+# - Los navegadores solo se omiten cuando existe evidencia verificable de un CI completo en GO
+#   sobre el mismo contenido técnico y la compilación produce exactamente el mismo CSS.
+# - «Quality Gate» es la comprobación que resume todo; un job omitido sin motivo, cancelado o
+#   fallido nunca cuenta como PASS.
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force_full:
+        description: Ejecutar todas las pruebas aunque exista evidencia reutilizable
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# Un grupo por workflow y PR (o rama en ejecuciones manuales). Un nuevo HEAD cancela la
+# ejecución obsoleta del mismo PR; otros PR tienen su propio grupo. main nunca se cancela.
+# Vercel despliega por su integración de GitHub, fuera de Actions: no le afecta.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
 jobs:
-  validate:
+  classify:
+    name: Clasificación de cambios
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      NEXT_TELEMETRY_DISABLED: '1'
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # leer ejecuciones y artefactos de evidencia de este repositorio
+    outputs:
+      candidate: ${{ steps.classify.outputs.candidate }}
+      fingerprint: ${{ steps.classify.outputs.fingerprint }}
+      reason: ${{ steps.classify.outputs.reason }}
+      evidence_run_id: ${{ steps.classify.outputs.evidence_run_id }}
+      evidence_css_digest: ${{ steps.classify.outputs.evidence_css_digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -23,15 +58,385 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Classify
+        id: classify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          FORCE_FULL: ${{ inputs.force_full }}
+        run: node scripts/ci/classify.mjs
+
+  static:
+    name: ESLint + TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        uses: ./.github/actions/setup-node-deps
       - name: Lint
         run: npm run lint
       - name: Type check
         run: npm run typecheck
+      - name: CI classification self-test
+        run: node scripts/ci/selftest.mjs
+
+  docs-check:
+    name: Revisión documental
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Check changed documentation
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: node scripts/ci/docs-check.mjs
+
+  build:
+    name: Compilación de producción
+    needs: classify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      mode: ${{ steps.decide.outputs.mode }}
+      css_digest: ${{ steps.manifest.outputs.css_digest }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        id: deps
+        uses: ./.github/actions/setup-node-deps
+      - name: Restore Next.js build cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ runner.arch }}-node${{ steps.deps.outputs.node-version }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('next.config.ts', 'tsconfig.json', 'postcss.config.mjs', 'src/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ runner.arch }}-node${{ steps.deps.outputs.node-version }}-${{ hashFiles('package-lock.json') }}-
       - name: Production build
         run: npm run build
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: End-to-end and accessibility
-        run: npm run test:e2e
+      - name: Seal build artifact
+        id: manifest
+        run: node scripts/ci/build-manifest.mjs write
+      - name: Decide validation mode
+        id: decide
+        env:
+          CANDIDATE: ${{ needs.classify.outputs.candidate }}
+          REASON: ${{ needs.classify.outputs.reason }}
+          CSS_DIGEST: ${{ steps.manifest.outputs.css_digest }}
+          EVIDENCE_CSS_DIGEST: ${{ needs.classify.outputs.evidence_css_digest }}
+        run: |
+          mode=full
+          if [ "$CANDIDATE" = "docs" ] && [ -n "$EVIDENCE_CSS_DIGEST" ] && [ "$CSS_DIGEST" = "$EVIDENCE_CSS_DIGEST" ]; then
+            mode=docs
+            why="mismo contenido técnico y mismo CSS compilado que la evidencia"
+          elif [ "$CANDIDATE" = "docs" ]; then
+            why="los documentos cambian el CSS compilado (Tailwind los escanea): validación completa"
+          else
+            why="$REASON"
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          printf '### Modo de validación: %s\n\n%s\n' "$mode" "$why" >> "$GITHUB_STEP_SUMMARY"
+          echo "Modo: $mode — $why"
+      - name: Package build
+        if: steps.decide.outputs.mode == 'full'
+        run: tar --exclude=.next/cache -czf next-build.tgz .next
+      - name: Upload build
+        if: steps.decide.outputs.mode == 'full'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: next-build
+          path: next-build.tgz
+          retention-days: 3
+          if-no-files-found: error
+
+  chromium:
+    name: Chromium (${{ matrix.shard }}/3)
+    needs: build
+    if: needs.build.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        uses: ./.github/actions/setup-node-deps
+      - name: Chromium
+        uses: ./.github/actions/playwright-browser
+        with:
+          browser: chromium
+      - name: Download build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: next-build
+      - name: Unpack and verify build
+        run: tar -xzf next-build.tgz && rm next-build.tgz && node scripts/ci/build-manifest.mjs verify
+      - name: End-to-end and accessibility (shard ${{ matrix.shard }}/3)
+        run: npx playwright test --shard ${{ matrix.shard }}/3 --reporter=blob,list
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blob-chromium-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 3
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: failures-chromium-${{ matrix.shard }}
+          path: test-results
+          retention-days: 14
+
+  firefox:
+    name: Firefox (${{ matrix.shard }}/2)
+    needs: build
+    if: needs.build.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        uses: ./.github/actions/setup-node-deps
+      - name: Firefox
+        uses: ./.github/actions/playwright-browser
+        with:
+          browser: firefox
+      - name: Download build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: next-build
+      - name: Unpack and verify build
+        run: tar -xzf next-build.tgz && rm next-build.tgz && node scripts/ci/build-manifest.mjs verify
+      - name: Firefox suite (shard ${{ matrix.shard }}/2)
+        run: npx playwright test --config playwright.browsers.config.ts --project "firefox-*" --shard ${{ matrix.shard }}/2 --reporter=blob,list
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blob-firefox-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 3
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: failures-firefox-${{ matrix.shard }}
+          path: test-results-browsers
+          retention-days: 14
+
+  webkit:
+    name: WebKit (${{ matrix.shard }}/3)
+    needs: build
+    if: needs.build.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        uses: ./.github/actions/setup-node-deps
+      - name: WebKit
+        uses: ./.github/actions/playwright-browser
+        with:
+          browser: webkit
+      - name: Download build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: next-build
+      - name: Unpack and verify build
+        run: tar -xzf next-build.tgz && rm next-build.tgz && node scripts/ci/build-manifest.mjs verify
+      - name: WebKit suite (shard ${{ matrix.shard }}/3)
+        run: npx playwright test --config playwright.browsers.config.ts --project "webkit-*" --shard ${{ matrix.shard }}/3 --reporter=blob,list
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blob-webkit-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 3
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: failures-webkit-${{ matrix.shard }}
+          path: test-results-browsers
+          retention-days: 14
+
+  digital-lab:
+    name: Digital Lab ×20 (WebKit móvil)
+    needs: build
+    if: needs.build.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        uses: ./.github/actions/setup-node-deps
+      - name: WebKit
+        uses: ./.github/actions/playwright-browser
+        with:
+          browser: webkit
+      - name: Download build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: next-build
+      - name: Unpack and verify build
+        run: tar -xzf next-build.tgz && rm next-build.tgz && node scripts/ci/build-manifest.mjs verify
+      # NEXO-V6-P4-A: el trazo del Laboratorio fue intermitente en WebKit móvil (resuelto en PR #32);
+      # se repite 20 veces sin reintentos para comprobar que nada lo reactiva.
+      - name: Digital Lab stability (WebKit mobile ×20, sin reintentos)
+        run: npx playwright test --config playwright.browsers.config.ts --project webkit-mobile --repeat-each 20 --retries 0 -g "Laboratorio" tests/e2e/nexo-v6-prototype.spec.ts tests/e2e/nexo-v6-home.spec.ts --reporter=blob,list
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blob-lab-1
+          path: blob-report
+          retention-days: 3
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: failures-lab
+          path: test-results-browsers
+          retention-days: 14
+
+  reports:
+    name: Fusión de informes
+    needs: [build, chromium, firefox, webkit, digital-lab]
+    if: ${{ always() && needs.build.outputs.mode == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        uses: ./.github/actions/setup-node-deps
+      - name: Download blob reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: blob-*
+          path: blobs
+      - name: Merge reports
+        run: |
+          mkdir -p reports
+          merge() { # suite config
+            mkdir -p "blobs-$1"
+            find blobs -path "blobs/blob-$1-*" -name '*.zip' -exec cp {} "blobs-$1/" \;
+            if [ -z "$(ls -A "blobs-$1")" ]; then echo "::error::Sin informes para $1"; return 1; fi
+            PLAYWRIGHT_JSON_OUTPUT_FILE="reports/$1.json" PLAYWRIGHT_HTML_OUTPUT_DIR="html/$1" PLAYWRIGHT_HTML_OPEN=never \
+              npx playwright merge-reports -c "$2" --reporter=json,html "blobs-$1"
+          }
+          status=0
+          merge chromium playwright.config.ts || status=1
+          merge firefox playwright.browsers.config.ts || status=1
+          merge webkit playwright.browsers.config.ts || status=1
+          merge lab playwright.browsers.config.ts || status=1
+          exit $status
+      - name: Upload merged JSON
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: merged-reports
+          path: reports
+          retention-days: 14
+      - name: Upload HTML reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-html-reports
+          path: html
+          retention-days: 14
+
+  quality-gate:
+    name: Quality Gate
+    needs: [classify, static, docs-check, build, chromium, firefox, webkit, digital-lab, reports]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Node.js and dependencies
+        if: needs.build.outputs.mode == 'full'
+        uses: ./.github/actions/setup-node-deps
+      - name: Configure Node.js
+        if: needs.build.outputs.mode != 'full'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Download merged reports
+        if: needs.build.outputs.mode == 'full' && needs.reports.result != 'skipped'
+        continue-on-error: true # si falta, el gate lo detecta y da NO-GO
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: merged-reports
+          path: reports
+      - name: Test inventory (expected coverage)
+        if: needs.build.outputs.mode == 'full'
+        run: |
+          mkdir -p lists
+          npx playwright test --list --reporter=json > lists/chromium.json
+          npx playwright test --config playwright.browsers.config.ts --project "firefox-*" --list --reporter=json > lists/firefox.json
+          npx playwright test --config playwright.browsers.config.ts --project "webkit-*" --list --reporter=json > lists/webkit.json
+          npx playwright test --config playwright.browsers.config.ts --project webkit-mobile --repeat-each 20 --retries 0 -g "Laboratorio" tests/e2e/nexo-v6-prototype.spec.ts tests/e2e/nexo-v6-home.spec.ts --list --reporter=json > lists/lab.json
+      - name: GO / NO-GO
+        id: gate
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          MODE: ${{ needs.build.outputs.mode }}
+          FINGERPRINT: ${{ needs.classify.outputs.fingerprint }}
+          CSS_DIGEST: ${{ needs.build.outputs.css_digest }}
+          EVIDENCE_RUN_ID: ${{ needs.classify.outputs.evidence_run_id }}
+          EVIDENCE_CSS_DIGEST: ${{ needs.classify.outputs.evidence_css_digest }}
+          REPORTS_DIR: reports
+          LISTS_DIR: lists
+        run: node scripts/ci/quality-gate.mjs
+      - name: Publish evidence for documentation-only follow-ups
+        if: steps.gate.outputs.verdict == 'GO' && needs.build.outputs.mode == 'full'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nexo-ci-evidence-${{ needs.classify.outputs.fingerprint }}
+          path: evidence.json
+          retention-days: 30
+          if-no-files-found: error
