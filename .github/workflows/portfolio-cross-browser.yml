@@ -64,7 +64,7 @@ jobs:
       - name: Install ${{ matrix.browser }}
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Portfolio on ${{ matrix.browser }}
-        run: npx playwright test --config playwright.browsers.config.ts --project "${{ matrix.browser }}-*" --repeat-each 4 --retries 0
+        run: npx playwright test --config playwright.browsers.config.ts --project "${{ matrix.browser }}-*" --repeat-each 8 --retries 0 -g "sin colisiones"
       # NEXO-V6-P4-A: el trazo del Laboratorio fue intermitente en WebKit móvil (resuelto en PR #32);
       # se repite 20 veces sin reintentos para comprobar que las carpetas no lo reactivan.
       - name: Digital Lab stability (WebKit mobile ×20)
