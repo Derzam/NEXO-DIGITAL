@@ -72,8 +72,10 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
     // networkidle: las precargas de enlaces terminan antes de navegar (una precarga cancelada no es un fallo de la página).
     await page.goto("/portafolio", { waitUntil: "networkidle" });
     await expect(page.locator("[data-pf-curtain]")).toBeHidden({ timeout: 1500 });
-    await page.locator('footer a[href="/servicios"]').first().click();
-    await expect(page).toHaveURL(/\/servicios$/, { timeout: 15_000 });
+    // NEXO-SERVICES-CONSOLIDATION-01: «Servicios» opens the Home's cinematic gallery.
+    await page.locator('footer a[href="/#servicios"]').first().click();
+    await expect(page).toHaveURL(/\/#servicios$/, { timeout: 15_000 });
+    await expect(page.locator("#servicios")).toBeInViewport();
     await page.goBack();
     await expect(page).toHaveURL(/\/portafolio$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -136,7 +138,7 @@ test.describe("NDS-V5B-R1 portafolio por motor", () => {
 
   test("regresión rápida: Home, Servicios y Contacto cargan sin errores", async ({ page }) => {
     const errors = collectErrors(page);
-    for (const path of ["/", "/servicios", "/contacto"]) {
+    for (const path of ["/", "/servicios/sistemas-web", "/contacto"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       await expect(page.locator("h1").first()).toBeVisible();
       expect(await overflow(page), `overflow en ${path}`).toBeLessThanOrEqual(0);

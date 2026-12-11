@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pages = ["/", "/servicios", "/soluciones", "/portafolio", "/nosotros", "/blog", "/contacto"];
+// NEXO-SERVICES-CONSOLIDATION-01: /servicios is a 308 redirect to /#servicios (covered in
+// services-consolidation.spec.ts); the nine service pages stay.
+const pages = ["/", "/soluciones", "/portafolio", "/nosotros", "/blog", "/contacto"];
 const slugs = ["landing-pages", "sitios-corporativos", "sistemas-web", "aplicaciones-moviles", "inteligencia-artificial", "automatizacion", "auditoria-qa", "seo", "integraciones"];
 const routes = [...pages, ...slugs.map(slug => `/servicios/${slug}`)];
 
@@ -74,7 +76,7 @@ test("main navigation and mobile keyboard dismissal", async ({ page }, testInfo)
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(toggle).toBeFocused();
   }
-  for (const [label, path] of [["Servicios", "/servicios"], ["Soluciones", "/soluciones"], ["Portafolio", "/portafolio"], ["Nosotros", "/nosotros"], ["Blog", "/blog"], ["Contacto", "/contacto"], ["Inicio", "/"]]) {
+  for (const [label, path] of [["Soluciones", "/soluciones"], ["Portafolio", "/portafolio"], ["Nosotros", "/nosotros"], ["Blog", "/blog"], ["Contacto", "/contacto"], ["Inicio", "/"]]) {
     if (mobile) await page.getByRole("button", { name: "Abrir menú" }).click();
     const nav = page.getByRole("navigation", { name: mobile ? "Navegación móvil" : "Navegación principal", exact: true });
     await nav.getByRole("link", { name: label, exact: true }).click();
@@ -83,15 +85,24 @@ test("main navigation and mobile keyboard dismissal", async ({ page }, testInfo)
     if (mobile && path === "/") await expect(page.locator("details[open]")).toHaveCount(0);
     else if (mobile) await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
   }
+  // «Servicios» leads to the Home's cinematic gallery (NEXO-SERVICES-CONSOLIDATION-01).
+  await page.goto("/contacto");
+  if (mobile) await page.getByRole("button", { name: "Abrir menú" }).click();
+  const nav = page.getByRole("navigation", { name: mobile ? "Navegación móvil" : "Navegación principal", exact: true });
+  await nav.getByRole("link", { name: "Servicios", exact: true }).click();
+  await expect(page).toHaveURL("/#servicios");
+  await expect(page.locator("#servicios")).toBeInViewport();
+  if (mobile) await expect(page.locator("details[open]")).toHaveCount(0);
 });
 
 test("service discovery and quotation link", async ({ page, context }) => {
   await context.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "WhatsApp handoff captured by QA" }));
   await page.goto("/");
   await page.getByRole("link", { name: "Explorar servicios", exact: true }).click();
-  await expect(page).toHaveURL("/servicios");
-  await expect(page.locator(".service-card")).toHaveCount(9);
-  await page.locator('.service-card[href="/servicios/landing-pages"]').click();
+  // NEXO-SERVICES-CONSOLIDATION-01: the general presentation is the Home's cinematic gallery.
+  await expect(page).toHaveURL("/#servicios");
+  await expect(page.locator("#servicios a[href^='/servicios/']")).toHaveCount(9);
+  await page.locator('#servicios a[href="/servicios/landing-pages"]').click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Landing pages");
   const link = page.getByRole("link", { name: "Cotizar este servicio" });
   expect(new URL((await link.getAttribute("href"))!).searchParams.get("text")).toContain("Landing pages");
@@ -102,7 +113,8 @@ test("service discovery and quotation link", async ({ page, context }) => {
   expect(popup.url()).toBe(await link.getAttribute("href"));
   await popup.close();
   await page.getByRole("link", { name: "Todos los servicios", exact: true }).click();
-  await expect(page).toHaveURL("/servicios");
+  await expect(page).toHaveURL("/#servicios");
+  await expect(page.locator("#servicios")).toBeInViewport();
 });
 
 test("quotation validation, encoding and blocked-popup fallback", async ({ page }) => {
@@ -179,7 +191,9 @@ test("robots and sitemap include indexable routes", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  expect(xml.match(/<loc>/g)).toHaveLength(14);
+  // The nine service pages and the four indexable pages; /servicios redirects and is not listed.
+  expect(xml.match(/<loc>/g)).toHaveLength(13);
+  expect(xml).not.toContain("/servicios</loc>");
   for (const route of routes.filter(route => !["/", "/blog", "/portafolio"].includes(route))) expect(xml).toContain(`${route}</loc>`);
   for (const route of ["/blog", "/portafolio"]) expect(xml).not.toContain(`${route}</loc>`);
 });

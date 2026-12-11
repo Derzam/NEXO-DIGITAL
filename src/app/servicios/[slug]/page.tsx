@@ -18,7 +18,7 @@ export default async function ServiceDetail({ params }: Props) {
   const related = services.filter(s => s.slug !== slug).slice(0, 3);
   return (
     <InteriorShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Inicio", item: siteUrl + "/" }, { "@type": "ListItem", position: 2, name: "Servicios", item: siteUrl + "/servicios" }, { "@type": "ListItem", position: 3, name: service.title, item: siteUrl + "/servicios/" + service.slug }] }).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Inicio", item: siteUrl + "/" }, { "@type": "ListItem", position: 2, name: service.title, item: siteUrl + "/servicios/" + service.slug }] }).replace(/</g, "\\u003c") }} />
       <section className="interior-intro">
         <div className="proposal-container">
           <InteriorBreadcrumb title={service.title} services />
@@ -55,7 +55,7 @@ export default async function ServiceDetail({ params }: Props) {
       </section>
       <section className="interior-section">
         <div className="proposal-container">
-          <div className="interior-heading-row"><h2>Más conexiones.</h2><Button asChild variant="ghost" className="tw:h-12 tw:text-[16px]"><Link href="/servicios">Todos los servicios <ArrowRight size={18} aria-hidden="true" /></Link></Button></div>
+          <div className="interior-heading-row"><h2>Más conexiones.</h2><Button asChild variant="ghost" className="tw:h-12 tw:text-[16px]"><Link href="/#servicios">Todos los servicios <ArrowRight size={18} aria-hidden="true" /></Link></Button></div>
           <div className="interior-related-grid">{related.map(s => <ServiceTile key={s.slug} service={s} editorial />)}</div>
         </div>
       </section>

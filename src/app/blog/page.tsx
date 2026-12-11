@@ -12,7 +12,7 @@ export default function BlogPage() {
         <div><h2>Ideas en camino.</h2><p className="interior-note tw:mt-5">Contenido editorial en preparación.</p></div>
         <div>
           <p className="interior-body">Estamos preparando los primeros artículos y recursos. Publicaremos contenido con referencias comprobables y aplicaciones prácticas.</p>
-          <Button asChild className="tw:mt-7 tw:h-12 tw:rounded-full tw:px-5 tw:text-[16px]"><Link href="/servicios">Explora nuestros servicios <ArrowRight size={18} aria-hidden="true" /></Link></Button>
+          <Button asChild className="tw:mt-7 tw:h-12 tw:rounded-full tw:px-5 tw:text-[16px]"><Link href="/#servicios">Explora nuestros servicios <ArrowRight size={18} aria-hidden="true" /></Link></Button>
         </div>
       </div>
     </section>

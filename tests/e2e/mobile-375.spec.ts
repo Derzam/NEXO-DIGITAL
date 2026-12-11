@@ -57,9 +57,11 @@ test("375 × 667: Home hero and editorial menu remain usable", async ({ page }, 
   // POSTMERGE-01: every destination, each once («Portafolio» is the /portafolio page, listed
   // under «Páginas»; it no longer doubles as an in-page anchor).
   const names = (await links.allTextContents()).map((text) => text.replace(/\s*\(abre WhatsApp.*\)$/, "").trim());
+  // NEXO-SERVICES-CONSOLIDATION-01: «Servicios» is a section of this page only (the /servicios
+  // catalogue was retired), so it is listed once, under «En esta página».
   expect(names).toEqual([
     "Servicios", "Laboratorio", "Proceso", "Contacto",
-    "Servicios", "Soluciones", "Portafolio", "Nosotros", "Blog", "Contacto",
+    "Soluciones", "Portafolio", "Nosotros", "Blog", "Contacto",
     "Cotizar proyecto",
   ]);
   await expect(panel.getByRole("link", { name: "Portafolio", exact: true })).toHaveAttribute("href", "/portafolio");
@@ -76,9 +78,11 @@ test("375 × 667: Home hero and editorial menu remain usable", async ({ page }, 
   await menu.tap();
   await expect(panel).toBeHidden();
   await menu.tap();
-  await panel.getByRole("link", { name: "Servicios", exact: true }).last().tap();
-  await expect(page).toHaveURL(/\/servicios$/);
-  await expect(panel).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: "Servicios", exact: true })).toHaveAttribute("href", "#servicios");
+  await panel.getByRole("link", { name: "Servicios", exact: true }).tap();
+  await expect(page).toHaveURL(/\/#servicios$/);
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#servicios")).toBeInViewport();
 });
 
 test("375 × 667: interior header and sheet menu remain usable", async ({ page }, testInfo) => {
@@ -112,6 +116,7 @@ test("375 × 667: interior header and sheet menu remain usable", async ({ page }
   await menu.tap();
   await expect(dialog).toBeVisible();
   await links.filter({ hasText: "Servicios" }).tap();
-  await expect(page).toHaveURL(/\/servicios$/);
+  await expect(page).toHaveURL(/\/#servicios$/);
   await expect(dialog).toBeHidden();
+  await expect(page.locator("#servicios")).toBeInViewport();
 });

@@ -42,7 +42,7 @@ export function LegacyHome() {
                 size="lg"
                 className="tw:h-13 tw:rounded-full tw:px-7 tw:text-[15px] tw:shadow-none"
               >
-                <Link href="/servicios">
+                <Link href="/#servicios">
                   Explorar servicios{" "}
                   <ArrowUpRight className="tw:size-5" aria-hidden="true" />
                 </Link>

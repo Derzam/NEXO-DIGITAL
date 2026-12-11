@@ -78,7 +78,7 @@ export const portfolioProjects: readonly PortfolioProject[] = [
     image: { src: "/images/projects/orventi.webp", width: 1600, height: 757, alt: "Pantalla de inventario y Kardex valorizado de ORVENTI Demo" },
     tone: "cyan",
     action: { label: "Solicitar un sistema similar", whatsapp: "Hola, quiero solicitar un sistema web empresarial similar a ORVENTI para mi negocio." },
-    secondary: { label: "Ver referencias en servicios", href: "/servicios#proyectos-referencia" },
+    secondary: { label: "Ver referencias en servicios", href: "/#servicios" },
     featured: true,
   },
   {

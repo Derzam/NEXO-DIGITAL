@@ -127,7 +127,7 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     const hero = page.locator("#inicio");
-    await expect(hero.getByRole("link", { name: "Explorar servicios" })).toHaveAttribute("href", "/servicios");
+    await expect(hero.getByRole("link", { name: "Explorar servicios" })).toHaveAttribute("href", "/#servicios");
     await expect(hero.getByRole("link", { name: /Cotizar proyecto/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
     await expect(page.locator("#contacto").getByRole("link", { name: "Preparar mi solicitud" })).toHaveAttribute("href", "/contacto");
     await expect(page.locator("#servicios").getByRole("link")).toHaveCount(9);
@@ -566,7 +566,8 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     await expect(page.locator("[data-v6-root]")).toHaveCount(1);
     await expect(page.locator("header[data-proposal]")).toHaveCount(0);
     await expect(page.locator("footer[data-proposal]")).toHaveCount(0);
-    for (const path of ["/portafolio", "/servicios"]) {
+    // NEXO-SERVICES-CONSOLIDATION-01: /servicios redirects to /#servicios; a service page stands in.
+    for (const path of ["/portafolio", "/servicios/sistemas-web"]) {
       await page.goto(path);
       await expect(page.locator("header[data-proposal]")).toBeVisible();
       await expect(page.locator("footer[data-proposal]")).toHaveCount(1);
@@ -581,8 +582,10 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
 
   test("navegación cliente: al salir de /v6 vuelven la cabecera, el pie y el fondo del sitio", async ({ page }) => {
     await openV6(page);
-    await page.locator("#inicio").getByRole("link", { name: "Explorar servicios" }).click();
-    await expect(page).toHaveURL(/\/servicios$/);
+    // «Explorar servicios» now opens the Home's gallery (/#servicios); the interior page is reached
+    // from the footer (NEXO-SERVICES-CONSOLIDATION-01).
+    await page.getByRole("navigation", { name: "Pie de página" }).getByRole("link", { name: "Soluciones", exact: true }).click();
+    await expect(page).toHaveURL(/\/soluciones$/);
     await expect(page.locator("header[data-proposal]")).toBeVisible();
     await expect(page.locator("footer[data-proposal]")).toHaveCount(1);
     await expect(page.locator("[data-v6-product]")).toHaveCount(0);

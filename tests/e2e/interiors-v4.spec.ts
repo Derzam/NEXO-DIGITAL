@@ -43,7 +43,8 @@ test("about methodology supports keyboard and blog preserves its empty state", a
   await expect(page.getByText("Contenido editorial en preparación.")).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(0);
   await page.getByRole("link", { name: "Explora nuestros servicios", exact: true }).click();
-  await expect(page).toHaveURL("/servicios");
+  await expect(page).toHaveURL("/#servicios");
+  await expect(page.locator("#servicios")).toBeInViewport();
 });
 
 test("contact inline errors are announced and native fields keep keyboard order", async ({ page }, testInfo) => {
@@ -124,6 +125,6 @@ test("all nine services retain exact quotations and catalog discovery", async ({
     const url = new URL((await link.getAttribute("href"))!);
     expect(url.origin + url.pathname).toBe("https://wa.me/593984447960");
     expect(url.searchParams.get("text")).toBe("Hola, quiero cotizar el servicio de " + title + " con Nexo Digital Studio.");
-    await expect(page.getByRole("link", { name: "Todos los servicios", exact: true })).toHaveAttribute("href", "/servicios");
+    await expect(page.getByRole("link", { name: "Todos los servicios", exact: true })).toHaveAttribute("href", "/#servicios");
   }
 });

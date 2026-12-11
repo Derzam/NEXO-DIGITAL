@@ -52,7 +52,7 @@ export function InteriorBreadcrumb({
       <ChevronRight size={14} aria-hidden="true" />
       {services ? (
         <>
-          <Link href="/servicios">Servicios</Link>
+          <Link href="/#servicios">Servicios</Link>
           <ChevronRight size={14} aria-hidden="true" />
         </>
       ) : null}

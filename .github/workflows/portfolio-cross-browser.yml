@@ -2,6 +2,7 @@ name: Portfolio cross-browser
 
 # NDS-V5B-R1: valida /portafolio en Firefox y WebKit. Solo corre cuando cambia el portafolio.
 # NEXO-V6-P1: también valida el prototipo aislado /v6.
+# NEXO-SERVICES-CONSOLIDATION-01: también la redirección /servicios → /#servicios y la navegación hacia Servicios.
 # NEXO-V6-P4-A: también las carpetas de proyectos de la Home y la estabilidad del Laboratorio en WebKit móvil.
 # Independiente de "Website QA"; puede retirarse sin afectarlo.
 on:
@@ -24,6 +25,12 @@ on:
       - "src/components/shadcn/glass-folder-cards.module.css"
       - "tests/e2e/nexo-v6-p4-folders.spec.ts"
       - "tests/e2e/nexo-v6-p4-b-services.spec.ts"
+      - "tests/e2e/services-consolidation.spec.ts"
+      - "next.config.ts"
+      - "src/lib/premium-routes.ts"
+      - "src/components/proposal/header.tsx"
+      - "src/components/proposal/footer.tsx"
+      - "src/components/interiors/shell.tsx"
       - "src/lib/content.ts"
       - "src/app/layout.tsx"
       - "src/app/page.tsx"

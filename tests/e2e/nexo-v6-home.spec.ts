@@ -150,7 +150,7 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await expect(page.locator("footer[data-proposal]")).toHaveCount(0);
     const footer = page.getByRole("navigation", { name: "Pie de página" });
     for (const [href, name] of [
-      ["/servicios", "Servicios"],
+      ["/#servicios", "Servicios"],
       ["/soluciones", "Soluciones"],
       ["/nosotros", "Nosotros"],
       ["/portafolio", "Portafolio"],
@@ -170,8 +170,10 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
       const quote = menu.getByRole("link", { name: /Cotizar proyecto/ });
       await quote.scrollIntoViewIfNeeded();
       await expect(quote).toBeInViewport();
-      // Section links stay in-page.
-      await menu.getByRole("link", { name: "Servicios", exact: true }).first().click();
+      // Section links stay in-page. NEXO-SERVICES-CONSOLIDATION-01: «Servicios» is listed once,
+      // as a section of this page (the /servicios catalogue was retired).
+      await expect(menu.getByRole("link", { name: "Servicios", exact: true })).toHaveCount(1);
+      await menu.getByRole("link", { name: "Servicios", exact: true }).click();
       await expect(page).toHaveURL(/#servicios$/);
       await expect(menu).toBeHidden();
       await expect(page.locator("#servicios")).toBeInViewport();
@@ -210,7 +212,9 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await expect(page.locator('[data-v6-root] header a[href="#portafolio"]')).toHaveCount(0);
   });
 
-  test("navegación cliente / → /servicios → /portafolio y Atrás, sin cabeceras duplicadas ni menú abierto", async ({ page }, testInfo) => {
+  // NEXO-SERVICES-CONSOLIDATION-01: /servicios redirects to /#servicios, so the interior page of
+  // this walk is /soluciones (same interior header and footer).
+  test("navegación cliente / → /soluciones → /portafolio y Atrás, sin cabeceras duplicadas ni menú abierto", async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     // WebKit logs a Link prefetch (?_rsc=) that a navigation cancels as "due to access control
@@ -223,11 +227,11 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await openHome(page);
     if (viewportWidth(testInfo) < 1100) { // P2-R1: the editorial nav shows its links from 1100px
       await page.getByText("Menú", { exact: true }).click();
-      await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Servicios", exact: true }).last().click();
+      await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Soluciones", exact: true }).click();
     } else {
-      await page.locator("#inicio").getByRole("link", { name: "Explorar servicios" }).click();
+      await page.getByRole("navigation", { name: "Pie de página" }).getByRole("link", { name: "Soluciones", exact: true }).click();
     }
-    await expect(page).toHaveURL(/\/servicios$/);
+    await expect(page).toHaveURL(/\/soluciones$/);
     await expect(page.locator("header[data-proposal]")).toHaveCount(1);
     await expect(page.locator("footer[data-proposal]")).toHaveCount(1);
     await expect(page.locator("[data-v6-root], [data-v6-product]")).toHaveCount(0);
@@ -238,7 +242,7 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await expect(page).toHaveURL(/\/portafolio$/);
     await expect(page.locator("header[data-proposal]")).toHaveCount(1);
     await page.goBack();
-    await expect(page).toHaveURL(/\/servicios$/);
+    await expect(page).toHaveURL(/\/soluciones$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("[data-v6-root]")).toHaveCount(1);

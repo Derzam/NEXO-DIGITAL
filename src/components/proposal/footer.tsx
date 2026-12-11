@@ -34,7 +34,7 @@ export function ProposalFooter() {
             className="tw:grid tw:grid-cols-2 tw:content-start tw:gap-x-5 tw:gap-y-3 tw:text-[15px] tw:text-muted-foreground"
           >
             {[
-              ["/servicios", "Servicios"],
+              ["/#servicios", "Servicios"],
               ["/soluciones", "Soluciones"],
               ["/nosotros", "Nosotros"],
               ["/portafolio", "Portafolio"],

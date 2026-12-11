@@ -35,7 +35,7 @@ export function RefinedSections() {
               variant="link"
               className="tw:min-h-11 tw:px-0 tw:text-[16px] tw:text-[#cbe9ff]"
             >
-              <Link href="/servicios">
+              <Link href="/#servicios">
                 Ver todos los servicios <ArrowUpRight aria-hidden="true" />
               </Link>
             </Button>
