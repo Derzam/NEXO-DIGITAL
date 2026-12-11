@@ -148,7 +148,26 @@ Local (Chromium, proyectos mobile-375 con movimiento reducido, mobile-390, table
 - Suite completa: 623 pasan. Fallos locales:
   - `v4-1 … record a short real-motion browser demonstration`: necesita ffmpeg, que no está en el entorno local. Pasa en CI.
   - `v5b-p2 … cada referencia es accesible desde el índice` (mobile-375): solo `/portafolio`, que no cambió. Falló con la máquina saturada, y en aislado pasa 3/3 en esta rama y 2/2 en `main`; repetida 4 veces con su archivo completo: 36/36.
-- Firefox, WebKit y la repetición ×20 del Laboratorio en WebKit móvil se ejecutan en CI («Portfolio cross-browser»), porque en este entorno no se pueden descargar esos navegadores. Resultados en el PR.
+- Firefox, WebKit y la repetición ×20 del Laboratorio en WebKit móvil se ejecutan en CI («Portfolio cross-browser»), porque en este entorno no se pueden descargar esos navegadores.
+
+CI sobre `203f3ee`, sin fallos ni pruebas intermitentes:
+
+| Trabajo | Resultado |
+| --- | --- |
+| Website QA (Chromium, 4 proyectos, Axe incluido) | 629 pasan, 37 omitidas, 0 fallan |
+| Portfolio cross-browser · Firefox | 177 pasan, 17 omitidas, 0 fallan |
+| Portfolio cross-browser · WebKit (móvil, tablet, escritorio) | 271 pasan, 20 omitidas, 0 fallan |
+| Laboratorio ×20 en WebKit móvil, sin reintentos | 40/40 (2 pruebas × 20) |
+
+### 11.1 Corrección de compatibilidad WebKit y sincronización de pruebas
+
+Tres fallos del CI, investigados hasta la causa. Ninguno pedía tocar el diseño ni el código de producción:
+
+1. **WebKit tablet, «cada proyecto del abanico es seleccionable» (`carpeta-web → centro-psicologico-dharma`).** Se reproduce igual en Chromium con el viewport del iPad landscape (1080×810, 2×2). No es hit testing de WebKit, ni capas 3D, ni geometría. La prueba no desplazaba la página: tras recorrer las cuatro carpetas, el abanico abierto de la primera fila quedaba bajo la barra fija de navegación y `elementFromPoint` devolvía el menú. Ahora la hoja se centra en la vista antes de muestrear los mismos tres puntos de su franja superior. Comprueba lo mismo con la misma exigencia.
+2. **Website QA (Chromium), esperas de animación caducadas (`settle`).** En el CI, el montaje de la escena 3D del asistente (PR #32, WebGL por software) produjo tareas largas de más de 3 s. Si coinciden con la sonda de 5 s, la bloquean. Se reprodujo en local con un solo núcleo, con tareas largas medidas de 3,2 a 3,4 s. Las transiciones de las carpetas terminan siempre en ≤1,1 s. La condición sigue siendo 0 animaciones finitas en curso; solo el margen de espera pasa a 15 s.
+3. **El paso «Digital Lab stability (WebKit mobile ×20)» no corría** si fallaba un paso anterior. Ahora usa `!cancelled()`.
+
+Nota: con un solo núcleo, el asistente se queda a propósito en el póster en móvil (`hardwareConcurrency ≤ 2` en puntero grueso, regla del PR #32). Es un artefacto de esa prueba local, no del CI.
 
 Validación de los 18 puntos del encargo:
 
@@ -201,7 +220,8 @@ No se relajó ninguna aserción de accesibilidad, colisiones ni rendimiento.
 2. **Abanico en escritorio.** Como en el original, solo la hoja delantera se ve entera; las demás muestran su franja con nombre y suben al pasar. Las capturas completas están en `/portafolio`.
 3. **Altura.** En 2 × 2 (1024–1439 px) el hueco reservado para el abanico deja un espacio generoso entre filas.
 4. **Prueba `v5b-p2 … índice` en mobile-375.** Puede fallar con la máquina saturada, igual que la ya conocida `v4-1 scroll reveal records`.
-5. **CI.** El trabajo de WebKit suma la repetición ×20 del Laboratorio, unos minutos más (el límite del job pasa de 35 a 45 min).
+5. **Montaje de la escena 3D del asistente (PR #32, sin cambios aquí).** Su tarea larga (~1 s en local, 3 s o más con la CPU saturada) puede retrasar un clic en una carpeta si coincide con él. Está acotado: el asistente espera 1,8 s de calma y como máximo 6 s a que terminen las animaciones. Para reducirlo habría que tocar el asistente, y eso necesita autorización.
+6. **CI.** El trabajo de WebKit suma la repetición ×20 del Laboratorio, unos minutos más (el límite del job pasa de 35 a 45 min).
 
 ## 14. Estrategia de reversión
 
