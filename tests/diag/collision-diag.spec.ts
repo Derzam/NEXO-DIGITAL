@@ -4,8 +4,7 @@ import { test, type Page } from "@playwright/test";
 const VARIANTS = {
   base: "",
   noGL: "noGL",
-  noBlur: "[class*='glass-folder-cards_front']{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}",
-  noWillChange: "#servicios *{will-change:auto!important}",
+  noTransition: "[data-nexo-assistant]{transition:none!important}",
 } as const;
 
 async function instrument(page: Page, variant: keyof typeof VARIANTS) {
@@ -75,7 +74,12 @@ for (const variant of Object.keys(VARIANTS) as Array<keyof typeof VARIANTS>) {
       const late = await page.evaluate(() => {
         const root = document.querySelector("[data-nexo-assistant]") as HTMLElement;
         const b = root.querySelector("button[aria-haspopup]")!.getBoundingClientRect();
-        return { now: Math.round(performance.now()), top: Math.round(b.top), scene: root.dataset.scene };
+        const anims = root.getAnimations().map((a) => ({
+          n: a.constructor.name, p: a.playState, ct: Math.round(Number(a.currentTime)), st: Math.round(Number(a.startTime)),
+          prop: (a as CSSTransition).transitionProperty,
+        }));
+        return { now: Math.round(performance.now()), tl: Math.round(Number(document.timeline.currentTime)), top: Math.round(b.top),
+          scene: root.dataset.scene, lift: root.style.getPropertyValue("--a-lift"), tf: getComputedStyle(root).transform, anims };
       });
       rows.push({ y, t, evalMs, stepMs: Date.now() - start, ...s, late });
     }
