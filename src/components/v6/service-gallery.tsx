@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./service-gallery.module.css";
+import { Scene, type GalleryScene } from "./service-scenes";
 
-export type GalleryScene = "web" | "software" | "apps" | "flows" | "ai" | "extras";
+export type { GalleryScene };
 
 export type GalleryChapter = {
   id: string;
@@ -59,13 +60,33 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
       const step = Math.max(1, (rail.offsetHeight - (stage?.offsetHeight ?? 0)) / Math.max(1, chapters.length - 1));
       geometry.current = { top: rail.getBoundingClientRect().top + window.scrollY - navHeight(node), step };
     };
+    const items = () => Array.from(node.querySelectorAll<HTMLElement>("[data-sg-chapter]"));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    /** Writes the scroll-linked scene inputs on one chapter (see service-scenes.tsx). */
+    const paint = (item: HTMLElement, local: number, flow: number) => {
+      const l = Math.min(1, Math.max(-1, local));
+      item.style.setProperty("--sg-local", l.toFixed(3));
+      item.style.setProperty("--sg-near", (1 - Math.abs(l)).toFixed(3));
+      item.style.setProperty("--sg-flow", Math.min(1, Math.max(0, flow)).toFixed(3));
+    };
     const update = () => {
       frame = 0;
+      if (still.matches) return;
+      if (!media.matches) {
+        // Stacked chapters: each scene plays as its card crosses the viewport.
+        const vh = window.innerHeight;
+        for (const item of items()) {
+          const box = item.getBoundingClientRect();
+          if (box.bottom < -vh || box.top > vh * 2) continue;
+          paint(item, (vh / 2 - (box.top + box.height / 2)) / vh, (vh - box.top) / (vh * 0.75));
+        }
+        return;
+      }
       const { top, step } = geometry.current;
       const progress = (window.scrollY - top) / step;
       const next = Math.min(chapters.length - 1, Math.max(0, Math.round(progress)));
-      // Chapter position (0…count-1, fractional), drives the scroll-linked depth of each scene.
-      node.style.setProperty("--sg-progress", Math.min(chapters.length - 1, Math.max(0, progress)).toFixed(3));
+      // Pinned stage: a chapter's position against the stage, 0 when it is centred.
+      items().forEach((item, index) => paint(item, progress - index, progress - index + 0.5));
       if (next !== current) {
         current = next;
         setActive(next);
@@ -78,26 +99,26 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
       const pin = media.matches;
       node.dataset.mode = pin ? "pin" : "stack";
       setPinned(pin);
-      if (pin) {
-        measure();
-        update();
-        window.addEventListener("scroll", onScroll, { passive: true });
-      } else {
-        window.removeEventListener("scroll", onScroll);
+      if (still.matches) {
+        // Reduced motion: drop the inputs so every scene shows its complete, resting state.
+        for (const item of items()) for (const name of ["--sg-local", "--sg-near", "--sg-flow"]) item.style.removeProperty(name);
       }
+      if (pin) measure();
+      update();
     };
     const resize = new ResizeObserver(() => {
-      if (media.matches) {
-        measure();
-        onScroll();
-      }
+      if (media.matches) measure();
+      onScroll();
     });
     resize.observe(document.documentElement);
     resize.observe(rail);
     media.addEventListener("change", apply);
+    still.addEventListener("change", apply);
+    window.addEventListener("scroll", onScroll, { passive: true });
     apply();
     return () => {
       media.removeEventListener("change", apply);
+      still.removeEventListener("change", apply);
       window.removeEventListener("scroll", onScroll);
       resize.disconnect();
       if (frame) cancelAnimationFrame(frame);
@@ -108,6 +129,16 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
   const goTo = (index: number, smooth: boolean) => {
     const { top, step } = geometry.current;
     window.scrollTo({ top: Math.round(top + index * step), behavior: smooth ? "smooth" : "instant" });
+  };
+
+  /**
+   * Keyboard focus landed in a chapter that is not on stage: bring it on stage. The browser may
+   * still apply its own scroll-into-view for the focused link after this handler, so the jump is
+   * applied again on the next frame to win over it.
+   */
+  const focusChapter = (index: number) => {
+    goTo(index, false);
+    requestAnimationFrame(() => goTo(index, false));
   };
 
   return (
@@ -130,8 +161,8 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
                 className={styles.chapter}
                 data-sg-chapter={chapter.id}
                 data-state={pinned ? (index === active ? "active" : index < active ? "before" : "after") : undefined}
-                style={{ "--sg-glow": chapter.glow, "--sg-i": index } as CSSProperties}
-                onFocus={pinned && index !== active ? () => goTo(index, false) : undefined}
+                style={{ "--sg-glow": chapter.glow } as CSSProperties}
+                onFocus={pinned && index !== active ? () => focusChapter(index) : undefined}
               >
                 <span className={styles.numeral} aria-hidden="true">
                   {chapter.n}
@@ -190,77 +221,4 @@ export function ServiceGallery({ chapters }: { chapters: readonly GalleryChapter
       </div>
     </div>
   );
-}
-
-/** One drawn scene per family: what the service builds, not a stock picture. */
-function Scene({ kind }: { kind: GalleryScene }) {
-  switch (kind) {
-    case "web":
-      return (
-        <div className={styles.web}>
-          <span className={styles.webSheet} />
-          <span className={styles.webSheet} />
-          <span className={`${styles.webSheet} ${styles.webFront} ${styles.float}`}>
-            <i className={styles.lineAccent} />
-            <i className={styles.lineTitle} />
-            <i className={styles.lineTitleShort} />
-            <i className={styles.lineText} />
-            <b className={styles.pill}>Escríbenos</b>
-          </span>
-        </div>
-      );
-    case "software":
-      return (
-        <div className={styles.software}>
-          <div className={`${styles.grid} ${styles.float}`}>
-            {Array.from({ length: 12 }, (_, i) => (
-              <i key={i} data-tone={[1, 5, 7, 10].includes(i) ? (i === 5 ? "fill" : i === 10 ? "cyan" : "on") : undefined} />
-            ))}
-          </div>
-        </div>
-      );
-    case "apps":
-      return (
-        <div className={styles.apps}>
-          <span className={`${styles.phone} ${styles.phoneSide}`} />
-          <span className={`${styles.phone} ${styles.phoneFront} ${styles.float}`}>
-            <i className={styles.phoneMedia} />
-            <i className={styles.lineText} />
-            <i className={styles.lineTextShort} />
-            <b className={styles.pill}>Confirmar</b>
-          </span>
-          <span className={`${styles.phone} ${styles.phoneSide} ${styles.phoneRight}`} />
-        </div>
-      );
-    case "flows":
-      return (
-        <div className={styles.flows}>
-          <div className={styles.flowRow}>
-            <i className={styles.node} />
-            <i className={styles.wire} />
-            <i className={`${styles.node} ${styles.nodeHub} ${styles.float}`} />
-            <i className={styles.wire} />
-            <i className={styles.node} />
-          </div>
-        </div>
-      );
-    case "ai":
-      return (
-        <div className={styles.ai}>
-          <i className={styles.ring} />
-          <i className={`${styles.ring} ${styles.ringInner}`} />
-          <i className={`${styles.orb} ${styles.float}`} />
-          <span className={`${styles.bubble} ${styles.bubbleAsk}`}>¿Qué horarios tienen?</span>
-          <span className={`${styles.bubble} ${styles.bubbleAnswer}`}>Te propongo dos opciones.</span>
-        </div>
-      );
-    case "extras":
-      return (
-        <div className={styles.extras}>
-          <span className={styles.tower}>API</span>
-          <span className={`${styles.tower} ${styles.towerTall} ${styles.float}`}>QA</span>
-          <span className={`${styles.tower} ${styles.towerShort}`}>SEO</span>
-        </div>
-      );
-  }
 }

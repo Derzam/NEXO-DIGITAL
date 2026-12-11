@@ -1,6 +1,6 @@
 # NEXO-V6-P4-B — Servicios como galería cinematográfica
 
-**Estado:** Draft, pendiente de revisión de Alex. No fusionar sin su autorización.
+**Estado:** Draft, con el refinamiento R1 (§9). Pendiente de revisión de Alex. No fusionar sin su autorización.
 **Base:** `main` en `b143441` (P4-A fusionado).
 **Dirección:** B, «Cinematic Service Gallery», elegida por Alex el 2026-12-11 a partir de la exploración P4-B-PRE ([canvas](https://claude.ai/artifact/Ak8L7cUcxeDFUvVLLX6Fgr)).
 
@@ -85,3 +85,91 @@ Datos completos: `docs/evidence/nexo-v6-p4-b/rendimiento-*.json`.
 ## 8. Fuera de alcance
 
 No se tocan: el Hero, el ratón viajero K0–K4, el Digital Lab, Proyectos destacados (Glass Folder Cards), el Portafolio, NEXO Assistant, Soluciones por sector ni el Proceso de trabajo. P4-C y P4-D no se han empezado.
+
+## 9. R1 — Refinamiento cinematográfico premium (2026-12-11)
+
+Alex aprobó la estructura (dirección B, seis capítulos, escenario fijado, transiciones de profundidad, índice, scroll), pero pidió sustituir las escenas, que parecían wireframes, por composiciones al nivel de Glass Folder Cards. No se ha reconstruido la galería: se han rehecho solo las escenas y su movimiento.
+
+### 9.1 Escenas
+
+Las escenas están en `src/components/v6/service-scenes.tsx` y `service-scenes.module.css`. Las capturas son las mismas, ya autorizadas, que usa el portafolio (`public/images/projects`), servidas con `next/image` en carga diferida y prioridad baja. No hay imágenes de stock.
+
+| Capítulo | Escena |
+| --- | --- |
+| 01 Web | Dos ventanas de navegador flotantes en profundidad, con barra y dirección: Centro Psicológico Dharma (`centropsicologicodharma.com`) y Sweets by Kate. Sweets no muestra dominio, porque aún no está definido. |
+| 02 Software | ORVENTI como núcleo administrativo, con el distintivo «Demo · datos de prueba». Alrededor, los módulos conectados: Mouly · recepción (captura real), Inventario y Reportes (dibujados, sin cifras). |
+| 03 Apps | Tres dispositivos con marco, isla, botones laterales y reflejo, con las capturas de LlevaKí Rider, Delivery y Negocios en su proporción original. |
+| 04 Automatización | Flujo Evento → Procesamiento → Validación → Acción, con iconos, raíl, paquetes de datos y un registro «Ejecución de ejemplo». Lleva la etiqueta «Ejemplo ilustrativo», así que no se presenta como una automatización real conectada. |
+| 05 IA | Núcleo neuronal en SVG: halo, tres órbitas, nodos luminosos, sinapsis y anillos. Debajo, una «Conversación ilustrativa» con la pregunta, el indicador de procesamiento y la respuesta. |
+| 06 Complementos | Tres módulos conectados: API (petición y respuesta JSON, 200 OK), QA (cuatro comprobaciones que se validan) y SEO (resultado de búsqueda y estructura h1–h3). |
+
+### 9.2 Movimiento
+
+Para cada capítulo, la galería escribe tres variables mientras se desplaza la página:
+
+- `--sg-local` (de −1 a 1): posición del capítulo respecto al escenario.
+- `--sg-near` (de 0 a 1): lo cerca que está de ocuparlo.
+- `--sg-flow` (de 0 a 1): avance dentro del capítulo.
+
+Cada escena las usa a su manera:
+
+- **Web:** las ventanas se separan en profundidad y un reflejo cruza el cristal.
+- **Software:** los módulos se acoplan al núcleo, las barras crecen y las conexiones avanzan.
+- **Apps:** los teléfonos se abren en abanico y giran.
+- **Automatización:** el raíl se llena, los nodos se encienden por turno, los paquetes recorren el flujo y el registro avanza.
+- **IA:** las órbitas giran y las sinapsis fluyen; la conversación pasa de la pregunta al procesamiento y a la respuesta.
+- **Complementos:** los módulos llegan, se completa la respuesta de la API, se marcan las comprobaciones de QA y se construye la estructura SEO.
+
+Todo depende del desplazamiento, así que es reversible. No hay animaciones infinitas: la spec lo comprueba, porque bloquearían el montaje del asistente 3D. En móvil, cada escena se reproduce al cruzar la pantalla. Con movimiento reducido o sin JavaScript, las escenas se muestran completas y en reposo.
+
+Además, al enfocar con el teclado un enlace de un capítulo oculto, el salto se repite en el siguiente fotograma. Así gana al desplazamiento automático del navegador.
+
+### 9.3 Móvil
+
+- Escenas de 228–261 px (antes 230), legibles gracias a mínimos de tamaño de texto.
+- «Incluye» pasa a una sola línea de texto.
+- Sección de 3589 px a 390 px, frente a 3774 px antes del R1.
+- Enlaces de 44 px.
+- En contenedores estrechos se omiten piezas secundarias: Inventario, el registro del flujo y la estructura SEO.
+
+### 9.4 Matriz de 7 resoluciones
+
+Datos en `docs/evidence/nexo-v6-p4-b/r1/matriz-7-resoluciones.json`.
+
+| Ancho | Modo | Altura de la sección | Desbordamiento | Borde del carril |
+| --- | --- | --- | --- | --- |
+| 375 | apilado | 3579 px | 0 | 94,4 % |
+| 390 | apilado | 3589 px | 0 | 94,6 % |
+| 430 | apilado | 3721 px | 0 | 94,4 % |
+| 768 | apilado (2 columnas) | 2784 px | 0 | 94,5 % |
+| 1024 | fijado | 3412 px | 0 | 78 % |
+| 1440 | fijado | 4004 px | 0 | 78 % |
+| 1920 | fijado | 4729 px | 0 | 78 % |
+
+En modo fijado, la escena nunca pasa del 78 % del ancho, así que el margen del ratón viajero queda libre.
+
+### 9.5 Rendimiento
+
+- El LCP sigue siendo el ratón del hero, a unos 200–216 ms en móvil 390 en local.
+- Las capturas de las escenas se piden después del LCP: son diferidas y de prioridad baja.
+- Al cargar se descargan unos 80 KB más de imagen en escritorio (`next/image` a 828–1080 px).
+- CLS 0.
+- JS: +2,6 KB.
+- Datos: `docs/evidence/nexo-v6-p4-b/r1/rendimiento-r1.json`.
+
+### 9.6 QA
+
+- Chromium local: las specs de la Home y la spec de la galería pasan. Se añadieron dos pruebas R1:
+  - Capturas autorizadas, avisos honestos y ninguna animación infinita.
+  - Movimiento ligado al scroll y reversible.
+- Una ejecución con 4 workers dio un fallo puntual del asistente en tableta (montaje de la escena 3D al enfocar en menos de 1 s). Repetida 35 veces de forma aislada, pasó siempre. Se vigila en el CI.
+- Firefox, WebKit, Axe y Lab ×20 se validan en el CI del PR.
+
+### 9.7 Evidencias R1
+
+En `docs/evidence/nexo-v6-p4-b/r1/`:
+- `comparativa-0N-*.jpg`: antes y después de las seis escenas.
+- `despues-1440-cap1…6.webp`
+- `movil-{375,390,430}-*.webp`: los seis capítulos en cada ancho.
+- `matriz-*.webp`
+- `grabacion-transiciones-1440.webp`: WebP animado de todo el recorrido fijado, de la entrada al capítulo 6.

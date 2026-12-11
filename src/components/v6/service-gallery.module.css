@@ -3,7 +3,7 @@
  * Default (phones, tablets, reduced motion, no JavaScript): six stacked chapters.
  * [data-mode="pin"] (≥1024 px with motion, set before first paint): a stage pinned under the nav
  * while the track scrolls past; one chapter on stage at a time, the others waiting in depth.
- * Only transform and opacity animate; every scene is drawn with CSS, no images.
+ * Only transform and opacity animate. Scenes live in service-scenes.* (R1: real captures + SVG/CSS).
  */
 
 .gallery {
@@ -52,8 +52,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 230px;
-  perspective: 900px;
+  height: clamp(240px, 66vw, 320px);
 }
 
 .copy {
@@ -139,6 +138,39 @@
   color: var(--ink-2);
   font-size: 12.5px;
   line-height: 1.4;
+}
+
+/* Phones: "Incluye" reads as one compact line of text instead of pills, to keep the section short. */
+@media (max-width: 767px) {
+  .copy {
+    padding: 0 20px 22px;
+  }
+
+  .short {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .links {
+    margin-top: 6px;
+  }
+
+  .bullets {
+    gap: 0;
+    margin-top: 8px;
+  }
+
+  .bullets li {
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+
+  .bullets li + li::before {
+    margin: 0 8px;
+    color: var(--blue);
+    content: "·";
+  }
 }
 
 .srOnly {
@@ -235,12 +267,6 @@
   padding: 40px 0 40px 44px;
 }
 
-/* Scroll-linked depth: the front element of each scene drifts against the scroll while its
-   chapter is on stage, so the 3D layers read as depth. No time-based (infinite) animation. */
-.gallery[data-mode="pin"] .float {
-  translate: 0 calc((var(--sg-progress, 0) - var(--sg-i, 0)) * -36px);
-}
-
 .rail {
   position: absolute;
   right: 0;
@@ -297,320 +323,11 @@
 }
 
 
-/* ——— Scenes ——— */
-
-.scene i,
-.scene b {
-  display: block;
-}
-
-.pill {
-  width: max-content;
-  margin-top: auto;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--blue-fill);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.lineAccent,
-.lineTitle,
-.lineTitleShort,
-.lineText,
-.lineTextShort {
-  border-radius: 4px;
-}
-
-.lineAccent {
-  width: 30%;
-  height: 10px;
-  background: var(--cyan);
-}
-
-.lineTitle,
-.lineTitleShort {
-  height: 22px;
-  background: var(--ink);
-  opacity: 0.9;
-}
-
-.lineTitle {
-  width: 86%;
-}
-
-.lineTitleShort {
-  width: 60%;
-}
-
-.lineText,
-.lineTextShort {
-  height: 9px;
-  background: #2a4170;
-}
-
-.lineText {
-  width: 78%;
-}
-
-.lineTextShort {
-  width: 56%;
-}
-
-/* Web: three pages in depth, the front one a real layout. */
-.web {
-  position: relative;
-  width: min(78%, 440px);
-  aspect-ratio: 4 / 3;
-  transform-style: preserve-3d;
-  transform: rotateY(-22deg);
-}
-
-.webSheet {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #2a4170;
-  border-radius: 14px;
-  background: var(--surface);
-}
-
-.webSheet:nth-child(1) {
-  transform: translate3d(-18%, 8%, -120px);
-  opacity: 0.5;
-}
-
-.webSheet:nth-child(2) {
-  transform: translate3d(-9%, 4%, -60px);
-  opacity: 0.75;
-}
-
-.webFront {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 9%;
-  border-color: var(--blue);
-  background: linear-gradient(160deg, #12305c, var(--surface));
-  box-sizing: border-box;
-}
-
-/* Software: an isometric board of modules. */
-.software {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  width: min(70%, 380px);
-  aspect-ratio: 4 / 3;
-  transform: rotateX(52deg) rotateZ(-32deg);
-}
-
-.grid i {
-  border: 1px solid #2a4170;
-  border-radius: 8px;
-  background: var(--surface);
-}
-
-.grid i[data-tone="on"] {
-  border-color: var(--blue);
-  background: #12305c;
-}
-
-.grid i[data-tone="fill"] {
-  border-color: var(--blue-fill);
-  background: var(--blue-fill);
-}
-
-.grid i[data-tone="cyan"] {
-  border-color: var(--cyan);
-  background: rgb(119 207 255 / 0.7);
-}
-
-/* Apps: a client phone in front, two more in depth. */
-.apps {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6%;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-}
-
-.phone {
-  width: clamp(90px, 12vw, 170px);
-  aspect-ratio: 1 / 2;
-  border: 2px solid #2a4170;
-  border-radius: 28px;
-  background: var(--surface);
-  box-sizing: border-box;
-}
-
-.phoneSide {
-  width: clamp(76px, 10vw, 150px);
-  opacity: 0.75;
-  transform: rotateY(28deg) translateZ(-60px);
-}
-
-.phoneRight {
-  transform: rotateY(-28deg) translateZ(-60px);
-}
-
-.phoneFront {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12% 9%;
-  border-color: var(--blue);
-  background: linear-gradient(170deg, #12305c, var(--surface));
-}
-
-.phoneMedia {
-  height: 28%;
-  border-radius: 14px;
-  background: var(--blue-fill);
-  opacity: 0.8;
-}
-
-/* Automation: input, hub and output on a tilted plane. */
-.flows {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.flowRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  transform: rotateX(58deg) rotateZ(-18deg);
-}
-
-.node {
-  width: clamp(56px, 7vw, 110px);
-  aspect-ratio: 1;
-  border: 1px solid #2a4170;
-  border-radius: 16px;
-  background: var(--surface);
-}
-
-.nodeHub {
-  width: clamp(72px, 9vw, 140px);
-  border-color: var(--blue);
-  background: #12305c;
-}
-
-.wire {
-  width: clamp(28px, 4vw, 60px);
-  height: 4px;
-  background: repeating-linear-gradient(90deg, var(--cyan) 0 8px, transparent 8px 14px);
-}
-
-/* AI: an orb in its rings, a question and an answer. */
-.ai {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.ring {
-  position: absolute;
-  width: min(80%, 380px);
-  aspect-ratio: 1;
-  border: 1px solid #1f3254;
-  border-radius: 50%;
-}
-
-.ringInner {
-  width: min(58%, 280px);
-  border-color: #2a4170;
-}
-
-.orb {
-  width: min(38%, 170px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--cyan), var(--blue-fill) 55%, #12305c);
-  box-shadow: 0 0 80px rgb(33 100 232 / 0.6);
-}
-
-.bubble {
-  position: absolute;
-  padding: 10px 14px;
-  border: 1px solid #2a4170;
-  border-radius: 14px;
-  background: var(--raised);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.bubbleAsk {
-  top: 14%;
-  left: 6%;
-}
-
-.bubbleAnswer {
-  right: 4%;
-  bottom: 14%;
-  border-color: var(--blue);
-  background: #12305c;
-}
-
-/* Complements: three towers, QA the tallest. */
-.extras {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 6%;
-  width: 100%;
-  height: 78%;
-}
-
-.tower {
-  width: clamp(64px, 9vw, 130px);
-  height: 62%;
-  padding: 12px;
-  border: 1px solid #2a4170;
-  border-radius: 14px 14px 4px 4px;
-  background: linear-gradient(180deg, #12305c, var(--surface));
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 700;
-  box-sizing: border-box;
-}
-
-.towerTall {
-  height: 90%;
-  border-color: var(--blue);
-  background: linear-gradient(180deg, var(--blue-fill), var(--surface));
-}
-
-.towerShort {
-  height: 46%;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .chapter,
   .numeral,
   .railBar,
   .link span {
     transition: none !important;
-  }
-
-  .gallery[data-mode="pin"] .float {
-    translate: none;
   }
 }

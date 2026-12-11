@@ -1,0 +1,121 @@
+[
+ {
+  "width": 375,
+  "height": 667,
+  "mode": "stack",
+  "sectionHeight": 3579,
+  "overflowX": 0,
+  "laneRight": 354,
+  "sceneHeights": [
+   228,
+   228,
+   228,
+   228,
+   228,
+   228
+  ],
+  "laneRightPct": 94.4
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "mode": "stack",
+  "sectionHeight": 3589,
+  "overflowX": 0,
+  "laneRight": 369,
+  "sceneHeights": [
+   237,
+   237,
+   237,
+   237,
+   237,
+   237
+  ],
+  "laneRightPct": 94.6
+ },
+ {
+  "width": 430,
+  "height": 932,
+  "mode": "stack",
+  "sectionHeight": 3721,
+  "overflowX": 0,
+  "laneRight": 406,
+  "sceneHeights": [
+   261,
+   261,
+   261,
+   261,
+   261,
+   261
+  ],
+  "laneRightPct": 94.4
+ },
+ {
+  "width": 768,
+  "height": 1024,
+  "mode": "stack",
+  "sectionHeight": 2784,
+  "overflowX": 0,
+  "laneRight": 726,
+  "sceneHeights": [
+   339,
+   381,
+   358,
+   330,
+   358,
+   382
+  ],
+  "laneRightPct": 94.5
+ },
+ {
+  "width": 1024,
+  "height": 768,
+  "mode": "pin",
+  "sectionHeight": 3412,
+  "overflowX": 0,
+  "laneRight": 799,
+  "sceneHeights": [
+   543,
+   478,
+   478,
+   478,
+   478,
+   478
+  ],
+  "laneRightPct": 78
+ },
+ {
+  "width": 1440,
+  "height": 900,
+  "mode": "pin",
+  "sectionHeight": 4004,
+  "overflowX": 0,
+  "laneRight": 1123,
+  "sceneHeights": [
+   664,
+   586,
+   586,
+   586,
+   586,
+   586
+  ],
+  "laneRightPct": 78
+ },
+ {
+  "width": 1920,
+  "height": 1080,
+  "mode": "pin",
+  "sectionHeight": 4729,
+  "overflowX": 0,
+  "laneRight": 1498,
+  "sceneHeights": [
+   705,
+   622,
+   622,
+   622,
+   622,
+   622
+  ],
+  "laneRightPct": 78
+ }
+]

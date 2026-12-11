@@ -171,6 +171,66 @@ test.describe("NEXO-V6-P4-B · Galería cinematográfica de servicios", () => {
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
   });
 
+  test("R1: escenas con capturas autorizadas, avisos honestos y sin animaciones infinitas", async ({ page }) => {
+    await openHome(page);
+    const sources: Record<string, string[]> = {
+      web: ["centro-psicologico-dharma", "sweets-by-kate"],
+      software: ["orventi", "mouly-inventarios"],
+      apps: ["llevaki-delivery", "llevaki-rider", "llevaki-negocios"],
+    };
+    for (const [id, files] of Object.entries(sources)) {
+      const srcs = await chapter(page, id).locator("img").evaluateAll((imgs) => imgs.map((img) => decodeURIComponent((img as HTMLImageElement).src)));
+      for (const file of files) expect(srcs.some((src) => src.includes(`/images/projects/${file}.webp`))).toBe(true);
+    }
+    // Decorative scenes are hidden from assistive technology; their images carry no alt text.
+    for (const { id } of CHAPTERS) {
+      await expect(chapter(page, id).locator("[aria-hidden='true'] img:not([alt=''])")).toHaveCount(0);
+    }
+    await expect(chapter(page, "software")).toContainText("Demo · datos de prueba");
+    await expect(chapter(page, "automatizacion")).toContainText("Ejemplo ilustrativo");
+    await expect(chapter(page, "ia")).toContainText("Conversación ilustrativa");
+    for (const step of ["Evento", "Procesamiento", "Validación", "Acción"]) {
+      await expect(chapter(page, "automatizacion")).toContainText(step);
+    }
+    for (const part of ["Intercambio de datos", "Validación y pruebas", "Estructura y optimización"]) {
+      await expect(chapter(page, "complementos")).toContainText(part);
+    }
+    const infinite = await page.locator("#servicios").evaluate((el) =>
+      el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity).length,
+    );
+    expect(infinite).toBe(0);
+  });
+
+  test("R1: el movimiento de cada escena está ligado al desplazamiento y es reversible", async ({ page }, testInfo) => {
+    test.skip(reduced(testInfo), "Con movimiento reducido las escenas quedan en reposo.");
+    await openHome(page);
+    const read = () =>
+      chapter(page, "automatizacion").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--sg-flow")));
+    const scrollToChapter = (position: number) =>
+      page.evaluate((pos) => {
+        const target = document.querySelector<HTMLElement>("#servicio-automatizacion")!;
+        const root = document.querySelector<HTMLElement>("[data-sg-root]")!;
+        if (root.dataset.mode === "pin") {
+          const trackEl = root.querySelector<HTMLElement>(":scope > div")!;
+          const stage = trackEl.firstElementChild as HTMLElement;
+          const nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav-h")) || 0;
+          const top = trackEl.getBoundingClientRect().top + window.scrollY - nav;
+          const step = (trackEl.offsetHeight - stage.offsetHeight) / 5;
+          window.scrollTo({ top: top + step * (3 + pos), behavior: "instant" });
+        } else {
+          const box = target.getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + box.top - window.innerHeight * (0.9 - pos), behavior: "instant" });
+        }
+      }, position);
+    await scrollToChapter(-0.4);
+    await expect.poll(read).toBeLessThan(0.4);
+    const early = await read();
+    await scrollToChapter(0.4);
+    await expect.poll(read).toBeGreaterThan(early + 0.3);
+    await scrollToChapter(-0.4);
+    await expect.poll(read).toBeLessThan(early + 0.05);
+  });
+
   test("accesibilidad WCAG 2.1 AA de la galería", async ({ page }) => {
     await openHome(page);
     await page.locator("#servicios").scrollIntoViewIfNeeded();
