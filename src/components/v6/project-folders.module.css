@@ -1,0 +1,349 @@
+/*
+ * NEXO-V6-P4-A · Proyectos destacados con carpetas de cristal.
+ * Solo afecta a la sección #portafolio de la Home (y su referencia /v6).
+ * La escala de cada carpeta (--gf-k) se fija aquí por tramos, sin JavaScript:
+ * el tamaño nunca cambia tras hidratar, así que las carpetas no producen CLS.
+ */
+
+.block {
+  margin-bottom: clamp(64px, 7vw, 104px);
+}
+
+.head {
+  display: grid;
+  gap: 8px 48px;
+}
+
+.headAside {
+  align-self: end;
+}
+
+.headAside > p:first-child {
+  margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  /* El bloque ocupa también el margen derecho que la Home reserva al producto viajero
+     (ya se ha desvanecido al llegar aquí): mismo margen a ambos lados.
+     margin = −(22 % del ancho de la página − --pad), expresado sobre el ancho del bloque. */
+  .block {
+    margin-right: calc(-28.205% + 0.718 * var(--pad));
+  }
+
+  .head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+
+  .headAside > p:first-child {
+    margin-top: 0;
+  }
+}
+
+/* ——— Rejilla de carpetas ——— */
+
+.grid {
+  --gf-k: 0.8;
+  /* Móvil y tablet: la bandeja táctil muestra las capturas completas, así que el abanico
+     sube menos y la carpeta reserva menos espacio encima. */
+  --gf-head: 48px;
+  --gf-open-lift: -64px;
+  --gf-open-stack: 22px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(12px, 3vw, 32px) 24px;
+  margin: clamp(24px, 4vw, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 375px) {
+  .grid {
+    --gf-k: 0.96;
+  }
+}
+
+@media (min-width: 430px) {
+  .grid {
+    --gf-k: 1.04;
+  }
+}
+
+@media (min-width: 600px) {
+  .grid {
+    --gf-k: 1.1;
+  }
+}
+
+/* Tablet y escritorio estándar: 2 × 2. */
+@media (min-width: 768px) {
+  .grid {
+    --gf-k: 0.94;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .grid {
+    --gf-k: 1.05;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    --gf-k: 1.15;
+    --gf-head: 128px;
+    --gf-open-lift: -96px;
+    --gf-open-stack: 34px;
+
+    row-gap: 24px;
+    margin-top: 8px;
+  }
+}
+
+/* Escritorio amplio: cuatro carpetas en una fila. */
+@media (min-width: 1440px) {
+  .grid {
+    --gf-k: 0.87;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1600px) {
+  .grid {
+    --gf-k: 0.98;
+  }
+}
+
+@media (min-width: 1800px) {
+  .grid {
+    --gf-k: 1.1;
+  }
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* La carpeta abierta pasa por delante de sus vecinas mientras dura el abanico. */
+.cell[data-open] {
+  z-index: 3;
+}
+
+/* ——— Bandeja táctil (móvil y tablet) ——— */
+
+.tray {
+  display: grid;
+  width: 100%;
+  /* Al plegarse no debe servir de ancla de scroll: la página no salta al cerrar. */
+  overflow-anchor: none;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s ease,
+    visibility 0s linear 0.5s;
+}
+
+.tray[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.12s, 0.18s, 0s;
+}
+
+.trayInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cards {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 2px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.cardItem {
+  flex: none;
+  width: min(282px, 82%);
+  scroll-snap-align: start;
+}
+
+.cardItem[data-layout="portrait"] {
+  width: 168px;
+}
+
+/* Una sola referencia: la tarjeta ocupa el ancho disponible. */
+.cardItem:only-child {
+  width: min(100%, 420px);
+}
+
+.card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #121f33 0%, #0d1524 100%);
+  color: var(--ink);
+}
+
+.card:hover {
+  border-color: var(--cyan);
+}
+
+.shot {
+  display: flex;
+  height: 220px;
+  margin-bottom: 8px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(90% 70% at 50% 100%, rgb(33 100 232 / 0.3), rgb(33 100 232 / 0) 70%), #0a111e;
+}
+
+.phone {
+  display: flex;
+  height: 206px;
+  padding: 4px;
+  border: 1px solid rgb(119 207 255 / 0.28);
+  border-radius: 22px;
+  background: #04070d;
+}
+
+.phone img {
+  display: block;
+  width: auto;
+  height: 100%;
+  border-radius: 17px;
+}
+
+.browser {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background: #04070d;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  padding: 7px 9px;
+  background: #16243a;
+}
+
+.bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #587493;
+}
+
+.browser img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.concept {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.conceptScale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  transform: scale(0.44);
+  transform-origin: 0 0;
+}
+
+.cardItem:only-child .conceptScale {
+  transform: scale(0.52);
+}
+
+.cardTag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid rgb(119 207 255 / 0.3);
+  border-radius: 999px;
+  color: #c9ecff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.cardName {
+  margin-top: 4px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.cardCategory {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.cardMore {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* El escritorio presenta los proyectos en el abanico; la bandeja es para táctil. */
+@media (min-width: 1024px) {
+  .tray {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray {
+    transition: none;
+  }
+}
