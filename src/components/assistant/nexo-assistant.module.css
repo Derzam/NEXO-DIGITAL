@@ -1,0 +1,344 @@
+/*
+ * NEXO-ASSISTANT-V1 · Asistente fijo. Tokens de la identidad de Nexo (los mismos de la Home V6):
+ * navy #070c17 / #0d1524 / #121f33, tinta #f0f5ff / #c3cfdf, azul #357df4 (relleno #2164e8 para AA),
+ * cian #77cfff y la línea con el degradado del logotipo.
+ */
+
+.root {
+  --a-bg: #0d1524;
+  --a-raised: #121f33;
+  --a-ink: #f0f5ff;
+  --a-ink-2: #c3cfdf;
+  --a-muted: #a9c6e6;
+  --a-rule: #273a54;
+  --a-blue: #357df4;
+  --a-blue-fill: #2164e8;
+  --a-cyan: #77cfff;
+  /* R1: larger robot (tighter 3D framing inside the box). In tight spots it shrinks to
+     --a-compact-scale with a transform, so its box never changes size (no layout shift). */
+  --a-size: 96px;
+  --a-compact-scale: 0.7;
+  --a-scale: 1;
+  --a-lift: 0px;
+  --a-dock: 0px;
+
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  /* Above the page and the hero's travelling product (30), below headers and menus (40–150). */
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  /* R1: rises above a CTA or field under it, or docks half off the edge when there is no room. */
+  transform: translate3d(var(--a-dock), calc(var(--a-lift) * -1), 0);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.root[data-compact="true"] {
+  --a-scale: var(--a-compact-scale);
+}
+
+.root[data-docked="true"] {
+  --a-dock: calc(var(--a-size) * var(--a-scale) * 0.5);
+}
+
+/* A keyboard focus, or the open panel, brings a docked robot fully into view. */
+.root[data-docked="true"]:has(:focus-visible),
+.root[data-docked="true"][data-state="open"] {
+  --a-dock: 0px;
+}
+
+.root > * {
+  pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --a-size: 136px;
+    --a-compact-scale: 0.68;
+
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --a-size: 160px;
+    --a-compact-scale: 0.65;
+  }
+}
+
+/* ——— The robot button ——— */
+
+.trigger {
+  position: relative;
+  width: var(--a-size);
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transform: scale(var(--a-scale));
+  transform-origin: 100% 100%;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.trigger:focus-visible {
+  outline: 3px solid var(--a-cyan);
+  outline-offset: 2px;
+}
+
+/* A soft light behind the robot, so the white shell reads on light and dark pages alike. */
+.halo {
+  position: absolute;
+  inset: 8% 2% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(53 125 244 / 0.28), rgb(7 12 23 / 0.18) 60%, transparent);
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    transform: translateY(-3px) scale(var(--a-scale));
+  }
+
+  .trigger:hover .halo {
+    opacity: 1;
+  }
+}
+
+.root[data-state="open"] .halo {
+  opacity: 1;
+}
+
+.poster,
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster {
+  object-fit: contain;
+  transition: opacity 0.45s ease;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* The 3D scene replaces the poster only once it has drawn, so there is no empty frame. */
+.root[data-scene="ready"] .poster {
+  opacity: 0;
+}
+
+.scene {
+  display: block;
+}
+
+/* ——— Panel ——— */
+
+.panel {
+  position: relative;
+  width: min(352px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100svh - var(--a-size) * 1.25 - var(--a-lift) - 40px - env(safe-area-inset-top));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px 22px 18px;
+  border: 1px solid rgb(119 207 255 / 0.14);
+  border-radius: 20px;
+  /* R1: opaque navy, so no page text shows through; a faint top light gives it depth. */
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgb(53 125 244 / 0.12), transparent 60%),
+    #0b1322;
+  box-shadow:
+    0 28px 70px rgb(0 0 0 / 0.6),
+    0 2px 0 rgb(255 255 255 / 0.03) inset;
+  color: var(--a-ink);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  animation: panel-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--a-cyan);
+  outline-offset: 2px;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.panelRule {
+  display: block;
+  width: 44px;
+  height: 2px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #22d3ff 0%, #357df4 38%, #7b3cf5 70%, #e04ce8 100%);
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--a-ink-2);
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: var(--a-rule);
+  color: var(--a-ink);
+}
+
+.close:focus-visible,
+.option:focus-visible,
+.whatsapp:focus-visible {
+  outline: 2px solid var(--a-cyan);
+  outline-offset: 2px;
+}
+
+.panelTitle {
+  margin: 0;
+  padding-right: 40px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.panelText {
+  margin: 8px 0 0;
+  color: var(--a-ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.options {
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--a-rule);
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgb(39 58 84 / 0.7);
+  color: var(--a-ink);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.option:hover {
+  color: var(--a-cyan);
+}
+
+.optionMark {
+  flex: none;
+  color: var(--a-cyan);
+}
+
+.whatsapp {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--a-blue-fill);
+  color: #fff;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.whatsapp:hover {
+  background: #1a55cc;
+}
+
+.panelNote {
+  margin: 10px 0 0;
+  color: var(--a-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Short phones: tighter panel so it never fills the screen. */
+@media (max-height: 700px) {
+  .panel {
+    padding: 18px 18px 14px;
+  }
+
+  .option {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+
+  .panelNote {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .trigger,
+  .halo,
+  .poster,
+  .option,
+  .whatsapp {
+    transition: none;
+  }
+
+  .trigger:hover {
+    transform: scale(var(--a-scale));
+  }
+
+  .panel {
+    animation: none;
+  }
+}

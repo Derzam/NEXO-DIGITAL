@@ -4,6 +4,7 @@ import { ProposalFooter } from "@/components/proposal/footer";
 import { ProposalHeader } from "@/components/proposal/header";
 import { brand, siteUrl } from "@/lib/content";
 import { MotionEnhancer } from "@/components/motion/motion-enhancer";
+import { NexoAssistant } from "@/components/assistant/nexo-assistant";
 import { DM_Sans, Manrope } from "next/font/google";
 import "../styles/app.css";
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <MotionEnhancer />
       <main id="contenido" tabIndex={-1}>{children}</main>
       <ProposalFooter />
+      <NexoAssistant />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: brand, url: siteUrl, logo: new URL("/images/nexo-wordmark.webp", siteUrl).toString() }).replace(/</g, "\\u003c") }} />
       <Analytics />
     </body>
