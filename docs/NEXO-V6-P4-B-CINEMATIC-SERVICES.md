@@ -159,11 +159,29 @@ En modo fijado, la escena nunca pasa del 78 % del ancho, así que el margen del 
 
 ### 9.6 QA
 
-- Chromium local: las specs de la Home y la spec de la galería pasan. Se añadieron dos pruebas R1:
-  - Capturas autorizadas, avisos honestos y ninguna animación infinita.
-  - Movimiento ligado al scroll y reversible.
-- Una ejecución con 4 workers dio un fallo puntual del asistente en tableta (montaje de la escena 3D al enfocar en menos de 1 s). Repetida 35 veces de forma aislada, pasó siempre. Se vigila en el CI.
-- Firefox, WebKit, Axe y Lab ×20 se validan en el CI del PR.
+**Chromium local.** Pasan las specs de la Home y la spec de la galería. Se añadieron dos pruebas R1:
+- Capturas autorizadas, avisos honestos y ninguna animación infinita.
+- Movimiento ligado al scroll y reversible.
+
+**CI sobre 31b6075.** Todos los jobs en verde:
+
+| Job | Resultado |
+| --- | --- |
+| Website QA | 665 pasan |
+| Firefox | 196 pasan |
+| WebKit | 298 pasan y 2 intermitentes que pasan al reintentar |
+| Lab ×20 en WebKit móvil | 40/40 |
+
+**Correcciones durante el CI:**
+- **Prueba axe de /v6.** El nuevo botón «02 Software» del índice coincidía con el botón «Software» del Lab. La búsqueda se acotó a `#laboratorio` con nombre exacto.
+- **Rendimiento en WebKit.** WebKit pinta por software en el CI. En la primera versión del R1 repintaba, en cada fotograma del scroll, sombras grandes, desenfoques y capturas en 3D. Con eso, las pruebas que esperan fotogramas agotaban el tiempo: /v6 responsive, la bandeja de carpetas y las colisiones. Se corrigió así:
+  - Cada pieza animada tiene su propia capa (`will-change`).
+  - Sombras más ligeras, sin `filter` ni `mix-blend-mode`.
+  - Solo se escriben las variables que cambian.
+  - El job de WebKit bajó de 26 a 18 minutos.
+- **Prueba R1 de movimiento.** Ahora espera el fotograma que aplica el scroll antes de leer.
+
+**Pendiente de decisión.** La prueba de colisiones del asistente falla a veces en WebKit, escritorio y móvil, y pasa al reintentar. El robot roza un 11 % la carpeta «Estudio conceptual» en Proyectos destacados, en algunos puntos del recorrido. Esos puntos cambian porque la sección de Servicios mide distinto. En Chromium no ocurre. Corregirlo exige tocar el esquive del asistente o las carpetas, que son zonas protegidas, así que no se ha cambiado sin autorización.
 
 ### 9.7 Evidencias R1
 
