@@ -192,6 +192,7 @@ html:has(.interior-contact-form) { scroll-behavior: auto; scroll-padding-top: 14
   .interior-cta-copy p {
     font-size: 17px;
   }
+  .interior-scope-grid { grid-template-columns: 1fr; }
   .interior-shell .service-card { padding: 25px; }
   .interior-service-preview { padding: 0 25px 25px; }
   .interior-shell .service-card h2 { font-size: 25px; }
