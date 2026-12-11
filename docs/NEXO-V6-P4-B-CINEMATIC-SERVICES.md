@@ -185,7 +185,7 @@ En modo fijado, la escena nunca pasa del 78 % del ancho, así que el margen del 
 
 - **Cómo se diagnosticó.** WebKit no se puede instalar en esta sesión, así que se lanzaron pruebas de diagnóstico en el CI de WebKit desde una rama aparte (`claude/project-thread-jkng6k`, no se fusiona). Registraban, tras cada scroll, los fotogramas largos, cuándo decide moverse el robot y el estado de su transición.
 - **Causa 1, corregida.** WebKit a veces deja la transición de desplazamiento del robot congelada en su primer fotograma (`startTime` y `currentTime` en 0) cuando empieza durante un pintado largo. El esquive ya había decidido apartarse, pero el robot se quedaba encima de la carpeta. Ahora, si a los 0,2 s el desplazamiento no ha empezado, o a los 0,7 s sigue en marcha, se completa al instante. El aspecto no cambia: el robot llega al mismo sitio que antes.
-- **Causa 2, propia del CI.** La primera vez que las carpetas entran en pantalla, WebKit pinta su cristal (`backdrop-filter`) por software y produce fotogramas de 0,6 a 1 s. Sin ese desenfoque, los fotogramas largos desaparecen. Mientras tanto el esquive no puede ejecutarse, así que el robot se aparta entre 1,3 y 1,7 s después del scroll. La prueba exige hacerlo en 2 s. Arreglarlo sin tocar el cristal no es posible.
+- **Causa 2, propia del CI.** La primera vez que las carpetas entran en pantalla, WebKit pinta su cristal (`backdrop-filter`) por software y produce fotogramas de 0,6 a 1 s. En una variante de diagnóstico sin ese desenfoque, los fotogramas largos desaparecen. Mientras tanto el esquive no puede ejecutarse, así que el robot se aparta entre 1,3 y 1,7 s después del scroll. La prueba exige hacerlo en 2 s. Alex decidió (2026-12-11) conservar íntegro el cristal y el diseño del robot y de las carpetas, y no flexibilizar la prueba: el residual queda documentado en §9.8.
 - **Resultado.** Con la prueba de colisiones repetida 8 veces por proyecto WebKit y sin reintentos, fallaron 3 de 24 ejecuciones en 9837ae6. En una segunda tanda de 24, ninguna. En el CI del PR sigue apareciendo como intermitente y pasa al reintentar. Chromium, Firefox y la prueba de las carpetas siguen en verde.
 
 ### 9.7 Evidencias R1
@@ -196,3 +196,30 @@ En `docs/evidence/nexo-v6-p4-b/r1/`:
 - `movil-{375,390,430}-*.webp`: los seis capítulos en cada ancho.
 - `matriz-*.webp`
 - `grabacion-transiciones-1440.webp`: WebP animado de todo el recorrido fijado, de la entrada al capítulo 6.
+
+### 9.8 Dictamen final y riesgos residuales (2026-12-11)
+
+**CI del último commit (58f83da), sin reintentos necesarios:**
+
+| Job | Resultado |
+| --- | --- |
+| Website QA (Chromium) | 665 pasan |
+| Firefox | 196 pasan |
+| WebKit (escritorio, móvil, tableta) | 300 pasan, 0 intermitentes |
+| Laboratorio ×20 en WebKit móvil | 40/40 |
+
+**Dictamen.** El R1 de la galería de servicios cumple el encargo y está listo para la revisión visual de Alex. El PR #34 sigue en Draft hasta su aprobación visual y su autorización de fusión. No se toca el diseño del robot ni de Glass Folder Cards, ni su efecto de cristal. Las pruebas de colisiones no se han flexibilizado.
+
+**Riesgos residuales:**
+
+1. **Intermitente de WebKit en el CI: renderizado, no un fallo funcional demostrado.** Aunque en 58f83da salió verde, la prueba de colisiones puede volver a fallar alguna vez en WebKit del CI y pasar al reintentar. En las tandas de diagnóstico falló 3 de 24 veces y después 0 de 24. Se atribuye al renderizado por software y no a un fallo del esquive por cuatro motivos:
+   - El esquive sí decide apartar al robot, pero lo hace entre 1,3 y 1,7 s después del scroll, porque en el CI el primer pintado del cristal de las carpetas produce fotogramas de 0,6 a 1 s.
+   - En la variante de diagnóstico sin `backdrop-filter`, esos fotogramas largos desaparecen y la prueba no falla.
+   - En Chromium del CI, que también pinta sin GPU, y en Firefox no ocurre.
+   - La prueba exige que el robot se aparte en 2 s y sigue con ese límite.
+
+   No se ha verificado en dispositivos reales con Safari (iPhone, iPad o Mac), porque esta sesión no tiene acceso a ellos. Si el robot tapara una carpeta durante más de un instante en Safari real, sería un fallo funcional y habría que reabrir el caso.
+2. **Transiciones bloqueadas de WebKit, mitigadas.** Si WebKit congela el desplazamiento del robot, el asistente lo completa a los 0,2 s o, como mucho, a los 0,7 s (commits 46f97a1 y 9837ae6). En ese caso extremo el robot llega de golpe en lugar de deslizarse. El sitio final es el mismo.
+3. **Coste de pintado del cristal en equipos sin aceleración gráfica.** Es la misma causa del punto 1, aplicada a usuarios con navegadores que pintan por software. Por decisión de Alex no se reduce el efecto.
+
+**Ramas de diagnóstico.** `claude/project-thread-jkng6k` solo contiene pruebas temporales del diagnóstico. No se fusiona y puede borrarse.
