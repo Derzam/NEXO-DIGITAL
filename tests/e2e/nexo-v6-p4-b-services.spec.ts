@@ -222,8 +222,10 @@ test.describe("NEXO-V6-P4-B · Galería cinematográfica de servicios", () => {
           window.scrollTo({ top: window.scrollY + box.top - window.innerHeight * (0.9 - pos), behavior: "instant" });
         }
       }, position);
-    // Reads once the value has stopped changing (the gallery writes it on the next frame).
+    // The gallery writes on the frame after the scroll event: wait for it, then for a stable value.
+    const frames = () => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const settledRead = async () => {
+      await frames();
       let last = Number.NaN;
       await expect
         .poll(async () => {
@@ -231,7 +233,7 @@ test.describe("NEXO-V6-P4-B · Galería cinematográfica de servicios", () => {
           const same = value === last;
           last = value;
           return same;
-        })
+        }, { intervals: [150] })
         .toBe(true);
       return last;
     };
@@ -239,10 +241,9 @@ test.describe("NEXO-V6-P4-B · Galería cinematográfica de servicios", () => {
     const early = await settledRead();
     expect(early).toBeLessThan(0.4);
     await scrollToChapter(0.4);
-    const late = await settledRead();
-    expect(late).toBeGreaterThan(early + 0.3);
+    await expect.poll(read).toBeGreaterThan(early + 0.3);
     await scrollToChapter(-0.4);
-    expect(Math.abs((await settledRead()) - early)).toBeLessThanOrEqual(0.02);
+    await expect.poll(async () => Math.abs((await read()) - early)).toBeLessThanOrEqual(0.02);
   });
 
   test("accesibilidad WCAG 2.1 AA de la galería", async ({ page }) => {
