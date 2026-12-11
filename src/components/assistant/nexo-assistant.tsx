@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { ASSISTANT_PANEL_ID, NexoAssistantPanel } from "./nexo-assistant-panel";
 import { NexoAssistantFallback } from "./nexo-assistant-fallback";
 import styles from "./nexo-assistant.module.css";
+import { useCollisionDodge } from "./use-collision-dodge";
 
 /**
  * NEXO-ASSISTANT-V1 · Asistente visual fijo en la esquina inferior derecha.
@@ -34,13 +35,22 @@ const serverFalse = () => false;
 const noSubscribe = () => () => {};
 
 let webglSupport: boolean | undefined;
-/** WebGL available and the person has not asked to save data. Checked once per page load. */
+/**
+ * WebGL available, the person has not asked to save data and the device is not a low-end phone
+ * (touch screen with ≤ 2 GB of memory or ≤ 2 cores): there the light poster is the better robot.
+ * Checked once per page load; the probe context is released at once.
+ */
 function canRender3D() {
   if (webglSupport === undefined) {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const lowEnd =
+      coarse && ((nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || (nav.hardwareConcurrency ?? 8) <= 2);
     try {
       const canvas = document.createElement("canvas");
-      webglSupport = !connection?.saveData && Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+      const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      webglSupport = !nav.connection?.saveData && !lowEnd && Boolean(gl);
     } catch {
       webglSupport = false;
     }
@@ -48,7 +58,6 @@ function canRender3D() {
   return webglSupport;
 }
 
-// First sign of a person: the scene's code starts downloading (network only, no main-thread cost).
 const INTERACTIONS = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown", "wheel"] as const;
 // Creating the WebGL scene costs one long task, so it waits until the page has been quiet
 // (no scrolling or typing) for a moment: it must never stall a scroll or a section's animation.
@@ -140,12 +149,21 @@ function Assistant() {
   }, [open, close]);
 
   const showScene = allow3D && wanted;
+  const onSceneReady = useCallback(() => setReady(true), []);
+  const onSceneError = useCallback(() => setFailed(true), []);
+  // R1: steps aside from CTAs, fields and controls under it (frozen while the panel is open).
+  const dodge = useCollisionDodge(trigger, root, !open);
+  useEffect(() => {
+    root.current?.style.setProperty("--a-lift", `${dodge.lift}px`);
+  }, [dodge.lift]);
 
   return (
     <div
       ref={root}
       className={styles.root}
       data-nexo-assistant=""
+      data-compact={dodge.compact ? "true" : undefined}
+      data-docked={dodge.docked ? "true" : undefined}
       data-state={open ? "open" : "closed"}
       data-scene={showScene ? (ready ? "ready" : "loading") : "poster"}
     >
@@ -159,10 +177,14 @@ function Assistant() {
         aria-haspopup="dialog"
         aria-label={open ? "Cerrar el asistente de Nexo" : "Hola, soy Nexo. Cotiza tu proyecto por WhatsApp"}
         onClick={() => {
-          intent();
           setOpen((value) => !value);
+          // The panel paints first; building the WebGL scene (one long task) waits until after.
+          window.setTimeout(intent, 320);
         }}
-        onFocus={intent}
+        onFocus={(event) => {
+          // A keyboard focus is intent; a click focuses too, and that path already defers the scene.
+          if (event.currentTarget.matches(":focus-visible")) intent();
+        }}
         onPointerEnter={(event) => {
           if (event.pointerType === "touch") return;
           intent();
@@ -178,8 +200,8 @@ function Assistant() {
               active={open}
               highlighted={hovered}
               followPointer={fine}
-              onReady={() => setReady(true)}
-              onError={() => setFailed(true)}
+              onReady={onSceneReady}
+              onError={onSceneError}
             />
           </span>
         ) : null}

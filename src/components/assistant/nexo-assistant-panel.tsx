@@ -1,7 +1,8 @@
 "use client";
 
 import { forwardRef } from "react";
-import { ArrowUpRight, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
+import { WhatsAppGlyph } from "./whatsapp-glyph";
 import { assistantGeneralMessage, assistantOptions, assistantWhatsappUrl } from "./assistant-options";
 import styles from "./nexo-assistant.module.css";
 
@@ -57,7 +58,7 @@ export const NexoAssistantPanel = forwardRef<HTMLDivElement, Props>(function Nex
         ))}
       </ul>
       <a className={styles.whatsapp} href={assistantWhatsappUrl(assistantGeneralMessage)} data-assistant-option="general" {...external}>
-        <MessageCircle size={18} aria-hidden="true" />
+        <WhatsAppGlyph size={19} />
         Hablar por WhatsApp
         <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
       </a>

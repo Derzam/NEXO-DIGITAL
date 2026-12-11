@@ -21,7 +21,7 @@
  *   <CompanionRobot screenTitle='AXON' screenTagline='ROBOTICS' ledColor='var(--color-primary)' />
  */
 
-import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Component, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -37,7 +37,8 @@ import {
   Shape,
   SRGBColorSpace,
   TubeGeometry,
-  Vector3
+  Vector3,
+  NeutralToneMapping,
 } from 'three'
 import type { Group, Mesh, PointLight } from 'three'
 
@@ -74,6 +75,13 @@ export interface CompanionRobotProps extends Omit< ComponentPropsWithoutRef< 'di
   screenTitle?: string
   /** The small line under the title on the inner screen. Default `''` */
   screenTagline?: string
+  /**
+   * NEXO R1: URL of a logo lockup on a black background (mark on the left, wordmark on the right) shown on the inner
+   * screen in place of the generic mark and title. The mark fades in, the wordmark wipes in behind the scan edge.
+   */
+  screenLogo?: string
+  /** NEXO R1: the share of the image width taken by the mark, where the wipe starts. */
+  screenLogoSplit?: number
   /** Family and weight of the screen title. Default: inherited theme font, weight 800 */
   titleFont?: CompanionRobotFont
   /** Family and weight of the screen tagline. Default: `--font-mono` (or `ui-monospace`), weight 500 */
@@ -107,6 +115,18 @@ export interface CompanionRobotProps extends Omit< ComponentPropsWithoutRef< 'di
   breathing?: number
   /** Brightness of the eyes, LED strips and the screen's light, in %. Default `100` */
   ledGlow?: number
+  /**
+   * NEXO R1: framing. `zoom` scales the robot inside its box (1 = original room to turn and lift the visor),
+   * `offsetY` moves it up in model units. Default `1` / `0`
+   */
+  zoom?: number
+  offsetY?: number
+  /**
+   * NEXO R1: frames per second while nothing is happening (no pointer movement, no hover, the visor at rest).
+   * Blinks, sway and waves keep running at this rate; any activity returns to the display's full rate for a
+   * few seconds. `0` keeps the original continuous loop. Default `0`
+   */
+  idleFps?: number
   /** Seconds the visor takes to settle when it opens or shuts. Default `0.35` */
   openSpeed?: number
   /** How fast the hand waves side to side, in %. Default `100` */
@@ -128,6 +148,8 @@ interface LiveState {
   hovered: boolean
   pinned: boolean
   scroll: number
+  /** NEXO R1: until when (performance.now) the scene renders at full rate. */
+  activeUntil: number
   settings: {
     openOn: CompanionRobotOpenOn
     turn: number
@@ -137,6 +159,8 @@ interface LiveState {
     pulseSeconds: number
     breathing: number
     ledGlow: number
+    zoom: number
+    offsetY: number
     openSpeed: number
     waveSpeed: number
     animate: boolean
@@ -150,6 +174,10 @@ interface ArmParts {
 }
 
 interface ScreenSettings {
+  /** NEXO R1: an image lockup (logo) drawn instead of the generic mark and title. Dark pixels drop out. */
+  logo?: string
+  /** The share of the logo's width taken by its mark. */
+  logoSplit?: number
   title: string
   tagline: string
   color: string
@@ -444,10 +472,28 @@ const createLogoScreen = () => {
     glow = [`rgba(${rgb},0.2)`, `rgba(${rgb},0)`]
   }
 
+  let logo: HTMLImageElement | null = null
+  let logoSplit = 0.28
+
   const configure = (next: ScreenSettings, onReady: () => void) => {
     settings = next
+    logoSplit = next.logoSplit ?? 0.28
     readGlow()
     measure()
+
+    if (next.logo && (!logo || logo.dataset.src !== next.logo)) {
+      const image = new Image()
+
+      image.decoding = 'async'
+      image.dataset.src = next.logo
+      image.onload = () => {
+        logo = image
+        onReady()
+      }
+      image.src = next.logo
+    } else if (!next.logo) {
+      logo = null
+    }
 
     // A canvas doesn't reliably fetch a web font, so wait for both faces and re-fit the title once they land
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined
@@ -532,6 +578,56 @@ const createLogoScreen = () => {
     ctx.globalAlpha = fade
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, W, H)
+
+    // NEXO R1: the official lockup. The mark fades and settles, then the wordmark wipes in behind the scan edge
+    if (logo) {
+      const w = 880
+      const h = (w * logo.naturalHeight) / logo.naturalWidth
+      const x = (W - w) / 2
+      const y = (H - h) / 2
+      const split = logoSplit * w
+      const sw = logo.naturalWidth
+      const sh = logo.naturalHeight
+      const markIn = span(t, SCREEN_TIMELINE.outline[0], SCREEN_TIMELINE.eyes[1])
+      const reveal = span(t, SCREEN_TIMELINE.word[0], SCREEN_TIMELINE.tag[1])
+      const settle = 1 + (1 - smooth(markIn)) * 0.06
+
+      // Black drops out: the lockup is light on black, so adding it to the screen keeps only the light
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalAlpha = fade * markIn
+      ctx.save()
+      ctx.translate(x + split / 2, y + h / 2)
+      ctx.scale(settle, settle)
+      ctx.drawImage(logo, 0, 0, sw * logoSplit, sh, -split / 2, -h / 2, split, h)
+      ctx.restore()
+
+      if (reveal > 0) {
+        const edge = x + split + (w - split) * reveal
+
+        ctx.globalAlpha = fade
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(x + split, 0, edge - x - split, H)
+        ctx.clip()
+        ctx.drawImage(logo, sw * logoSplit, 0, sw * (1 - logoSplit), sh, x + split, y, w - split, h)
+        ctx.restore()
+        ctx.globalCompositeOperation = 'source-over'
+
+        if (reveal < 1) {
+          ctx.fillStyle = '#eaf4ff'
+          ctx.fillRect(edge - 2, y + h * 0.08, 4, h * 0.84)
+        }
+      }
+
+      ctx.globalCompositeOperation = 'source-over'
+      ctx.globalAlpha = 0.07
+      ctx.fillStyle = '#000'
+      for (let yy = 0; yy < H; yy += 4) ctx.fillRect(0, yy, W, 2)
+      ctx.globalAlpha = 1
+      texture.needsUpdate = true
+
+      return
+    }
 
     // Centre the whole lockup (mark, gap, title) from the title's measured width
     const markSize = 220
@@ -685,20 +781,33 @@ const makeMaterials = () => {
   const led = new MeshStandardMaterial({ color: '#000000', emissiveIntensity: 1, toneMapped: false })
 
   return {
-    shell: new MeshPhysicalMaterial({ roughness: 0.25, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
+    // Glazed ceramic: a soft diffuse body under a thin, sharp clearcoat (NEXO R1)
+    shell: new MeshPhysicalMaterial({
+      roughness: 0.36,
+      metalness: 0,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.1,
+      ior: 1.5,
+      envMapIntensity: 1.15
+    }),
 
     // The torso is matte, so it reads as a separate moulded part from the glossy head
-    matte: new MeshPhysicalMaterial({ roughness: 0.42, metalness: 0.05, sheen: 0.3 }),
-    metal: new MeshStandardMaterial({ roughness: 0.32, metalness: 0.9 }),
-    rubber: new MeshStandardMaterial({ roughness: 0.9, metalness: 0 }),
+    matte: new MeshPhysicalMaterial({ roughness: 0.46, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 1.15 }),
+    metal: new MeshStandardMaterial({ roughness: 0.38, metalness: 0.75, envMapIntensity: 0.7 }),
+    rubber: new MeshStandardMaterial({ roughness: 0.88, metalness: 0, envMapIntensity: 0.4 }),
 
-    // Opaque: transmission on near-black glass adds nothing visible and costs a second render pass
+    // Opaque: transmission on near-black glass adds nothing visible and costs a second render pass.
+    // NEXO R1: the old coat (clearcoat 1, rough 0.04) mirrored the studio's big top panel over the whole
+    // visor and washed it to grey. A lower, slightly rougher coat and a weak specular keep it deep navy
+    // with a narrow highlight, which is what reads as glass.
     glass: new MeshPhysicalMaterial({
-      roughness: 0.08,
+      roughness: 0.22,
       metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 0.35
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.06,
+      specularIntensity: 0.35,
+      ior: 1.45,
+      envMapIntensity: 0.12
     }),
     seam: new MeshStandardMaterial({ color: '#1b1b1d', roughness: 0.6 }),
     lensGlint: new MeshBasicMaterial({ color: '#ffffff' }),
@@ -944,6 +1053,9 @@ const Robot = ({ liveRef, colors, screenSettings }: RobotProps) => {
 
     const c = open.current
 
+    // NEXO R1: the visor is still moving, so keep the full frame rate
+    if (Math.abs(openTarget - c) > 0.002) live.activeUntil = performance.now() + 600
+
     // It squares up to the camera while the visor lifts; the turn trails slightly, so it reads as a heavy object
     const targetYaw = restYaw * (1 - c) + spin * Math.PI * 2
 
@@ -955,11 +1067,11 @@ const Robot = ({ liveRef, colors, screenSettings }: RobotProps) => {
     // Framing from the resting camera: fits the robot with room to turn and lift its visor
     const visH = 2 * CAM_Z * Math.tan((FOV / 2) * DEG)
     const visW = (visH * state.size.width) / state.size.height
-    const scale = Math.min(visW / VIEW.w, visH / VIEW.h)
+    const scale = Math.min(visW / VIEW.w, visH / VIEW.h) * s.zoom
 
     if (rig.current) {
       rig.current.scale.setScalar(scale)
-      rig.current.position.y = (-ROBOT_HEIGHT / 2 - c * OPEN_DROP) * scale
+      rig.current.position.y = (-ROBOT_HEIGHT / 2 - c * OPEN_DROP + s.offsetY) * scale
     }
 
     // Head: the pointer sets the target, a slow drift keeps it alive when the pointer is still
@@ -1098,7 +1210,7 @@ const Robot = ({ liveRef, colors, screenSettings }: RobotProps) => {
           <mesh ref={leds} position={[0, 0.22, 0.352]} material={mat.led}>
             <boxGeometry args={[0.24, 0.03, 0.012]} />
           </mesh>
-          <pointLight position={[0, 0.22, 0.5]} color={colors.led} intensity={0.6} distance={1.2} decay={2} />
+          <pointLight position={[0, 0.22, 0.5]} color={colors.led} intensity={0.3} distance={1.2} decay={2} />
         </group>
 
         <Arm side={-1} mat={mat} partsRef={leftArm} />
@@ -1195,19 +1307,78 @@ const Redraw = () => {
   return null
 }
 
+// NEXO R1: drives an on-demand loop. Full rate while something happens, `idleFps` otherwise
+const Pacer = ({ liveRef, idleFps }: { liveRef: RefObject< LiveState >; idleFps: number }) => {
+  const invalidate = useThree(state => state.invalidate)
+
+  useEffect(() => {
+    let frame = 0
+    let last = 0
+    const interval = 1000 / idleFps
+
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick)
+      if (now < liveRef.current.activeUntil || now - last >= interval - 2) {
+        last = now
+        invalidate()
+      }
+    }
+
+    frame = requestAnimationFrame(tick)
+
+    return () => cancelAnimationFrame(frame)
+  }, [liveRef, idleFps, invalidate])
+
+  return null
+}
+
 interface SceneProps extends RobotProps {
   running: boolean
+  idleFps: number
   onReady?: () => void
 }
 
-const Scene = ({ running, onReady, ...robot }: SceneProps) => (
+// NEXO R1: the studio is memoised. Re-rendering <Environment> on any prop change (a hover, the visor opening)
+// replaced the environment map, and every material recompiled: a long task of most of a second.
+const Studio = memo(({ accent }: { accent: string }) => (
+  <>
+    {/* A studio built from light panels instead of a downloaded HDRI: no request, rendered once per LED colour.
+        NEXO R1: the top panel is a narrow softbox, not a sky, so glossy parts show a highlight band instead
+        of a grey wash; a cool fill from below lifts the shadow side of the ceramic. */}
+    <Suspense fallback={null}>
+      <Environment key={accent} resolution={256} frames={1}>
+        <Lightformer form='rect' intensity={2.2} position={[0, 6, 2]} scale={[7, 1.4, 1]} rotation-x={Math.PI / 2} />
+        <Lightformer form='rect' intensity={1.5} position={[-6, 1, 2]} scale={[3, 8, 1]} rotation-y={Math.PI / 2} />
+        <Lightformer form='rect' intensity={1.1} position={[6, 1, 2]} scale={[3, 8, 1]} rotation-y={-Math.PI / 2} />
+        <Lightformer form='rect' intensity={1.6} position={[0, 2, -6]} scale={[8, 2.5, 1]} />
+        <Lightformer form='rect' color='#9fc4ff' intensity={0.35} position={[0, -5, 3]} scale={[8, 3, 1]} rotation-x={-Math.PI / 2} />
+        <Lightformer form='ring' color={accent} intensity={0.5} position={[3, -1, 4]} scale={1.2} />
+      </Environment>
+    </Suspense>
+  </>
+))
+
+Studio.displayName = 'Studio'
+
+// Stable objects (NEXO R1): fresh ones on every render made the renderer re-apply its settings
+const GL_OPTIONS = {
+  alpha: true,
+  antialias: true,
+  powerPreference: 'high-performance' as const,
+  toneMapping: NeutralToneMapping,
+  toneMappingExposure: 1.18
+}
+const CAMERA_OPTIONS = { position: [0, CAM_Y, CAM_Z] as [number, number, number], fov: FOV, near: 0.1, far: 40 }
+
+const Scene = ({ running, idleFps, onReady, ...robot }: SceneProps) => (
   <Canvas
-    frameloop={running ? 'always' : 'demand'}
+    frameloop={running && idleFps <= 0 ? 'always' : 'demand'}
     dpr={[1, MAX_PIXEL_RATIO]}
     // offsetSize ignores CSS transforms on ancestors, so a scaled wrapper can't mis-size the drawing buffer
     resize={{ offsetSize: true }}
-    gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-    camera={{ position: [0, CAM_Y, CAM_Z], fov: FOV, near: 0.1, far: 40 }}
+    // Neutral tone mapping keeps a white shell white (ACES greys and yellows it) and a navy visor navy
+    gl={GL_OPTIONS}
+    camera={CAMERA_OPTIONS}
     onCreated={({ camera }) => {
       camera.lookAt(0, 0.2, 0)
       // Two frames later the robot has been drawn at least once
@@ -1215,21 +1386,13 @@ const Scene = ({ running, onReady, ...robot }: SceneProps) => (
     }}
   >
     <Redraw />
-    <ambientLight intensity={0.25} />
+    {running && idleFps > 0 ? <Pacer liveRef={robot.liveRef} idleFps={idleFps} /> : null}
+    <hemisphereLight args={['#f4f8ff', '#1a2438', 0.7]} />
     {/* Soft key from front-left, rim from behind so the white shell separates from what sits behind it */}
-    <directionalLight position={[3, 5, 6]} intensity={1.1} />
-    <directionalLight position={[-2, 3, -6]} intensity={1.6} />
+    <directionalLight position={[3, 5, 6]} intensity={1.6} />
+    <directionalLight position={[-2, 3, -6]} intensity={1.4} color='#cfe2ff' />
 
-    {/* A studio built from light panels instead of a downloaded HDRI: no request, rendered once per LED colour */}
-    <Suspense fallback={null}>
-      <Environment key={robot.colors.led} resolution={256} frames={1}>
-        <Lightformer form='rect' intensity={2.4} position={[0, 6, 3]} scale={[12, 4, 1]} rotation-x={Math.PI / 2} />
-        <Lightformer form='rect' intensity={1.6} position={[-6, 1, 2]} scale={[4, 10, 1]} rotation-y={Math.PI / 2} />
-        <Lightformer form='rect' intensity={1.2} position={[6, 1, 2]} scale={[4, 10, 1]} rotation-y={-Math.PI / 2} />
-        <Lightformer form='rect' intensity={2} position={[0, 2, -6]} scale={[10, 3, 1]} />
-        <Lightformer form='ring' color={robot.colors.led} intensity={0.5} position={[3, -1, 4]} scale={1.2} />
-      </Environment>
-    </Suspense>
+    <Studio accent={robot.colors.accent} />
 
     <Robot {...robot} />
   </Canvas>
@@ -1245,6 +1408,8 @@ export function CompanionRobot({
   screenColor = DEFAULT_COLORS.screen,
   screenTitle = '',
   screenTagline = '',
+  screenLogo,
+  screenLogoSplit,
   titleFont,
   taglineFont,
   openOn = 'hover',
@@ -1260,6 +1425,9 @@ export function CompanionRobot({
   pulseSeconds = 2.4,
   breathing = 0.6,
   ledGlow = 100,
+  zoom = 1,
+  offsetY = 0,
+  idleFps = 0,
   openSpeed = 0.35,
   waveSpeed = 100,
   reducedMotion,
@@ -1290,6 +1458,7 @@ export function CompanionRobot({
     hovered: false,
     pinned,
     scroll: 0,
+    activeUntil: 0,
     settings: {
       openOn,
       turn,
@@ -1299,6 +1468,8 @@ export function CompanionRobot({
       pulseSeconds,
       breathing,
       ledGlow,
+      zoom,
+      offsetY,
       openSpeed,
       waveSpeed,
       animate: true
@@ -1355,6 +1526,8 @@ export function CompanionRobot({
     if (!theme) return null
 
     return {
+      logo: screenLogo,
+      logoSplit: screenLogoSplit,
       title: screenTitle,
       tagline: screenTagline,
       color: theme.colors.led,
@@ -1362,7 +1535,7 @@ export function CompanionRobot({
       titleFace: `${titleWeight} {size}px ${titleFamily || theme.titleFamily}, ${FALLBACK_SANS}`,
       taglineFace: `${taglineWeight} 28px ${taglineFamily || theme.taglineFamily}, ${FALLBACK_MONO}`
     }
-  }, [theme, screenTitle, screenTagline, titleFamily, titleWeight, taglineFamily, taglineWeight])
+  }, [theme, screenLogo, screenLogoSplit, screenTitle, screenTagline, titleFamily, titleWeight, taglineFamily, taglineWeight])
 
   // The live settings the frame loop reads
   useEffect(() => {
@@ -1375,14 +1548,18 @@ export function CompanionRobot({
       pulseSeconds,
       breathing,
       ledGlow,
+      zoom,
+      offsetY,
       openSpeed,
       waveSpeed,
       animate: !reduce
     }
-  }, [openOn, turn, headFollow, waveEvery, blinkEvery, pulseSeconds, breathing, ledGlow, openSpeed, waveSpeed, reduce])
+    liveRef.current.activeUntil = performance.now() + 1500
+  }, [openOn, turn, headFollow, waveEvery, blinkEvery, pulseSeconds, breathing, ledGlow, zoom, offsetY, openSpeed, waveSpeed, reduce])
 
   useEffect(() => {
     liveRef.current.pinned = openOn === 'scroll' ? false : pinned
+    liveRef.current.activeUntil = performance.now() + 1500
   }, [pinned, openOn])
 
   const setPinned = useCallback(
@@ -1420,6 +1597,7 @@ export function CompanionRobot({
       const live = liveRef.current
 
       live.pointerX = Math.max(-1, Math.min(1, (event.clientX - rect.left - rect.width / 2) / (window.innerWidth / 2)))
+      live.activeUntil = performance.now() + 2500
       live.pointerY = -Math.max(
         -1,
         Math.min(1, (event.clientY - rect.top - rect.height / 2) / (window.innerHeight / 2))
@@ -1515,6 +1693,7 @@ export function CompanionRobot({
           <SceneBoundary onError={onSceneError}>
             <Scene
               running={running}
+              idleFps={idleFps}
               onReady={onSceneReady}
               liveRef={liveRef}
               colors={theme.colors}
