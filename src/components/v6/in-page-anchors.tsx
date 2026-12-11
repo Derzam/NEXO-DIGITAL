@@ -34,13 +34,30 @@ export function InPageAnchors() {
   useEffect(() => {
     const page = window.location.pathname;
 
-    // Mounted by a Back/Forward to a URL with a fragment and left at the very top while the
-    // section is below: put the section in view, without animation, as a load would.
+    // The Home mounted with a fragment and the section did not end up on screen. Two cases seen:
+    // - Back/Forward (/portafolio → Forward → /#servicios) left at the very top: the browser
+    //   restored the scroll while the shorter previous page was still on screen (intermittent).
+    // - A client navigation from a scrolled page (the /portafolio footer «Servicios») in WebKit:
+    //   the App Router's scroll to the fragment does not happen and the section is off screen.
+    // Put the section in view, without animation, as a load would. Never after the person has
+    // scrolled, typed or touched, and after Back/Forward only from the top (another restored
+    // position is respected).
     const timers: number[] = [];
-    if (window.location.hash && performance.now() - lastTraversal < 1500) {
+    const traversal = performance.now() - lastTraversal < 1500;
+    let interacted = false;
+    const onInput = () => {
+      interacted = true;
+    };
+    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    if (window.location.hash) {
+      inputs.forEach((type) => window.addEventListener(type, onInput, { passive: true, capture: true }));
       const repair = () => {
+        if (interacted) return;
         const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-        if (target && window.scrollY < 1 && target.getBoundingClientRect().top > 1) {
+        if (!target) return;
+        const box = target.getBoundingClientRect();
+        const offScreen = box.top >= window.innerHeight || box.bottom <= 0;
+        if (traversal ? window.scrollY < 1 && box.top > 1 : offScreen) {
           target.scrollIntoView({ behavior: "auto", block: "start" });
         }
       };
@@ -68,6 +85,7 @@ export function InPageAnchors() {
     document.addEventListener("click", onClick, { capture: true });
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
+      inputs.forEach((type) => window.removeEventListener(type, onInput, { capture: true }));
       document.removeEventListener("click", onClick, { capture: true });
     };
   }, []);

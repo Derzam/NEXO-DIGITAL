@@ -74,6 +74,8 @@ Como la redirección hace frecuente llegar con fragmento, se añadió `src/compo
 - Es un componente cliente sin interfaz, montado en la Home y en `/v6`.
 - Solo actúa en esos casos y solo con anclajes de la propia página.
 - Tras un Atrás/Adelante hacia una URL con fragmento, si la página quedó arriba del todo y la sección está más abajo, la lleva a pantalla sin animación, como haría una carga. Si el navegador restauró otra posición, no la toca.
+- Tras una navegación del cliente desde una página desplazada (el «Servicios» del pie de `/portafolio`), WebKit no desplazaba hasta el fragmento y la galería quedaba fuera de pantalla (CI, WebKit escritorio y tableta). Si la sección sigue fuera de pantalla al montarse la Home, la lleva a pantalla sin animación.
+- Ninguna de las dos correcciones actúa si la persona ya ha desplazado, tocado o pulsado una tecla.
 - Desplaza el navegador hasta la sección, respetando `scroll-margin` y el movimiento reducido.
 - Crea la entrada de historial con el estado del router, así que Atrás y Adelante siguen funcionando.
 - Cierra el menú `<details>` si el enlace estaba dentro.
