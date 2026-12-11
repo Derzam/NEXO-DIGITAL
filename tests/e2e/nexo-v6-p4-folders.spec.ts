@@ -227,6 +227,10 @@ test.describe("NEXO-V6-P4-A · carpetas de proyectos", () => {
         expect(box.height).toBeGreaterThanOrEqual(44);
         const img = card.locator("img");
         if (IMAGES[id]) {
+          // Las capturas cargan en diferido: se lleva la tarjeta a la vista dentro del carrusel
+          // y se espera a que la imagen esté decodificada antes de medirla.
+          await card.scrollIntoViewIfNeeded();
+          await expect.poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
           // Proporción de la captura conservada (sin estirar).
           const ratio = await img.evaluate((node: HTMLImageElement) => {
             const rect = node.getBoundingClientRect();
