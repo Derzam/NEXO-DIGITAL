@@ -67,6 +67,8 @@ const QUIET_MS = 1800;
 // every ANIMATION_POLL_MS, for at most ANIMATION_WAIT_MS; endless ambient loops don't count.
 const ANIMATION_POLL_MS = 250;
 const ANIMATION_WAIT_MS = 6000;
+// The robot's own moves (lift, compact, dock) last 0.35 s at most: one still running after twice that is stuck.
+const STUCK_MOVE_MS = 700;
 
 function pageIsAnimating(own: Element | null) {
   if (typeof document.getAnimations !== "function") return false;
@@ -178,6 +180,21 @@ function Assistant() {
   useEffect(() => {
     root.current?.style.setProperty("--a-lift", `${dodge.lift}px`);
   }, [dodge.lift]);
+  // WebKit can leave a transform transition stuck at its first frame (startTime and currentTime 0)
+  // when it starts during a long paint, such as the folders' glass blur appearing for the first time:
+  // the robot then stays where it was, on top of what it meant to avoid. Its moves last at most
+  // 0.35 s, so one still running well after that is finished at once: it lands where the dodge put it.
+  useEffect(() => {
+    const element = root.current;
+    if (!element || typeof element.getAnimations !== "function") return;
+    const check = setTimeout(() => {
+      for (const animation of element.getAnimations({ subtree: true })) {
+        if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "transform") continue;
+        if (animation.playState === "running") animation.finish();
+      }
+    }, STUCK_MOVE_MS);
+    return () => clearTimeout(check);
+  }, [dodge.lift, dodge.compact, dodge.docked]);
 
   return (
     <div
