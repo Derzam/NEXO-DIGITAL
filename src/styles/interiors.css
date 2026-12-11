@@ -78,8 +78,6 @@
 }
 .interior-body { color: var(--muted-foreground); font-size: 18px; line-height: 1.7; }
 .interior-text-link { display: inline-flex; align-items: center; gap: 12px; color: #acd5ff; font-size: 16px; font-weight: 500; min-height: 44px; }
-.interior-catalog { padding-top: 0; }
-.interior-feature-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
 .interior-service-tile { overflow: hidden; }
 .interior-shell .service-card {
   display: flex; flex-direction: column; align-items: stretch; gap: 28px; padding: 30px; min-height: 0; height: 100%;
@@ -93,12 +91,6 @@
 .interior-shell .service-card p { font-size: 17px; line-height: 1.65; color: var(--muted-foreground); margin-block: 16px; max-width: 540px; }
 .interior-service-preview { display: grid; gap: 12px; padding: 0 30px 30px; }
 .interior-service-featured .service-card { height: auto; flex: 1; }
-.interior-service-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 40px; margin-top: 36px; }
-.interior-service-list .interior-service-tile { background: transparent; border-radius: 0; }
-.interior-service-list .service-card { padding: 30px 12px; }
-.interior-service-list .interior-service-tile:last-child { grid-column: 1 / -1; }
-.interior-service-list .interior-service-tile:last-child .interior-service-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
-.interior-service-list .interior-service-tile:last-child p { grid-column: 2; grid-row: 1 / 4; align-self: center; }
 .interior-detail-grid, .interior-scope-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 60px; }
 .interior-demo { min-width: 0; margin: 0; }
 .interior-demo figcaption { margin-top: 16px; max-width: 500px; }
@@ -174,7 +166,7 @@ html:has(.interior-contact-form) { scroll-behavior: auto; scroll-padding-top: 14
   .interior-detail-grid { grid-template-columns: 1fr; gap: 40px; }
   .interior-detail-grid .interior-demo { max-width: 650px; }
   .interior-scope-grid { gap: 40px; }
-  .interior-feature-grid, .interior-related-grid { grid-template-columns: 1fr; }
+  .interior-related-grid { grid-template-columns: 1fr; }
   .industry-story, .industry-story:nth-child(even), .interior-portfolio-layout { grid-template-columns: 1fr; gap: 32px; }
   .industry-story:nth-child(even) .industry-story-copy { order: initial; }
   .industry-story-copy .interior-body { max-width: 600px; }
@@ -200,11 +192,8 @@ html:has(.interior-contact-form) { scroll-behavior: auto; scroll-padding-top: 14
   .interior-cta-copy p {
     font-size: 17px;
   }
-  .interior-service-list, .interior-scope-grid { grid-template-columns: 1fr; }
-  .interior-service-list .interior-service-tile:last-child .interior-service-copy { display: block; }
   .interior-shell .service-card { padding: 25px; }
   .interior-service-preview { padding: 0 25px 25px; }
-  .interior-service-list .service-card { padding: 28px 4px; }
   .interior-shell .service-card h2 { font-size: 25px; }
   .interior-related-grid .interior-service-copy { display: block; }
   .interior-related-grid .interior-service-copy > p { margin-block: 16px; }

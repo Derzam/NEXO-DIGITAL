@@ -25,7 +25,7 @@ import { NexoWordmark } from "@/components/nexo-wordmark";
 import { whatsappUrl } from "@/lib/content";
 const links = [
   ["/", "Inicio"],
-  ["/servicios", "Servicios"],
+  ["/#servicios", "Servicios"],
   ["/soluciones", "Soluciones"],
   ["/portafolio", "Portafolio"],
   ["/nosotros", "Nosotros"],

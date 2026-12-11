@@ -3,7 +3,6 @@ import AxeBuilder from "@axe-core/playwright";
 
 const publicRoutes = [
   "/",
-  "/servicios",
   "/servicios/sitios-corporativos",
   "/soluciones",
   "/portafolio",
@@ -22,8 +21,9 @@ test("hero, navigation and CTAs remain visible and usable", async ({ page }) => 
   await expect(hero.getByRole("link", { name: "Explorar servicios" })).toBeVisible();
   await expect(hero.getByRole("link", { name: /Cotizar proyecto/ })).toBeVisible();
   await hero.getByRole("link", { name: "Explorar servicios" }).click();
-  await expect(page).toHaveURL(/\/servicios$/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // NEXO-SERVICES-CONSOLIDATION-01: the Home's cinematic gallery is the Services page.
+  await expect(page).toHaveURL(/\/#servicios$/);
+  await expect(page.locator("#servicios")).toBeInViewport();
   await page.goto("/");
   if ((page.viewportSize()?.width ?? 1440) < 1100) {
     await page.getByText("Menú", { exact: true }).click();
@@ -36,13 +36,13 @@ test("hero, navigation and CTAs remain visible and usable", async ({ page }) => 
 
 test("below-the-fold reveal completes and a keyboard focus reveals its section", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile-375", "Este viewport ejecuta toda la suite con reduced motion.");
-  await page.goto("/servicios");
+  await page.goto("/soluciones");
   const scrollSection = page.locator("main section[data-motion]").first();
   await expect(scrollSection).toHaveAttribute("data-motion", "pending");
   await scrollSection.scrollIntoViewIfNeeded();
   await expect(scrollSection).toHaveAttribute("data-motion", "visible");
 
-  await page.goto("/servicios");
+  await page.goto("/soluciones");
   const keyboardSection = page.locator("main section[data-motion]").last();
   await expect(keyboardSection).toHaveAttribute("data-motion", "pending");
   const focusable = keyboardSection.getByRole("link").first();

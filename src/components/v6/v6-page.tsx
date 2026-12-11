@@ -2,6 +2,7 @@ import { loadPublishedReviews } from "@/lib/review-store";
 import { reviewSubmissionEnabled } from "@/lib/review-config";
 import { productBootScript } from "./k0";
 import { V6Motion } from "./v6-motion";
+import { InPageAnchors } from "./in-page-anchors";
 import {
   V6Close,
   V6Hero,
@@ -55,6 +56,7 @@ export async function V6Page({ variant }: { variant: V6Variant }) {
       <V6Questions />
       <V6Close variant={variant} />
       <V6Motion />
+      <InPageAnchors />
     </div>
   );
 }

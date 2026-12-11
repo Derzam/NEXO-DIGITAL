@@ -8,10 +8,20 @@ export function isPremiumRoute(pathname: string) {
   );
 }
 
+/**
+ * NEXO-SERVICES-CONSOLIDATION-01: the general Services presentation is the Home's cinematic
+ * gallery. /servicios redirects there (308, next.config.ts); only /servicios/[slug] remain pages.
+ */
+export const SERVICES_HREF = "/#servicios";
+// Section links that stand for a family of pages: their pages are "location" for the link.
+const sectionPages: Record<string, string> = { [SERVICES_HREF]: "/servicios" };
+
 export function navigationCurrent(
   pathname: string,
   href: string,
 ): "page" | "location" | undefined {
+  const section = sectionPages[href];
+  if (section) return pathname.startsWith(section + "/") ? "location" : undefined;
   if (pathname === href) return "page";
   return href !== "/" && pathname.startsWith(href + "/")
     ? "location"

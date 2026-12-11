@@ -42,9 +42,9 @@ function NavLink({ href, label }: { href: string; label: string }) {
 }
 
 // Site pages, offered in the mobile menu and the footer so the editorial Home keeps
-// every destination of the interior header and footer.
+// every destination of the interior header and footer. Servicios is not repeated here:
+// it is a section of this page (NEXO-SERVICES-CONSOLIDATION-01), listed under «En esta página».
 const siteLinks = [
-  ["/servicios", "Servicios"],
   ["/soluciones", "Soluciones"],
   ["/portafolio", "Portafolio"],
   ["/nosotros", "Nosotros"],
@@ -194,7 +194,7 @@ export function V6Hero() {
             <Cta mark="↗">Cotizar proyecto</Cta>
             <span className={styles.srOnly}> (abre WhatsApp en una pestaña nueva)</span>
           </a>
-          <Link className={styles.buttonGhost} href="/servicios">
+          <Link className={styles.buttonGhost} href="/#servicios">
             <Cta mark="→">Explorar servicios</Cta>
           </Link>
         </div>
@@ -558,7 +558,7 @@ export function V6Questions() {
 
 // Same destinations as the interior footer (ProposalFooter).
 const footerLinks = [
-  ["/servicios", "Servicios"],
+  ["/#servicios", "Servicios"],
   ["/soluciones", "Soluciones"],
   ["/nosotros", "Nosotros"],
   ["/portafolio", "Portafolio"],

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-for (const route of ["/servicios", "/soluciones"]) {
+// NEXO-SERVICES-CONSOLIDATION-01: the guide stays on /soluciones; the /servicios catalogue was retired.
+for (const route of ["/soluciones"]) {
   test(`V5 guide connects goals to service detail pages: ${route}`, async ({ page }) => {
     await page.goto(route);
     const guide = page.getByRole("region", { name: "No necesitas elegir una tecnología. Empieza por tu objetivo." });

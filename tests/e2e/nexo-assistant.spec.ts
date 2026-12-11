@@ -118,7 +118,7 @@ function waText(href: string | null) {
 }
 
 test.describe("NEXO-ASSISTANT-V1", () => {
-  for (const path of ["/", "/servicios", "/portafolio", "/contacto"]) {
+  for (const path of ["/", "/servicios/sistemas-web", "/portafolio", "/contacto"]) {
     test(`presente y fijo abajo a la derecha en ${path}`, async ({ page }) => {
       await open(page, path);
       await expect(assistant(page)).toHaveCount(1);
@@ -357,7 +357,7 @@ test.describe("NEXO-ASSISTANT-V1-R1 · acabado, colisiones y respaldo", () => {
   test("sin colisiones: ningún elemento interactivo queda bajo el robot al recorrer las páginas", async ({ page }) => {
     test.setTimeout(120_000);
     const viewport = page.viewportSize()!;
-    for (const path of ["/", "/servicios", "/portafolio", "/contacto"]) {
+    for (const path of ["/", "/servicios/sistemas-web", "/portafolio", "/contacto"]) {
       await open(page, path);
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < height; y += Math.round(viewport.height * 0.6)) {
@@ -416,7 +416,7 @@ test.describe("NEXO-ASSISTANT-V1-R1 · acabado, colisiones y respaldo", () => {
     page.on("request", (request) => {
       if (request.url().includes("/images/nexo-wordmark.webp")) logo.push(request.url());
     });
-    await open(page, "/servicios");
+    await open(page, "/servicios/sistemas-web");
     await readyScene(page);
     await page.mouse.move(5, 5);
     await page.waitForTimeout(600);
@@ -446,7 +446,7 @@ test.describe("NEXO-ASSISTANT-V1-R1 · acabado, colisiones y respaldo", () => {
   });
 
   test("el panel responde al instante aunque la escena se esté creando", async ({ page }) => {
-    await open(page, "/servicios");
+    await open(page, "/servicios/sistemas-web");
     const started = Date.now();
     await pressRobot(page);
     await expect(page.getByRole("dialog", { name: "Hola, soy Nexo." })).toBeVisible();
