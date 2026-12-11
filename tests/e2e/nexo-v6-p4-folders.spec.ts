@@ -54,12 +54,17 @@ async function showFolders(page: Page) {
   await settle(page, "#material");
 }
 
+// Espera a que no quede ninguna animación finita en curso. La condición es estricta (0), pero el
+// margen es de 15 s: la escena 3D del asistente (PR #32) se monta tras ~1,8 s de calma con una tarea
+// larga de compilación de shaders (~1 s en local; 3 s o más con la CPU del CI saturada y WebGL por
+// software) y, si coincide con la espera, bloquea el hilo y la sonda no llega a evaluarse en 5 s.
 async function settle(page: Page, selector: string) {
   await expect
     .poll(() =>
       page.locator(selector).evaluate((node) =>
         node.getAnimations({ subtree: true }).filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime))).filter((a) => a.playState === "running").length,
       ),
+      { timeout: 15_000 },
     )
     .toBe(0);
 }
