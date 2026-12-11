@@ -14,7 +14,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["e2e/v5b-portfolio.spec.ts", "e2e/v5b-p2-portfolio.spec.ts", "e2e/nexo-v6-prototype.spec.ts", "e2e/nexo-v6-home.spec.ts", "e2e/nexo-v6-p3-commercial.spec.ts", "e2e/nexo-assistant.spec.ts", "e2e/nexo-v6-p4-folders.spec.ts", "cross-browser/*.spec.ts"],
+  testMatch: ["e2e/v5b-portfolio.spec.ts", "e2e/v5b-p2-portfolio.spec.ts", "e2e/nexo-v6-prototype.spec.ts", "e2e/nexo-v6-home.spec.ts", "e2e/nexo-v6-p3-commercial.spec.ts", "e2e/nexo-assistant.spec.ts", "e2e/nexo-v6-p4-folders.spec.ts", "e2e/nexo-v6-p4-b-services.spec.ts", "cross-browser/*.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

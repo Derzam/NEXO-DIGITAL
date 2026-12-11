@@ -468,7 +468,7 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     expect(productRequests).toEqual([]);
     await expect(page.locator("[data-v6-r='pending']")).toHaveCount(0);
     await page.locator("#laboratorio").scrollIntoViewIfNeeded();
-    await page.getByRole("button", { name: "Software" }).click();
+    await page.locator("#laboratorio").getByRole("button", { name: "Software", exact: true }).click();
     const path = page.locator("#v6-lab-panel path");
     await expect(path).toHaveAttribute("data-v6-lab-path", "software");
     expect(await path.evaluate((node) => (node as SVGPathElement).style.strokeDasharray)).toBe("");
@@ -550,7 +550,8 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     const results = await new AxeBuilder({ page }).include("[data-v6-root]").withTags(WCAG).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
     for (const name of ["Software", "Automatización"]) {
-      await page.getByRole("button", { name }).click();
+      // Scoped to the Lab: since P4-B the services chapter rail also has a "02 Software" button.
+      await page.locator("#laboratorio").getByRole("button", { name, exact: true }).click();
       await page.waitForTimeout(500); // let the 0.2s colour transition of the pressed button settle
       const lab = await new AxeBuilder({ page }).include("#laboratorio").withTags(WCAG).analyze();
       expect(lab.violations).toEqual([]);

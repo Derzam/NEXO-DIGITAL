@@ -1,0 +1,1017 @@
+/*
+ * NEXO-V6-P4-B-R1 · scenes of the Cinematic Service Gallery.
+ * Each scene is a size container: positions are percentages and sizes use --u (a container unit),
+ * so the same composition scales from the 340 px phone card to the 640 px desktop stage.
+ * Motion reads three properties written by the gallery while scrolling (see service-scenes.tsx):
+ * --sg-local (−1…1), --sg-near (0…1), --sg-flow (0…1). Defaults draw the scene at rest, complete.
+ * Only transform, opacity and stroke offsets change; nothing loops on a timer.
+ */
+
+.scene {
+  --l: var(--sg-local, 0);
+  --n: var(--sg-near, 1);
+  --f: var(--sg-flow, 1);
+  --u: min(1.4cqw, 1.9cqh);
+  --edge: rgba(170, 196, 255, 0.16);
+  --glass: linear-gradient(160deg, rgba(30, 46, 78, 0.92), rgba(9, 16, 32, 0.96) 62%);
+  position: absolute;
+  inset: 4% 4% 4% 2%;
+  container-type: size;
+  perspective: 1300px;
+  perspective-origin: 50% 40%;
+}
+
+/* Zero-specificity resets, so each part's own padding wins. */
+:where(.scene) :where(figure, p, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.scene) :where(ol, ul) {
+  list-style: none;
+}
+
+/* Reflective floor and key light shared by every scene. */
+.floor {
+  position: absolute;
+  right: 4%;
+  bottom: 2%;
+  left: 4%;
+  height: 34%;
+  border-radius: 50%;
+  background:
+    radial-gradient(50% 50% at 50% 50%, rgba(53, 125, 244, 0.24), rgba(53, 125, 244, 0.08) 45%, transparent 72%),
+    radial-gradient(30% 40% at 50% 50%, rgba(119, 207, 255, 0.14), transparent 75%);
+  transform: rotateX(70deg);
+}
+
+/* ——— Shared materials ——— */
+
+.window {
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--u) * 1.6);
+  background: #0a1324;
+  box-shadow:
+    0 calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * -1) rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+.browserBar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.7);
+  height: calc(var(--u) * 4.4);
+  padding: 0 calc(var(--u) * 1.4);
+  border-bottom: 1px solid rgba(170, 196, 255, 0.1);
+  background: linear-gradient(180deg, #17233b, #101a2e);
+}
+
+.browserBar > i {
+  width: calc(var(--u) * 1);
+  height: calc(var(--u) * 1);
+  border-radius: 50%;
+  background: #2b3954;
+}
+
+.browserBar > i:first-child {
+  background: #3b5f9e;
+}
+
+.address {
+  overflow: hidden;
+  flex: 1;
+  max-width: 62%;
+  margin-left: calc(var(--u) * 1.2);
+  padding: calc(var(--u) * 0.45) calc(var(--u) * 1.4);
+  border-radius: 999px;
+  background: rgba(4, 9, 20, 0.7);
+  color: #a9b9d3;
+  font-size: max(8px, calc(var(--u) * 1.5));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewport {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.viewport img,
+.moulyScreen img,
+.deviceScreen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A soft reflection that slides across glass as the chapter passes. */
+.viewport::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.09) 46%, transparent 60%);
+  content: "";
+  transform: translateX(calc(var(--l) * -60%));
+}
+
+.module {
+  position: absolute;
+  padding: calc(var(--u) * 1.6);
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--u) * 1.8);
+  background: var(--glass);
+  box-shadow:
+    0 calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * -1) rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.09) inset;
+  color: #dbe6f7;
+}
+
+.moduleHead {
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  color: #c3cfdf;
+  font-size: max(8.5px, calc(var(--u) * 1.55));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.chip {
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 0.7);
+  background: rgba(53, 125, 244, 0.22);
+  color: #9fdcff;
+  font-size: max(8px, calc(var(--u) * 1.35));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.tag {
+  position: absolute;
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.4);
+  border: 1px solid rgba(119, 207, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(7, 12, 23, 0.82);
+  color: #9fdcff;
+  font-size: max(8.5px, calc(var(--u) * 1.4));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ——— 01 · Desarrollo web ——— */
+
+.webBack {
+  top: 4%;
+  right: 0;
+  width: 70%;
+  transform: translate3d(calc(var(--l) * 5%), calc(var(--l) * 3%), -120px) rotateY(-16deg) rotateX(4deg);
+  opacity: 0.86;
+}
+
+.webFront {
+  bottom: 16%;
+  left: 0;
+  width: 80%;
+  transform: translate3d(calc(var(--l) * -4% + (1 - var(--n)) * -10%), calc(var(--l) * -4%), calc(var(--n) * 60px)) rotateY(12deg)
+    rotateX(3deg);
+}
+
+.scrolling img {
+  transform: scale(calc(1.04 + var(--l) * 0.04));
+  transform-origin: 30% 30%;
+}
+
+.webTag {
+  bottom: 4%;
+  left: 4%;
+  opacity: calc(0.3 + var(--n) * 0.7);
+}
+
+/* ——— 02 · Software empresarial ——— */
+
+.softLinks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.softLinks path,
+.extraLinks path {
+  fill: none;
+  stroke: #357df4;
+  stroke-dasharray: 2 1.4;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  opacity: calc(0.25 + var(--n) * 0.6);
+  stroke-dashoffset: calc(var(--l) * 14);
+}
+
+.softCore {
+  top: 18%;
+  left: 0;
+  width: 74%;
+  transform: translateZ(calc(var(--n) * 30px)) rotateY(8deg) rotateX(4deg);
+}
+
+.demoBadge {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  right: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 1);
+  border-radius: 999px;
+  background: #f5b84a;
+  color: #251802;
+  font-size: max(7.5px, calc(var(--u) * 1.25));
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Modules dock toward the core as the chapter reaches the stage. */
+.softMouly,
+.softReport,
+.softStock {
+  --dock: calc(1 - var(--n));
+}
+
+.softMouly {
+  top: 2%;
+  right: 0;
+  width: 23%;
+  padding: calc(var(--u) * 1.1);
+  transform: translate3d(calc(var(--dock) * 40%), calc(var(--dock) * -20%), 40px) rotateY(-10deg);
+}
+
+.moulyScreen {
+  display: block;
+  overflow: hidden;
+  max-height: calc(var(--u) * 22);
+  margin-top: calc(var(--u) * 1);
+  border-radius: calc(var(--u) * 1.2);
+}
+
+.softReport {
+  right: 2%;
+  bottom: 12%;
+  width: 34%;
+  transform: translate3d(calc(var(--dock) * 30%), calc(var(--dock) * 30%), 70px) rotateY(-8deg);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6%;
+  height: calc(var(--u) * 10);
+  margin-top: calc(var(--u) * 1.2);
+  border-bottom: 1px solid rgba(170, 196, 255, 0.2);
+}
+
+.bars i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  border-radius: calc(var(--u) * 0.5) calc(var(--u) * 0.5) 0 0;
+  background: linear-gradient(180deg, #77cfff, #2164e8);
+  opacity: 0.9;
+  transform: scaleY(clamp(0.08, var(--f) * 3 - var(--i) * 0.16, 1));
+  transform-origin: bottom;
+}
+
+.softStock {
+  bottom: 14%;
+  left: 6%;
+  width: 32%;
+  transform: translate3d(calc(var(--dock) * -30%), calc(var(--dock) * 30%), 50px) rotateY(10deg);
+}
+
+.stockRows {
+  display: grid;
+  gap: calc(var(--u) * 1);
+  margin-top: calc(var(--u) * 1.3);
+}
+
+.stockRows i {
+  position: relative;
+  display: block;
+  height: calc(var(--u) * 1.1);
+  border-radius: 999px;
+  background: rgba(170, 196, 255, 0.12);
+}
+
+.stockRows i::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #357df4;
+  content: "";
+  transform: scaleX(calc(var(--w) * clamp(0.1, var(--f) * 2.4, 1)));
+  transform-origin: left;
+}
+
+.stockRows i[data-low]::after {
+  background: #f5b84a;
+}
+
+/* ——— 03 · Aplicaciones móviles ——— */
+
+.apps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.device {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 33%;
+  translate: -50% -54%;
+}
+
+.device[data-slot="0"] {
+  transform: translate3d(calc(var(--n) * -84% + var(--l) * 10%), calc(var(--n) * 6%), calc(var(--n) * -70px)) rotateY(calc(var(--n) * 22deg))
+    rotateZ(calc(var(--n) * -3deg));
+}
+
+.device[data-slot="1"] {
+  z-index: 2;
+  width: 38%;
+  transform: translate3d(0, calc(var(--l) * -4%), calc(var(--n) * 50px)) rotateY(calc(var(--l) * -10deg));
+}
+
+.device[data-slot="2"] {
+  transform: translate3d(calc(var(--n) * 84% + var(--l) * 10%), calc(var(--n) * 6%), calc(var(--n) * -70px)) rotateY(calc(var(--n) * -22deg))
+    rotateZ(calc(var(--n) * 3deg));
+}
+
+.deviceFrame {
+  position: relative;
+  display: block;
+  padding: calc(var(--u) * 0.85);
+  border-radius: calc(var(--u) * 4.6);
+  background: linear-gradient(145deg, #3a4660 0%, #121a2b 28%, #0a101c 60%, #2a3550 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 0 0 calc(var(--u) * 0.25) #05080f,
+    0 calc(var(--u) * 3.5) calc(var(--u) * 6) calc(var(--u) * -1) rgba(0, 0, 0, 0.75);
+}
+
+/* Side keys. */
+.deviceFrame::before,
+.deviceFrame::after {
+  position: absolute;
+  right: calc(var(--u) * -0.5);
+  width: calc(var(--u) * 0.5);
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, #1b2438, #3c4865);
+  content: "";
+}
+
+.deviceFrame::before {
+  top: 22%;
+  height: 11%;
+}
+
+.deviceFrame::after {
+  top: 36%;
+  height: 6%;
+}
+
+.deviceScreen {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 3.8);
+  background: #fff;
+}
+
+.island {
+  position: absolute;
+  top: calc(var(--u) * 1);
+  left: 50%;
+  width: 30%;
+  height: calc(var(--u) * 1.8);
+  border-radius: 999px;
+  background: #04060b;
+  translate: -50% 0;
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.22) 0%, transparent 32%, transparent 70%, rgba(255, 255, 255, 0.06) 100%);
+  opacity: 0.7;
+  transform: translateX(calc(var(--l) * 30%));
+}
+
+.deviceLabel {
+  margin-top: calc(var(--u) * 1.6);
+  color: #c3cfdf;
+  font-size: max(8.5px, calc(var(--u) * 1.5));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: calc(var(--n) * 1);
+}
+
+/* ——— 04 · Automatización ——— */
+
+.flows {
+  --u: min(1.75cqw, 2.4cqh);
+}
+
+.flowBoard {
+  position: absolute;
+  top: 16%;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 3) calc(var(--u) * 2.4);
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--u) * 2.4);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(170, 196, 255, 0.12) 1px, transparent 0) 0 0 / calc(var(--u) * 2.4) calc(var(--u) * 2.4),
+    var(--glass);
+  box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * -1) rgba(0, 0, 0, 0.7);
+  transform: rotateX(calc(14deg - var(--n) * 6deg)) rotateY(calc(var(--l) * -8deg));
+}
+
+/* Rail behind the four node icons; the fill and the packets follow --sg-flow. */
+.flowTrack {
+  position: absolute;
+  top: calc(var(--u) * 3 + var(--u) * 3.5);
+  right: calc(12.5% - var(--u) * 0.6);
+  left: calc(12.5% + var(--u) * 0.6);
+  height: 2px;
+  background: rgba(170, 196, 255, 0.16);
+}
+
+.flowFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #357df4, #77cfff);
+  box-shadow: 0 0 10px rgba(119, 207, 255, 0.7);
+  transform: scaleX(clamp(0, var(--f) * 2.2, 1));
+  transform-origin: left;
+}
+
+.packet {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(clamp(0, var(--f) * 2.6 - var(--p) * 0.34, 1) * 100%));
+  transform: translateX(calc(mod(var(--f) * 2.6 - var(--p) * 0.34 + 1, 1) * 100%));
+}
+
+.packet::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(var(--u) * 1.3);
+  height: calc(var(--u) * 1.3);
+  border-radius: 50%;
+  background: #e9f6ff;
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.5) rgba(119, 207, 255, 0.25),
+    0 0 14px #77cfff;
+  content: "";
+  translate: -50% -50%;
+}
+
+.flowSteps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--u) * 1.2);
+}
+
+.flowNode {
+  --lit: clamp(0, (var(--f) * 2.2 - var(--i) * 0.3) * 4, 1);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 0.5);
+  color: #c3cfdf;
+  font-size: max(8px, calc(var(--u) * 1.4));
+  line-height: 1.25;
+  text-align: center;
+}
+
+.flowNode strong {
+  margin-top: calc(var(--u) * 0.6);
+  color: #f0f5ff;
+  font-size: max(9px, calc(var(--u) * 1.7));
+  font-weight: 700;
+}
+
+.flowIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border: 1px solid rgba(170, 196, 255, 0.24);
+  border-radius: calc(var(--u) * 2);
+  background: linear-gradient(160deg, #1a2a48, #0b1426);
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0, 0, 0, 0.5);
+}
+
+/* The lit layer fades in as the packet reaches the node. */
+.flowIcon::after {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid #77cfff;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 30%, rgba(119, 207, 255, 0.35), rgba(33, 100, 232, 0.25) 60%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 3) rgba(119, 207, 255, 0.55);
+  content: "";
+  opacity: var(--lit);
+}
+
+.flowIcon svg {
+  position: relative;
+  z-index: 1;
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: #9fdcff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.flowIndex {
+  color: #77cfff;
+  font-size: max(7.5px, calc(var(--u) * 1.2));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.terminal {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  left: 10%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--u) * 1.6);
+  background: rgba(3, 7, 15, 0.9);
+  box-shadow: 0 calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * -1) rgba(0, 0, 0, 0.7);
+  transform: translate3d(calc((1 - var(--n)) * 12%), calc((1 - var(--n)) * 16%), 50px) rotateX(6deg) rotateY(-6deg);
+}
+
+.terminalHead {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1.4);
+  border-bottom: 1px solid rgba(170, 196, 255, 0.1);
+  background: #0f1a2e;
+  color: #8fa3c2;
+  font-size: max(8px, calc(var(--u) * 1.15));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.terminalHead i {
+  width: calc(var(--u) * 0.8);
+  height: calc(var(--u) * 0.8);
+  border-radius: 50%;
+  background: #2b3954;
+}
+
+.terminalHead i:last-of-type {
+  margin-right: calc(var(--u) * 0.8);
+}
+
+.flowLog {
+  display: grid;
+  gap: calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 1.4);
+}
+
+.flowLog i {
+  overflow: hidden;
+  color: #8fe3b0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: max(8px, calc(var(--u) * 1.2));
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flowLog b {
+  margin-right: calc(var(--u) * 0.8);
+  color: #77cfff;
+}
+
+.flowLog i:nth-child(1) {
+  opacity: clamp(0.12, var(--f) * 2.2 * 4, 1);
+}
+
+.flowLog i:nth-child(2) {
+  opacity: clamp(0.12, (var(--f) * 2.2 - 0.3) * 4, 1);
+}
+
+.flowLog i:nth-child(3) {
+  opacity: clamp(0.12, (var(--f) * 2.2 - 0.6) * 4, 1);
+}
+
+.flowLog i:nth-child(4) {
+  opacity: clamp(0.12, (var(--f) * 2.2 - 0.9) * 4, 1);
+}
+
+.flowTag {
+  top: 4%;
+  left: 0;
+}
+
+/* ——— 05 · Inteligencia artificial ——— */
+
+.neural {
+  position: absolute;
+  top: -2%;
+  left: 50%;
+  width: 108%;
+  height: auto;
+  max-height: 78%;
+  overflow: visible;
+  translate: -50% 0;
+}
+
+.orbits ellipse,
+.coreRings circle {
+  fill: none;
+  stroke: rgba(119, 207, 255, 0.28);
+  stroke-width: 1;
+}
+
+.orbits ellipse:nth-child(2) {
+  stroke-dasharray: 3 5;
+}
+
+.synapses path {
+  fill: none;
+  stroke: url(#sg-core);
+  stroke: #357df4;
+  stroke-dasharray: 6 10;
+  stroke-width: 1;
+  opacity: 0.55;
+  stroke-dashoffset: calc(var(--f) * -64 + var(--i) * 3);
+}
+
+/* Orbit nodes turn around the core with the scroll (rotation in the drawing's plane, kept on the
+   ellipses by scaling the group vertically). */
+.spin {
+  transform: translate(200px, 160px) scaleY(0.42) rotate(calc(var(--l) * 50deg)) scaleY(2.381) translate(-200px, -160px);
+  transform-origin: 0 0;
+  transform-box: view-box;
+}
+
+.spin circle {
+  fill: #77cfff;
+  opacity: clamp(0.35, var(--n) * 1.2 - (var(--i) / 40), 1);
+}
+
+.spin circle:nth-child(4n + 1) {
+  fill: #e9f6ff;
+}
+
+.core {
+  transform: scale(calc(0.88 + var(--n) * 0.12));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.coreRings {
+  transform: rotate(calc(var(--l) * -90deg));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.coreRings circle:last-child {
+  stroke-dasharray: 2 6;
+}
+
+.chat {
+  position: absolute;
+  right: 2%;
+  bottom: 4%;
+  display: grid;
+  gap: calc(var(--u) * 1);
+  width: min(72%, 380px);
+  padding: calc(var(--u) * 1.8);
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--u) * 2.2);
+  background: var(--glass);
+  box-shadow: 0 calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * -1) rgba(0, 0, 0, 0.65);
+  font-size: max(9px, calc(var(--u) * 1.6));
+  transform: translate3d(calc((1 - var(--n)) * 18%), 0, 40px) rotateY(-6deg);
+}
+
+.chatLabel {
+  justify-self: start;
+  color: #77cfff;
+  font-size: max(7.5px, calc(var(--u) * 1.2));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ask,
+.answer,
+.thinking {
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6);
+  border-radius: calc(var(--u) * 1.8);
+  line-height: 1.35;
+}
+
+.ask {
+  justify-self: end;
+  border-bottom-right-radius: calc(var(--u) * 0.4);
+  background: #2164e8;
+  color: #fff;
+  opacity: clamp(0, (var(--f) - 0.04) * 8, 1);
+  transform: translateY(calc((1 - clamp(0, (var(--f) - 0.04) * 8, 1)) * 30%));
+}
+
+.thinking {
+  display: flex;
+  gap: calc(var(--u) * 0.6);
+  justify-self: start;
+  border: 1px solid var(--edge);
+  background: rgba(13, 21, 36, 0.92);
+  opacity: clamp(0, min((var(--f) - 0.16) * 10, (0.36 - var(--f)) * 10), 1);
+}
+
+.thinking i {
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.9);
+  border-radius: 50%;
+  background: #77cfff;
+}
+
+.thinking i:nth-child(2) {
+  opacity: 0.6;
+}
+
+.thinking i:nth-child(3) {
+  opacity: 0.3;
+}
+
+.answer {
+  justify-self: start;
+  margin-top: calc(var(--u) * -4.2);
+  border: 1px solid rgba(119, 207, 255, 0.3);
+  border-bottom-left-radius: calc(var(--u) * 0.4);
+  background: rgba(13, 21, 36, 0.94);
+  color: #f0f5ff;
+  opacity: clamp(0, (var(--f) - 0.34) * 8, 1);
+  transform: translateY(calc((1 - clamp(0, (var(--f) - 0.34) * 8, 1)) * 30%));
+}
+
+/* ——— 06 · Integraciones, QA y SEO ——— */
+
+.extraLinks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.apiCard {
+  top: 8%;
+  left: 3%;
+  width: 40%;
+  transform: translate3d(calc((1 - var(--n)) * -24%), 0, 40px) rotateY(12deg);
+}
+
+.seoCard {
+  top: 8%;
+  right: 3%;
+  width: 42%;
+  transform: translate3d(calc((1 - var(--n)) * 24%), 0, 40px) rotateY(-12deg);
+}
+
+.qaCard {
+  bottom: 9%;
+  left: 50%;
+  width: 46%;
+  translate: -50% 0;
+  transform: translate3d(0, calc((1 - var(--n)) * 24%), 80px);
+}
+
+.code {
+  display: grid;
+  gap: calc(var(--u) * 0.35);
+  margin-top: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1);
+  background: rgba(3, 7, 15, 0.75);
+  color: #c3cfdf;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: max(7.5px, calc(var(--u) * 1.35));
+  white-space: pre;
+}
+
+.code em {
+  color: #77cfff;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ok {
+  color: #8fe3b0;
+  opacity: clamp(0.2, (var(--f) - 0.1) * 6, 1);
+}
+
+.checks {
+  display: grid;
+  gap: calc(var(--u) * 0.8);
+  margin-top: calc(var(--u) * 1.4);
+  color: #dbe6f7;
+  font-size: max(8.5px, calc(var(--u) * 1.5));
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+}
+
+.checks li i {
+  --done: clamp(0, (var(--f) - 0.06 - var(--i) * 0.08) * 10, 1);
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
+  border: 1px solid rgba(170, 196, 255, 0.3);
+  border-radius: 50%;
+}
+
+.checks li i::after {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 44%, #04130a 44%, #04130a 56%, transparent 56%) 34% 62% / 36% 36% no-repeat,
+    #49d17f;
+  content: "";
+  opacity: var(--done);
+  transform: scale(calc(0.4 + var(--done) * 0.6));
+}
+
+.serp {
+  display: grid;
+  gap: calc(var(--u) * 0.4);
+  margin-top: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1);
+  background: rgba(3, 7, 15, 0.75);
+  font-size: max(7.5px, calc(var(--u) * 1.3));
+  line-height: 1.3;
+}
+
+.serp small {
+  color: #8fa3c2;
+  font-size: inherit;
+}
+
+.serp strong {
+  color: #8cc3ff;
+  font-size: max(8.5px, calc(var(--u) * 1.6));
+  font-weight: 600;
+}
+
+.serp span {
+  color: #b2c0d6;
+}
+
+.outline {
+  display: grid;
+  gap: calc(var(--u) * 0.5);
+  margin-top: calc(var(--u) * 1.2);
+}
+
+.outline i {
+  display: block;
+  width: calc(100% - (var(--lv-i, 0) * 12%));
+  padding: calc(var(--u) * 0.25) calc(var(--u) * 0.8);
+  border-left: 2px solid #357df4;
+  background: rgba(53, 125, 244, 0.1);
+  color: #9fdcff;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: max(7px, calc(var(--u) * 1.15));
+  font-style: normal;
+  transform: scaleX(clamp(0.2, (var(--f) - 0.05) * 5, 1));
+  transform-origin: left;
+}
+
+.outline i[data-lv="2"] {
+  margin-left: 10%;
+  width: 90%;
+}
+
+.outline i[data-lv="3"] {
+  margin-left: 20%;
+  width: 80%;
+}
+
+.extraPacket {
+  position: absolute;
+  top: 22%;
+  left: 43%;
+  width: calc(var(--u) * 1.3);
+  height: calc(var(--u) * 1.3);
+  border-radius: 50%;
+  background: #e9f6ff;
+  box-shadow: 0 0 14px #77cfff;
+  transform: translate(calc(clamp(0, var(--f) * 2, 1) * 12cqw - 50%), -50%);
+  opacity: calc(var(--n));
+}
+
+/*
+ * Every piece that moves with the scroll gets its own compositing layer, so a frame only recomposes
+ * layers instead of repainting shadows and captures (costly where the engine paints in software).
+ */
+.scene,
+.neural,
+.window,
+.module,
+.device,
+.terminal,
+.chat,
+.flowBoard,
+.packet,
+.flowFill,
+.extraPacket,
+.glare,
+.viewport::after,
+.scrolling img,
+.bars i,
+.stockRows i::after,
+.flowIcon::after,
+.checks li i::after,
+.ask,
+.answer,
+.thinking {
+  will-change: transform, opacity;
+}
+
+/* ——— Small containers (phones): simplify the busiest compositions ——— */
+
+@container (max-width: 460px) {
+  .softStock {
+    display: none;
+  }
+
+  .softCore {
+    width: 74%;
+  }
+
+  .softReport {
+    width: 34%;
+  }
+
+  .chat {
+    width: 74%;
+  }
+
+  .terminal {
+    display: none;
+  }
+
+  .flowBoard {
+    top: 22%;
+  }
+
+  .apiCard,
+  .seoCard {
+    width: 46%;
+  }
+
+  .qaCard {
+    width: 56%;
+  }
+
+  .outline {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    --l: 0;
+    --n: 1;
+    --f: 1;
+  }
+}

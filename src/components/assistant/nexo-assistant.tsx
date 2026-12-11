@@ -67,6 +67,10 @@ const QUIET_MS = 1800;
 // every ANIMATION_POLL_MS, for at most ANIMATION_WAIT_MS; endless ambient loops don't count.
 const ANIMATION_POLL_MS = 250;
 const ANIMATION_WAIT_MS = 6000;
+// The robot's own moves (lift, compact, dock) last 0.35 s at most: one still running after twice that is stuck.
+const STUCK_MOVE_MS = 700;
+// A move that has not even started after this long is stuck already.
+const STUCK_START_MS = 200;
 
 function pageIsAnimating(own: Element | null) {
   if (typeof document.getAnimations !== "function") return false;
@@ -178,6 +182,29 @@ function Assistant() {
   useEffect(() => {
     root.current?.style.setProperty("--a-lift", `${dodge.lift}px`);
   }, [dodge.lift]);
+  // WebKit can leave a transform transition stuck at its first frame (startTime and currentTime 0)
+  // when it starts during a long paint, such as the folders' glass blur appearing for the first time:
+  // the robot then stays where it was, on top of what it meant to avoid. A move that has not started
+  // after STUCK_START_MS, or is still running after STUCK_MOVE_MS (its moves last 0.35 s at most), is
+  // finished at once: the robot lands where the dodge put it.
+  useEffect(() => {
+    const element = root.current;
+    if (!element || typeof element.getAnimations !== "function") return;
+    const settle = (all: boolean) => {
+      for (const animation of element.getAnimations({ subtree: true })) {
+        if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "transform") continue;
+        if (animation.playState !== "running") continue;
+        const stuck = !animation.startTime && !animation.currentTime;
+        if (all || stuck) animation.finish();
+      }
+    };
+    const early = setTimeout(() => settle(false), STUCK_START_MS);
+    const late = setTimeout(() => settle(true), STUCK_MOVE_MS);
+    return () => {
+      clearTimeout(early);
+      clearTimeout(late);
+    };
+  }, [dodge.lift, dodge.compact, dodge.docked]);
 
   return (
     <div

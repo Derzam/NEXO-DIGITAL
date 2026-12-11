@@ -776,6 +776,20 @@
   }
 }
 
+/* NEXO-V6-P4-B: Servicios opens with its headline and lede side by side; the gallery follows. */
+.servicesHead {
+  display: grid;
+  gap: 4px;
+}
+
+@media (min-width: 1200px) {
+  .servicesHead {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: clamp(40px, 5vw, 88px);
+  }
+}
+
 /* ——— Numbered rows (the portfolio's index) ——— */
 
 .rows {
