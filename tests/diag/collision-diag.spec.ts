@@ -4,7 +4,6 @@ import { test, type Page } from "@playwright/test";
 const VARIANTS = {
   base: "",
   noGL: "noGL",
-  noTransition: "[data-nexo-assistant]{transition:none!important}",
 } as const;
 
 async function instrument(page: Page, variant: keyof typeof VARIANTS) {
@@ -70,17 +69,18 @@ for (const variant of Object.keys(VARIANTS) as Array<keyof typeof VARIANTS>) {
         return { now: Math.round(performance.now()), top: Math.round(b.top), scene: root.dataset.scene, folders, gaps: w.__gaps.splice(0), moves: w.__moves.splice(0) };
       });
       const evalMs = Date.now() - probe;
-      await page.waitForTimeout(Math.max(0, 1500 - (Date.now() - start)));
-      const late = await page.evaluate(() => {
-        const root = document.querySelector("[data-nexo-assistant]") as HTMLElement;
-        const b = root.querySelector("button[aria-haspopup]")!.getBoundingClientRect();
-        const anims = root.getAnimations().map((a) => ({
-          n: a.constructor.name, p: a.playState, ct: Math.round(Number(a.currentTime)), st: Math.round(Number(a.startTime)),
-          prop: (a as CSSTransition).transitionProperty,
+      const late: unknown[] = [];
+      for (const at of [800, 1200, 1700, 2500]) {
+        await page.waitForTimeout(Math.max(0, at - (Date.now() - start)));
+        late.push(await page.evaluate(() => {
+          const root = document.querySelector("[data-nexo-assistant]") as HTMLElement;
+          const b = root.querySelector("button[aria-haspopup]")!.getBoundingClientRect();
+          const anims = root.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition).map((a) => ({
+            p: a.playState, ct: Math.round(Number(a.currentTime)), st: Math.round(Number(a.startTime)), prop: (a as CSSTransition).transitionProperty,
+          }));
+          return { now: Math.round(performance.now()), top: Math.round(b.top), lift: root.style.getPropertyValue("--a-lift"), c: root.dataset.compact, tf: getComputedStyle(root).transform.slice(-14), anims };
         }));
-        return { now: Math.round(performance.now()), tl: Math.round(Number(document.timeline.currentTime)), top: Math.round(b.top),
-          scene: root.dataset.scene, lift: root.style.getPropertyValue("--a-lift"), tf: getComputedStyle(root).transform, anims };
-      });
+      }
       rows.push({ y, t, evalMs, stepMs: Date.now() - start, ...s, late });
     }
     console.log(`DIAG ${info.project.name} ${variant} ${info.repeatEachIndex} ${JSON.stringify(rows)}`);
