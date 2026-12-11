@@ -181,7 +181,12 @@ En modo fijado, la escena nunca pasa del 78 % del ancho, así que el margen del 
   - El job de WebKit bajó de 26 a 18 minutos.
 - **Prueba R1 de movimiento.** Ahora espera el fotograma que aplica el scroll antes de leer.
 
-**Pendiente de decisión.** La prueba de colisiones del asistente falla a veces en WebKit, escritorio y móvil, y pasa al reintentar. El robot roza un 11 % la carpeta «Estudio conceptual» en Proyectos destacados, en algunos puntos del recorrido. Esos puntos cambian porque la sección de Servicios mide distinto. En Chromium no ocurre. Corregirlo exige tocar el esquive del asistente o las carpetas, que son zonas protegidas, así que no se ha cambiado sin autorización.
+**Roce intermitente del robot con las carpetas (autorizado por Alex, commits 46f97a1 y 9837ae6).** La prueba de colisiones del asistente fallaba a veces en WebKit y pasaba al reintentar: el robot rozaba un 11 % la carpeta «Estudio conceptual».
+
+- **Cómo se diagnosticó.** WebKit no se puede instalar en esta sesión, así que se lanzaron pruebas de diagnóstico en el CI de WebKit desde una rama aparte (`claude/project-thread-jkng6k`, no se fusiona). Registraban, tras cada scroll, los fotogramas largos, cuándo decide moverse el robot y el estado de su transición.
+- **Causa 1, corregida.** WebKit a veces deja la transición de desplazamiento del robot congelada en su primer fotograma (`startTime` y `currentTime` en 0) cuando empieza durante un pintado largo. El esquive ya había decidido apartarse, pero el robot se quedaba encima de la carpeta. Ahora, si a los 0,2 s el desplazamiento no ha empezado, o a los 0,7 s sigue en marcha, se completa al instante. El aspecto no cambia: el robot llega al mismo sitio que antes.
+- **Causa 2, propia del CI.** La primera vez que las carpetas entran en pantalla, WebKit pinta su cristal (`backdrop-filter`) por software y produce fotogramas de 0,6 a 1 s. Sin ese desenfoque, los fotogramas largos desaparecen. Mientras tanto el esquive no puede ejecutarse, así que el robot se aparta entre 1,3 y 1,7 s después del scroll. La prueba exige hacerlo en 2 s. Arreglarlo sin tocar el cristal no es posible.
+- **Resultado.** Con la prueba de colisiones repetida 8 veces por proyecto WebKit y sin reintentos, fallaron 3 de 24 ejecuciones en 9837ae6. En una segunda tanda de 24, ninguna. En el CI del PR sigue apareciendo como intermitente y pasa al reintentar. Chromium, Firefox y la prueba de las carpetas siguen en verde.
 
 ### 9.7 Evidencias R1
 
