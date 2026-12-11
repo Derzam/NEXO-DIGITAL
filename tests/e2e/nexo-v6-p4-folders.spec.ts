@@ -193,8 +193,11 @@ test.describe("NEXO-V6-P4-A · carpetas de proyectos", () => {
       await settle(page, "#material");
       for (const id of entry.projects) {
         const sheet = folder(page, entry.id).locator(`[data-v6-project='${id}']`);
-        // Punto visible de la hoja: su franja superior, donde va el nombre.
-        const free = await sheet.evaluate((node) => {
+        // Punto visible de la hoja: su franja superior, donde va el nombre. En 2×2 el abanico
+        // puede quedar bajo la barra fija según el desplazamiento: se centra antes de comprobarlo.
+        const free = await sheet.evaluate(async (node) => {
+          node.scrollIntoView({ block: "center", behavior: "instant" });
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const rect = node.getBoundingClientRect();
           for (const fx of [0.2, 0.5, 0.8]) {
             const hit = document.elementFromPoint(rect.left + rect.width * fx, rect.top + 12);

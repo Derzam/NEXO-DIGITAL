@@ -66,7 +66,7 @@ jobs:
       # NEXO-V6-P4-A: el trazo del Laboratorio fue intermitente en WebKit móvil (resuelto en PR #32);
       # se repite 20 veces sin reintentos para comprobar que las carpetas no lo reactivan.
       - name: Digital Lab stability (WebKit mobile ×20)
-        if: matrix.browser == 'webkit'
+        if: matrix.browser == 'webkit' && !cancelled()
         run: npx playwright test --config playwright.browsers.config.ts --project webkit-mobile --repeat-each 20 --retries 0 -g "Laboratorio" tests/e2e/nexo-v6-prototype.spec.ts tests/e2e/nexo-v6-home.spec.ts
       - name: Upload report
         if: always()
