@@ -14,7 +14,7 @@ Un robot 3D fijo abajo a la derecha invita a cotizar por WhatsApp. Al pulsarlo s
 
 - Base: **«Companion Robot»** de 21st.dev (MotionUI Kit, @clevision), https://21st.dev/@clevision/components/companion-robot (id 51032). Es el mismo código que llegó en el brief.
 - Copiado en `src/components/shadcn/companion-robot.tsx`, que es el alias `ui` de `components.json` en este proyecto. El crédito está en la cabecera del archivo.
-- **Pendiente de Alex:** confirmar la licencia en la ficha de 21st.dev antes de publicar.
+- **Licencia:** MIT, confirmada en la ficha de 21st.dev (2026-12-11). El aviso completo está en `THIRD_PARTY_NOTICES.md`.
 
 ### Cambios al original (mínimos y documentados en el archivo)
 

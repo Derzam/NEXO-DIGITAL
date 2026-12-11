@@ -2,6 +2,8 @@
 
 Este trabajo está en la misma rama `feat/nds-nexo-assistant-v1` y en el mismo PR #32, que sigue en **borrador**. No se fusiona ni se despliega sin la autorización del propietario.
 
+**Estado (2026-12-11):** el propietario aprobó visualmente R1 tras revisar la Preview de Vercel. No hay más cambios visuales ni funcionales; los commits posteriores solo tocan pruebas, CI y documentación.
+
 - Primera iteración: `docs/NEXO-ASSISTANT-V1-REPORT.md`.
 - Evidencias de esta iteración: `docs/evidence/nexo-assistant-v1-r1/`.
   - Comparativas antes/después: `*-before-after.jpg` (robot ampliado en reposo y activo, recortes 2×, móvil 375, panel 375, escritorio 1440).
@@ -19,6 +21,7 @@ Este trabajo está en la misma rama `feat/nds-nexo-assistant-v1` y en el mismo P
 | Colisiones en móvil | Posición adaptativa: el robot sube, se compacta o se acopla al borde. Nunca tapa CTA, botones ni campos. Barrido de 7 páginas × 7 tamaños × todo el scroll sin colisiones (§5). |
 | Panel | Navy opaco, jerarquía más clara, icono oficial de WhatsApp, zonas seguras del dispositivo. No ocupa toda la pantalla. |
 | Rendimiento | 24 fps en reposo, ≈⅓ del trabajo de GPU de V1. Desaparecen las tareas largas al hacer scroll, al pasar el cursor y al abrir: el panel aparece en ≈20 ms (V1: ≈0,7 s). LCP y CLS sin cambios. |
+| Licencia | Companion Robot es MIT (ficha oficial de 21st.dev). El aviso completo está en `THIRD_PARTY_NOTICES.md` (§9). |
 | Respaldos | Póster estático regenerado con el acabado final. Los móviles de gama baja también reciben el póster. |
 
 ## 2. Tamaño y encuadre
@@ -262,7 +265,13 @@ Spec `tests/e2e/nexo-assistant.spec.ts`. Se ejecuta en 7 tamaños más movimient
 | Pruebas del asistente | 94 correctas y 2 omitidas por diseño. La prueba del visor mide el robot en reposo, y en móvil está apartado. |
 | Suite completa | 584 correctas, 31 omitidas, 3 fallos. Uno estaba en el barrido de colisiones (un acordeón de preguntas frecuentes a 390 px) y ya está corregido: su re-ejecución da 131/131 junto con el portafolio. Los otros dos no tienen que ver con el asistente: el vídeo v4-1 necesita ffmpeg y también falla en `main`, y el anclaje del portafolio a 375 px es intermitente, ya documentado en V1, y pasó en la re-ejecución. |
 | Lint, typecheck y build | OK (0 errores; build limpio desde cero) |
-| Firefox y WebKit | En CI. No se pueden descargar en este entorno. |
+| Firefox y WebKit (CI «Portfolio cross-browser») | En verde en `d117938`. No se pueden descargar en este entorno, así que se validan en CI. |
+| Chromium en CI («Website QA») | El trabajo tenía un límite de 15 min y la suite, con las 96 pruebas nuevas del asistente, lo superaba: se cancelaba en 609/618 sin ningún fallo. El límite sube a 25 min (`9b7306b`). El resultado del último commit queda en la descripción del PR #32. |
+
+### Correcciones tras la primera pasada en CI
+
+- **WebKit móvil y tablet:** `page.mouse.wheel` no existe en WebKit móvil y hacía fallar 3 pruebas en esos dos proyectos. Ahora la primera interacción es un scroll de la página, que el asistente también escucha (`b6da95f`). No cambia el componente.
+- **Barrido de colisiones en WebKit tablet:** la prueba leía las colisiones justo al hacer scroll, a mitad del movimiento del robot (re-chequeo más transición de 0,35 s). Ahora espera hasta 2 s a que quede libre (`d117938`). No cambia el componente.
 
 ## 9. Procedencia, licencia y atribución
 
@@ -272,8 +281,8 @@ Spec `tests/e2e/nexo-assistant.spec.ts`. Se ejecuta en 7 tamaños más movimient
   - id de registro 51032;
   - instalación: `npx shadcn add https://21st.dev/r/clevision/companion-robot`.
 - **Atribución:** se mantiene en la cabecera de `src/components/shadcn/companion-robot.tsx`, con la lista de todos los cambios.
-- **Licencia:** ni la ficha ni la API de 21st.dev declaran una licencia explícita para este componente. Es público (`isPublic`) y se distribuye por el registro shadcn de 21st.dev.
-- **Recomendación:** antes de publicar, confirmar las condiciones en la ficha o con el autor. Mientras tanto se conserva la atribución.
+- **Licencia:** **MIT**, confirmada en la ficha oficial de 21st.dev (consultada el 2026-12-11; el propietario la confirmó en la misma fecha). La API del registro no la declara, pero la ficha sí.
+- **Avisos conservados:** el texto completo de la licencia MIT, con el autor (Clevision, MotionUI Kit), está en [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). La cabecera del componente remite a ese aviso y mantiene la atribución y la lista de cambios. La ficha no da año ni titular de copyright, así que el aviso nombra al autor que figura en ella.
 
 ### Otros recursos
 

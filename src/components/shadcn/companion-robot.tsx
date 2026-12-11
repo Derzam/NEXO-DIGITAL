@@ -2,7 +2,8 @@
 
 /**
  * Origen: «Companion Robot» de 21st.dev (MotionUI Kit, @clevision), componente público
- * https://21st.dev/@clevision/components/companion-robot (id 51032). NEXO-ASSISTANT-V1 lo
+ * https://21st.dev/@clevision/components/companion-robot (id 51032), con licencia MIT (aviso completo en
+ * THIRD_PARTY_NOTICES.md, en la raíz del repositorio). NEXO-ASSISTANT-V1 lo
  * incorpora con cambios mínimos y documentados:
  *  - Sin clases de Tailwind sin prefijo (el proyecto usa el prefijo `tw:`): la caja 4:5 se
  *    define en ROBOT_CSS, con alcance `data-slot`.
