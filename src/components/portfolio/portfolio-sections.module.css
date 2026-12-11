@@ -281,6 +281,7 @@
 
 .stepVerb {
   grid-area: verb;
+  container-type: inline-size;
   margin: 0;
   color: #eef4ff;
   font-size: clamp(28px, 7.6vw, 112px);
@@ -298,9 +299,25 @@
 
 .stepMask {
   display: block;
-  overflow: hidden;
+  /* Recorta la entrada vertical sin convertir la máscara en un contenedor de scroll. */
+  overflow: clip;
   padding-block: 0.14em 0.04em;
   margin-top: -0.14em;
+  white-space: nowrap;
+}
+
+/* Anchos máximos en em para Manrope y Arial con el tracking del título. */
+.stepVerb[data-verb="Analizamos"] {
+  --step-verb-width: 6.2;
+}
+
+.stepVerb[data-verb="Desarrollamos"] {
+  --step-verb-width: 8.6;
+}
+
+.stepVerb[data-verb="Analizamos"] .stepMask,
+.stepVerb[data-verb="Desarrollamos"] .stepMask {
+  font-size: min(1em, calc((100cqi - 2px) / var(--step-verb-width)));
 }
 
 .stepMask > span {

@@ -121,6 +121,108 @@ test.describe("NDS-V5B portafolio editorial", () => {
     expect(await noHorizontalOverflow(page)).toBe(true);
   });
 
+  test("los verbos de metodología caben completos en sus máscaras", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.use.viewport?.width !== 1440, "La matriz de anchos se ejecuta una vez por motor.");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const method = page.getByRole("region", { name: "Un proceso claro, de la idea a la entrega." });
+    const headings = method.getByRole("heading", { level: 3, name: /^(Analizamos|Diseñamos|Desarrollamos|Validamos)$/i });
+    await page.goto("/portafolio");
+    await expect(headings).toHaveText(["Analizamos", "Diseñamos", "Desarrollamos", "Validamos"]);
+
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1536, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const steps = await headings.evaluateAll((titles) => {
+        const canvas = document.createElement("canvas").getContext("2d")!;
+        return titles.map((title) => {
+          const mask = title.firstElementChild!;
+          const glyphs = mask.firstElementChild!;
+          const text = glyphs.firstChild as Text;
+          const style = getComputedStyle(glyphs);
+          canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+
+          const range = document.createRange();
+          range.selectNodeContents(glyphs);
+          const bounds = range.getBoundingClientRect();
+          const fragments = range.getClientRects().length;
+          const clip = mask.getBoundingClientRect();
+          const description = title.nextElementSibling!.getBoundingClientRect();
+
+          // El tracking negativo puede dejar el último glifo fuera del avance del Range.
+          range.setStart(text, 0);
+          range.setEnd(text, 1);
+          const first = canvas.measureText(text.data[0].toUpperCase());
+          const inkLeft = range.getBoundingClientRect().left - first.actualBoundingBoxLeft;
+          range.setStart(text, text.length - 1);
+          range.setEnd(text, text.length);
+          const last = canvas.measureText(text.data.at(-1)!.toUpperCase());
+          const inkRight = range.getBoundingClientRect().left + last.actualBoundingBoxRight;
+
+          const left = Math.min(bounds.left, inkLeft);
+          const right = Math.max(bounds.right, inkRight);
+          return {
+            word: text.data,
+            fragments,
+            leftGap: left - clip.left,
+            rightGap: clip.right - right,
+            descriptionGap: Math.max(description.left - right, description.top - Math.min(bounds.bottom, clip.bottom)),
+          };
+        });
+      });
+
+      for (const step of steps) {
+        const label = `${step.word} a ${width}px`;
+        expect.soft(step.fragments, label).toBe(1);
+        expect.soft(step.leftGap, label).toBeGreaterThanOrEqual(-0.5);
+        expect.soft(step.rightGap, label).toBeGreaterThanOrEqual(-0.5);
+        expect.soft(step.descriptionGap, label).toBeGreaterThanOrEqual(0);
+      }
+      expect.soft(await noHorizontalOverflow(page), `portafolio a ${width}px`).toBe(true);
+    }
+  });
+
+  test("los verbos conservan la revelación al desplazar y el modo estático con movimiento reducido", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.use.viewport?.width !== 1440, "La animación se verifica una vez por motor.");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/portafolio");
+    await page.evaluate(() => document.fonts.ready);
+    const heading = page.getByRole("heading", { name: "Desarrollamos", exact: true });
+    const word = heading.locator("span > span");
+    const description = heading.locator("+ p");
+    const supportsTimeline = await page.evaluate(() => CSS.supports("animation-timeline", "view()"));
+    const scrollRelativeToHeading = (position: "before" | "center" | "after") => heading.evaluate((element, target) => {
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      const offset = { before: -window.innerHeight - 24, center: -window.innerHeight / 2, after: element.clientHeight + 24 };
+      window.scrollTo({ top: top + offset[target], behavior: "instant" });
+    }, position);
+    const translationY = () => word.evaluate((element) => {
+      const transform = getComputedStyle(element).transform;
+      return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
+    });
+
+    if (supportsTimeline) {
+      await scrollRelativeToHeading("before");
+      await expect.poll(translationY).toBeGreaterThan(0);
+      await expect(description).toHaveCSS("opacity", "0.15");
+      await scrollRelativeToHeading("center");
+      await expect.poll(translationY).toBe(0);
+      await expect(description).toHaveCSS("opacity", "1");
+      await scrollRelativeToHeading("after");
+      await expect(heading).not.toBeInViewport();
+      await expect.poll(translationY).toBe(0);
+      await scrollRelativeToHeading("before");
+      await expect.poll(translationY).toBeGreaterThan(0);
+    } else {
+      await expect(word).toHaveCSS("animation-name", "none");
+      await expect(description).toHaveCSS("opacity", "1");
+    }
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(word).toHaveCSS("transform", "none");
+    await expect(word).toHaveCSS("animation-name", "none");
+    await expect(description).toHaveCSS("opacity", "1");
+  });
+
   test("accesibilidad WCAG AA sin infracciones en la página completa", async ({ page }) => {
     await page.goto("/portafolio");
     await page.waitForTimeout(2600);
