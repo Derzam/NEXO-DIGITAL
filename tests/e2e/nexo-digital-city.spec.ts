@@ -31,6 +31,12 @@ test("la ciudad conserva sus sectores, enlaces, accesibilidad y controles nativo
   await radios.last().focus();
   await page.keyboard.press("ArrowRight");
   await expect(radios.first()).toBeChecked();
+  await expect(radios.first()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(radios.last()).toBeChecked();
+  await expect(radios.last()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(radios.first()).toBeChecked();
   await page.keyboard.press("Tab");
   await expect(city.getByRole("link")).toBeFocused();
   expect(await city.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
@@ -41,9 +47,20 @@ test("la ciudad conserva sus sectores, enlaces, accesibilidad y controles nativo
 
 test("la conexión espera sus imágenes y el último sector gana al cambiar rápido", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Reproduce a rejected decode on a lazy image before its resource is available.
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      if (this.getAttribute("src")?.startsWith("/digital-city/") && !this.naturalWidth) {
+        return Promise.reject(new DOMException("Image is not available yet", "EncodingError"));
+      }
+      return decode.call(this);
+    };
+  });
   await page.route("**/digital-city/logistica.webp", (route) => route.abort());
   await page.goto("/#soluciones");
   const city = page.locator("#soluciones");
+  await expect(city.getByRole("heading", { name: "Nexo Digital City" })).toBeInViewport();
   await expect(city.locator("[data-city-ready]")).toHaveCount(5);
   await expect(city.locator('[data-city-route="logistica"] svg')).toHaveCSS("visibility", "hidden");
   for (const id of ["comercio", "movilidad", "empresas", "profesionales"]) {
@@ -58,21 +75,34 @@ test("la conexión espera sus imágenes y el último sector gana al cambiar ráp
   }
 });
 
-test("la selección sin JavaScript cabe de 320 a 2560 px", async ({ browser }) => {
+test("la selección sin JavaScript cabe de 320 a 2560 px", async ({ browser }, testInfo) => {
   test.slow();
-  const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: "reduce" });
+  const { hasTouch, isMobile, viewport } = testInfo.project.use;
+  const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: "reduce", hasTouch, isMobile, viewport });
   try {
     await page.goto(new URL("/#soluciones", test.info().project.use.baseURL).href);
     const city = page.locator("#soluciones");
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       for (const [index, id] of districts.entries()) {
-        await city.locator(`label[for="${id}"]:not(:has(img))`).click();
+        const control = city.locator(`label[for="${id}"]:not(:has(img))`);
+        await control.evaluate((label) => label.scrollIntoView({ block: "center", behavior: "instant" }));
+        const cell = (label: HTMLElement) => [label.offsetLeft, label.offsetTop, label.offsetWidth, label.offsetHeight];
+        const before = await control.evaluate(cell);
+        if (hasTouch) await control.tap();
+        else await control.click();
+        await expect(city.locator(`input#${id}`)).toBeChecked();
+        if (width <= 960) expect(await control.evaluate(cell)).toEqual(before);
         await expect(city.locator("h4:visible")).toHaveText(industries[index].title);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       }
     }
     await expect(city.locator('[data-city-route="emprendimiento"] svg')).toHaveCSS("stroke-width", "7px");
+    const firstRadio = city.getByRole("radio").first();
+    await firstRadio.focus();
+    await page.keyboard.press("Space");
+    await expect(firstRadio).toBeChecked();
+    await expect(city.locator("h4:visible")).toHaveText(industries[0].title);
   } finally {
     await page.close();
   }

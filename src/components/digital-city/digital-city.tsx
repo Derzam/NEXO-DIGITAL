@@ -46,11 +46,11 @@ export function DigitalCity({ preview = false }: { preview?: boolean }) {
                   <span>{label}</span>
                 </label>
               </div>
-              <section className={styles.detail} aria-labelledby={`${id}-title`}>
+              <div className={styles.detail} role="group" aria-labelledby={`${id}-title`}>
                 <SectorTitle id={`${id}-title`}>{title}</SectorTitle>
                 <p id={`${id}-text`}>{text}</p>
                 <a href="/soluciones" aria-label={`Ver soluciones para ${title}`}>Ver soluciones <ArrowUpRight size={18} aria-hidden="true" /></a>
-              </section>
+              </div>
             </div>
           );
         })}

@@ -1,0 +1,122 @@
+{
+  "engine": "WebKitGTK 2.54.3",
+  "r2VsR3": {
+    "R2": {
+      "arrowRight": [
+        "emprendimiento",
+        "emprendimiento",
+        [
+          "ArrowRight"
+        ]
+      ],
+      "blockedImage": {
+        "cityY": 174.75,
+        "early": 7,
+        "images": [
+          [
+            true,
+            390
+          ],
+          [
+            true,
+            408
+          ],
+          [
+            true,
+            388
+          ],
+          [
+            true,
+            0
+          ],
+          [
+            true,
+            414
+          ],
+          [
+            true,
+            395
+          ],
+          [
+            true,
+            398
+          ]
+        ],
+        "ready": []
+      }
+    },
+    "R3": {
+      "arrowRight": [
+        "comercio",
+        "comercio",
+        [
+          "ArrowRight"
+        ]
+      ],
+      "blockedImage": {
+        "cityY": 174.75,
+        "early": 0,
+        "images": [
+          [
+            true,
+            390
+          ],
+          [
+            true,
+            408
+          ],
+          [
+            true,
+            388
+          ],
+          [
+            true,
+            0
+          ],
+          [
+            true,
+            414
+          ],
+          [
+            true,
+            395
+          ],
+          [
+            true,
+            398
+          ]
+        ],
+        "ready": [
+          "comercio",
+          "movilidad",
+          "profesionales",
+          "empresas",
+          "emprendimiento"
+        ]
+      }
+    }
+  },
+  "final": {
+    "engine": "WebKitGTK 2.54.3",
+    "liveClicks": 12,
+    "arrowWrap": "pass",
+    "scriptBlockedClicks": 78,
+    "widths": [
+      320,
+      375,
+      390,
+      430,
+      768,
+      960,
+      961,
+      1024,
+      1280,
+      1440,
+      1536,
+      1920,
+      2560
+    ],
+    "scriptBlockedSpace": "pass",
+    "scriptBlockedTouch": true
+  }
+}

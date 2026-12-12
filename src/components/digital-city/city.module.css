@@ -78,7 +78,7 @@
   height: 100%;
   margin: 0;
   opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
 }
 
 .menu {
@@ -114,7 +114,7 @@
   box-shadow: inset 4px 0 #77cfff;
 }
 
-.district:has(.radio:checked) > .detail {
+.choice:has(.radio:checked) ~ .detail {
   display: block;
   animation: reveal .38s ease-out;
 }
@@ -217,13 +217,13 @@
   .building[for="profesionales"] span { margin-top: 8px; }
 }
 
-.district:has(.radio:checked) > .map .connection {
+.choice:has(.radio:checked) + .map .connection {
   stroke: #77cfff;
   stroke-width: 7;
 }
 
-.district:has(.radio:checked) > .map .building span { color: #77cfff; }
-.district:has(.radio:checked) > .map .building img {
+.choice:has(.radio:checked) + .map .building span { color: #77cfff; }
+.choice:has(.radio:checked) + .map .building img {
   transform: translateY(-2%);
   filter: brightness(1.15) saturate(1.2) drop-shadow(0 3px 1px #77cfff) drop-shadow(0 0 9px #2164e88c);
 }
@@ -235,7 +235,12 @@
 }
 
 @media (max-width: 960px) {
-  .choice { grid-column: auto; }
+  /* The core map is the first grid item. Keep the next six controls in fixed
+     cells when the selected detail enters or leaves the grid. */
+  .choice { grid-row: 2; }
+  .district:nth-child(odd) > .choice { grid-column: 2; }
+  .district:nth-child(n + 4) > .choice { grid-row: 3; }
+  .district:nth-child(n + 6) > .choice { grid-row: 4; }
   .city { max-width: 680px; }
   .preview { padding: 32px 5% 40px; }
   .city .title { font-size: clamp(40px, 11.5vw, 60px); }
@@ -276,7 +281,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .city *, .district:has(.radio:checked) > .detail { animation: none; transition: none; }
+  .city *, .choice:has(.radio:checked) ~ .detail { animation: none; transition: none; }
 }
 
 /* Keep the floating site overlay outside the isolated preview's tap targets. */
