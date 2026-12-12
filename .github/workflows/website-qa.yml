@@ -252,7 +252,7 @@ jobs:
           retention-days: 14
 
   webkit:
-    name: WebKit (${{ matrix.shard }}/4)
+    name: WebKit (${{ matrix.shard }}/6)
     needs: build
     if: needs.build.outputs.mode == 'full'
     runs-on: ubuntu-latest
@@ -260,7 +260,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -278,8 +278,11 @@ jobs:
           name: next-build
       - name: Unpack and verify build
         run: tar -xzf next-build.tgz && rm next-build.tgz && node scripts/ci/build-manifest.mjs verify
-      - name: WebKit suite (shard ${{ matrix.shard }}/4)
-        run: npx playwright test --config playwright.browsers.config.ts --project "webkit-*" --shard ${{ matrix.shard }}/4 --reporter=blob,list
+      # WebKit renderiza por software (sin GPU): con 2 navegadores por runner, las pruebas
+      # sensibles al tiempo (robot, galería, carpetas) se volvieron intermitentes al repartirse
+      # en shards. Un worker por runner da a cada navegador toda la CPU sin tocar las pruebas.
+      - name: WebKit suite (shard ${{ matrix.shard }}/6, 1 worker)
+        run: npx playwright test --config playwright.browsers.config.ts --project "webkit-*" --shard ${{ matrix.shard }}/6 --workers 1 --reporter=blob,list
       - name: Upload blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
