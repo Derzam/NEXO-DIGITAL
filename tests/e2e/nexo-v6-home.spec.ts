@@ -151,7 +151,7 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     const footer = page.getByRole("navigation", { name: "Pie de página" });
     for (const [href, name] of [
       ["/#servicios", "Servicios"],
-      ["/soluciones", "Soluciones"],
+      ["/#soluciones", "Soluciones"],
       ["/nosotros", "Nosotros"],
       ["/portafolio", "Portafolio"],
       ["/#resenas", "Reseñas"],
@@ -213,8 +213,8 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
   });
 
   // NEXO-SERVICES-CONSOLIDATION-01: /servicios redirects to /#servicios, so the interior page of
-  // this walk is /soluciones (same interior header and footer).
-  test("navegación cliente / → /soluciones → /portafolio y Atrás, sin cabeceras duplicadas ni menú abierto", async ({ page }, testInfo) => {
+  // this walk is /nosotros (same interior header and footer).
+  test("navegación cliente / → /nosotros → /portafolio y Atrás, sin cabeceras duplicadas ni menú abierto", async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     // WebKit logs a Link prefetch (?_rsc=) that a navigation cancels as "due to access control
@@ -227,11 +227,11 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await openHome(page);
     if (viewportWidth(testInfo) < 1100) { // P2-R1: the editorial nav shows its links from 1100px
       await page.getByText("Menú", { exact: true }).click();
-      await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Soluciones", exact: true }).click();
+      await page.getByRole("navigation", { name: "Secciones de la página, menú" }).getByRole("link", { name: "Nosotros", exact: true }).click();
     } else {
-      await page.getByRole("navigation", { name: "Pie de página" }).getByRole("link", { name: "Soluciones", exact: true }).click();
+      await page.getByRole("navigation", { name: "Pie de página" }).getByRole("link", { name: "Nosotros", exact: true }).click();
     }
-    await expect(page).toHaveURL(/\/soluciones$/);
+    await expect(page).toHaveURL(/\/nosotros$/);
     await expect(page.locator("header[data-proposal]")).toHaveCount(1);
     await expect(page.locator("footer[data-proposal]")).toHaveCount(1);
     await expect(page.locator("[data-v6-root], [data-v6-product]")).toHaveCount(0);
@@ -242,7 +242,7 @@ test.describe("NEXO-V6-P2 · Home editorial", () => {
     await expect(page).toHaveURL(/\/portafolio$/);
     await expect(page.locator("header[data-proposal]")).toHaveCount(1);
     await page.goBack();
-    await expect(page).toHaveURL(/\/soluciones$/);
+    await expect(page).toHaveURL(/\/nosotros$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("[data-v6-root]")).toHaveCount(1);

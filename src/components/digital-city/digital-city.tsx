@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { industries } from "@/lib/content";
+import { industries, whatsappUrl } from "@/lib/content";
 import { CityPlan } from "./city-plan";
 import styles from "./city.module.css";
 
@@ -49,7 +49,9 @@ export function DigitalCity({ preview = false }: { preview?: boolean }) {
               <div className={styles.detail} role="group" aria-labelledby={`${id}-title`}>
                 <SectorTitle id={`${id}-title`}>{title}</SectorTitle>
                 <p id={`${id}-text`}>{text}</p>
-                <a href="/soluciones" aria-label={`Ver soluciones para ${title}`}>Ver soluciones <ArrowUpRight size={18} aria-hidden="true" /></a>
+                <a href={whatsappUrl(`Hola, me interesa una solución digital para ${title}.`)} target="_blank" rel="noopener noreferrer">
+                  Consultar solución <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
               </div>
             </div>
           );

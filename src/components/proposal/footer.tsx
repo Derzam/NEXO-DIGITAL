@@ -1,4 +1,5 @@
 "use client";
+import { SOLUTIONS_HREF } from "@/lib/premium-routes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isEditorialRoute } from "@/lib/editorial-routes";
@@ -35,7 +36,7 @@ export function ProposalFooter() {
           >
             {[
               ["/#servicios", "Servicios"],
-              ["/soluciones", "Soluciones"],
+              [SOLUTIONS_HREF, "Soluciones"],
               ["/nosotros", "Nosotros"],
               ["/portafolio", "Portafolio"],
               ["/#resenas", "Reseñas"],

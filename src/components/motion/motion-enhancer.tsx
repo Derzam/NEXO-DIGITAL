@@ -6,7 +6,6 @@ import { useLayoutEffect } from "react";
 const motionItemSelector = [
   ".proposal-grid-card",
   ".interior-service-tile",
-  ".industry-story",
   ".solution-chain > div",
 ].join(",");
 

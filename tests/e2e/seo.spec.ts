@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // NEXO-SERVICES-CONSOLIDATION-01: /servicios is a 308 redirect to /#servicios, not a page.
-const routes = ["/", "/soluciones", "/portafolio", "/nosotros", "/blog", "/contacto", ...["landing-pages", "sitios-corporativos", "sistemas-web", "aplicaciones-moviles", "inteligencia-artificial", "automatizacion", "auditoria-qa", "seo", "integraciones"].map(slug => `/servicios/${slug}`)];
+const routes = ["/", "/portafolio", "/nosotros", "/blog", "/contacto", ...["landing-pages", "sitios-corporativos", "sistemas-web", "aplicaciones-moviles", "inteligencia-artificial", "automatizacion", "auditoria-qa", "seo", "integraciones"].map(slug => `/servicios/${slug}`)];
 
 test("both Search Console owners have exactly one verification tag", async ({ request }) => {
   const response = await request.get("/");
@@ -23,6 +23,7 @@ test("metadata and structured data identify each route", async ({ page, request 
   const descriptions = new Set<string>();
   for (const route of routes) {
     await page.goto(route);
+    await expect(page.locator('a[href="/soluciones"], a[href="/soluciones/"]')).toHaveCount(0);
     const title = await page.title();
     const description = await page.locator('meta[name="description"]').getAttribute("content");
     titles.add(title);
@@ -56,9 +57,9 @@ test("metadata and structured data identify each route", async ({ page, request 
   expect(descriptions.size).toBe(routes.length);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const included = routes.filter(route => !["/blog", "/portafolio"].includes(route));
-  expect(sitemap.match(/<loc>/g)).toHaveLength(13);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(12);
   for (const route of included) expect(sitemap).toContain(route === "/" ? "</loc>" : `${route}</loc>`);
-  for (const route of ["/blog", "/portafolio"]) expect(sitemap).not.toContain(`${route}</loc>`);
+  for (const route of ["/blog", "/portafolio", "/soluciones"]) expect(sitemap).not.toContain(`${route}</loc>`);
   expect((await (await request.get("/robots.txt")).text())).toContain("sitemap.xml");
 });
 
@@ -84,7 +85,7 @@ test("sitemap URLs and canonicals use the same public origin", async ({ request 
   const publicPaths = routes.filter((route) => !["/blog", "/portafolio"].includes(route));
   const expectedUrls = publicPaths.map((path) => new URL(path, `${expectedOrigin}/`).toString());
 
-  expect(locations).toHaveLength(13);
+  expect(locations).toHaveLength(12);
   expect(new Set(locations).size).toBe(locations.length);
   expect(new Set(locations)).toEqual(new Set(expectedUrls));
   for (const url of locations) {

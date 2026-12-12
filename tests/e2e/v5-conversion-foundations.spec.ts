@@ -1,18 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-// NEXO-SERVICES-CONSOLIDATION-01: the guide stays on /soluciones; the /servicios catalogue was retired.
-for (const route of ["/soluciones"]) {
-  test(`V5 guide connects goals to service detail pages: ${route}`, async ({ page }) => {
-    await page.goto(route);
-    const guide = page.getByRole("region", { name: "No necesitas elegir una tecnología. Empieza por tu objetivo." });
-    await expect(guide).toBeVisible();
-    await expect(guide.locator(".nds-decision-card")).toHaveCount(3);
-    await expect(guide.getByRole("link", { name: "Explorar sitios web" })).toHaveAttribute("href", "/servicios/sitios-corporativos");
-    await expect(guide.getByRole("link", { name: "Explorar sistemas" })).toHaveAttribute("href", "/servicios/sistemas-web");
-    await expect(guide.getByRole("link", { name: "Explorar automatización" })).toHaveAttribute("href", "/servicios/automatizacion");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  });
-}
+test("la galería conserva el descubrimiento de sitios, sistemas y automatización", async ({ page, request }) => {
+  await page.goto("/#servicios");
+  const gallery = page.locator("#servicios");
+  await expect(gallery).toBeInViewport();
+  for (const slug of ["sitios-corporativos", "sistemas-web", "automatizacion"]) {
+    const path = `/servicios/${slug}`;
+    await expect(gallery.locator(`a[href="${path}"]`)).toHaveCount(1);
+    expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
 
 test("V5 portfolio distinguishes references from verified client outcomes", async ({ page }) => {
   await page.goto("/portafolio");

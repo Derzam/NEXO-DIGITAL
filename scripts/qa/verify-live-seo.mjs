@@ -7,7 +7,7 @@ if (new URL(origin).protocol !== "https:") {
 }
 
 const routes = [
-  "/", "/servicios", "/soluciones", "/nosotros", "/contacto",
+  "/", "/nosotros", "/contacto",
   "/servicios/landing-pages", "/servicios/sitios-corporativos",
   "/servicios/sistemas-web", "/servicios/aplicaciones-moviles",
   "/servicios/inteligencia-artificial", "/servicios/automatizacion",
@@ -78,6 +78,13 @@ try {
     }
   }));
   errors.push(...checked.filter(Boolean));
+
+  for (const [path, destination] of [["/servicios", "/#servicios"], ["/soluciones", "/#soluciones"]]) {
+    const { response } = await read(origin + path, "manual");
+    const location = response.headers.get("location");
+    ensure(response.status === 308, `${path}: HTTP ${response.status} (expected 308)`);
+    ensure(location && new URL(location, origin).href === origin + destination, `${path}: wrong redirect destination`);
+  }
 
   try {
     const { response } = await read("https://www.nexodigitalstudio.net/", "manual");
