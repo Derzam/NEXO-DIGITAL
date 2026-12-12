@@ -107,7 +107,9 @@ En modo docs se ejecutan clasificación, ESLint + TypeScript, la compilación y 
 | [48930302568](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48930302568) | `29688e3` | 6×1, con caché, `force_full` | GO (1 intermitente) | 9,6 | 69,9 |
 | [48931872144](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931872144) | `19aa0bc` | 6×1 (escenario 5) | GO (0 intermitentes) | 10,6 | 73,0 |
 | [48932116802](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48932116802) | `3890906` | 6×1 | GO (0 intermitentes) | 10,4 | 68,3 |
-| [48934690266](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48934690266) | `2372d20` | 6×1 (versión final del pipeline) | GO (2 intermitentes) | 10,1 | 72,0 |
+| [48934690266](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48934690266) | `2372d20` | 6×1 | GO (2 intermitentes) | 10,1 | 72,0 |
+| [48935809655](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48935809655) | `1dd8128` | 6×1 (informe con una clase literal → CSS distinto) | GO (validación completa) | 10,4 | 72,6 |
+| [48936821955](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48936821955) | `063ee8c` | 6×1 (versión final del pipeline) | GO (1 intermitente) | 13,7 (shards en cola) | 76,3 |
 
 - **Mejora en reloj:** de 22,8 a ~10 min (−55 %). Los ~10 minutos se reparten así: 1 min de clasificación y compilación, ~1 min de preparación del shard, 6–8 min de pruebas y 0,5 min del gate.
 - **Minutos de runner:** de 51 a ~70 (+35 %). Cada uno de los 15 jobs paga ~1 min de arranque, npm ci y navegador. Lo compensa la validación documental: en los PR #34 y #35, 3 de 13 ejecuciones eran solo de documentación, y cada una costó ~50 minutos que ahora serían ~4 (§7).
