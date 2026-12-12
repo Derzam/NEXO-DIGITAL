@@ -38,6 +38,16 @@ runs:
       shell: bash
       env:
         BROWSER: ${{ inputs.browser }}
+      # Reintento de infraestructura (no de pruebas): un repositorio apt del runner puede
+      # responder 403/5xx de forma transitoria (visto: packages.microsoft.com → exit 100).
       run: |
-        npx playwright install --with-deps "$BROWSER"
-        sudo chmod -R a+rX "$HOME/.cache/apt-archives"
+        for attempt in 1 2 3; do
+          if npx playwright install --with-deps "$BROWSER"; then
+            sudo chmod -R a+rX "$HOME/.cache/apt-archives"
+            exit 0
+          fi
+          echo "::warning::Instalación de $BROWSER fallida (intento $attempt/3); reintento en $((attempt * 20)) s"
+          sleep $((attempt * 20))
+        done
+        echo "::error::No se pudo instalar $BROWSER tras 3 intentos"
+        exit 1
