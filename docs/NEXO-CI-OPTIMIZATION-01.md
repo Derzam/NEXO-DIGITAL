@@ -9,7 +9,7 @@ Las pruebas, sus tolerancias y sus reintentos siguen exactamente igual.
 | | Antes | Después |
 |---|---|---|
 | Tiempo de espera de un PR técnico (reloj) | **22,8 min** (mediana histórica 22,2) | **~10 min** (9,2 · 9,6 · 10,1 · 10,4 · 10,6) → **−55 %** |
-| Commit solo de documentación sobre código ya validado | 22,8 min, CI completo | **§7, escenario 1** (sin navegadores, con evidencia) |
+| Commit solo de documentación sobre código ya validado | 22,8 min y 51 min de runner (CI completo) | **1,1 min y 1,6 min de runner** (−95 %), con evidencia enlazada |
 | Minutos de runner por PR técnico | 51 | 68–73 (**+35 %**, por la preparación de 15 jobs) |
 | Pruebas ejecutadas | 1.272 | 1.272 (el gate verifica el inventario completo) |
 | Intermitencias | invisibles (check verde) | listadas en el Quality Gate en cada ejecución |
@@ -112,14 +112,14 @@ En modo docs se ejecutan clasificación, ESLint + TypeScript, la compilación y 
 | [48936821955](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48936821955) | `063ee8c` | 6×1 (versión final del pipeline) | GO (1 intermitente) | 13,7 (shards en cola) | 76,3 |
 
 - **Mejora en reloj:** de 22,8 a ~10 min (−55 %). Los ~10 minutos se reparten así: 1 min de clasificación y compilación, ~1 min de preparación del shard, 6–8 min de pruebas y 0,5 min del gate.
-- **Minutos de runner:** de 51 a ~70 (+35 %). Cada uno de los 15 jobs paga ~1 min de arranque, npm ci y navegador. Lo compensa la validación documental: en los PR #34 y #35, 3 de 13 ejecuciones eran solo de documentación, y cada una costó ~50 minutos que ahora serían ~4 (§7).
+- **Minutos de runner:** de 51 a ~70 (+35 %). Cada uno de los 15 jobs paga ~1 min de arranque, npm ci y navegador. Lo compensa la validación documental: en los PR #34 y #35, 3 de 13 ejecuciones eran solo de documentación, y cada una costó ~50 minutos que ahora serían ~1,6 (§7, escenario 1).
 - **Límite de concurrencia:** el workflow lanza 17 jobs, y GitHub permite 20 simultáneos en cuentas gratuitas. Si coinciden dos PR, algunos shards esperan en cola (lo vi con la rama de diagnóstico).
 
 ## 7. Resultados por escenario (fase 9)
 
 | # | Escenario | Ejecución | Resultado esperado | Obtenido |
 |---|---|---|---|---|
-| 1 | Solo documentación sobre código validado | *(commit de este informe; ver la primera nota)* | modo docs con evidencia | *ver la primera nota* |
+| 1 | Solo documentación sobre código validado (`da2308f`) | [48938084228](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48938084228) | modo docs con evidencia | ✅ «mismo contenido técnico y mismo CSS compilado que el run 48936821955»; navegadores omitidos; GO en 1,1 min |
 | 2 | Código fuente (`src/lib/content.ts`) | [48931318556](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931318556) | completo | ✅ completo |
 | 3 | Dependencias (`package.json` + lock) | [48931484136](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931484136) | completo | ✅ completo |
 | 4 | Configuración (`playwright.config.ts`) | [48931689850](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931689850) | completo | ✅ completo |
@@ -132,7 +132,7 @@ En modo docs se ejecutan clasificación, ESLint + TypeScript, la compilación y 
 | 10 | Fallo intencional (rama de diagnóstico) | [48933269149](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48933269149) | NO-GO sin evidencia | ✅ NO-GO: «chromium: 1 pruebas fallidas (… fallo intencional …)»; no se publicó evidencia |
 | 10b | Commit solo documental encima del estado fallido | [48934185802](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48934185802) | completo (no se puede blanquear) | ✅ «no hay evidencia de un CI completo en GO para este contenido técnico» |
 
-**Escenario 1, primer intento ([48935809655](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48935809655), `1dd8128`):** la primera versión de este informe citaba literalmente la clase de Tailwind del experimento. La clasificación propuso el modo docs, pero la compilación detectó un CSS distinto y ejecutó todo (GO en 10,4 min). El sistema acertó: ese commit documental sí cambiaba el CSS de producción. Después reformulé el informe y añadí que el clasificador acepte cualquier evidencia válida con la misma huella técnica, no solo la más reciente. Así, revertir un documento vuelve a coincidir con una validación anterior. El resultado definitivo del escenario 1 está en la descripción del PR.
+**Escenario 1, primer intento ([48935809655](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48935809655), `1dd8128`):** la primera versión de este informe citaba literalmente la clase de Tailwind del experimento. La clasificación propuso el modo docs, pero la compilación detectó un CSS distinto y ejecutó todo (GO en 10,4 min). El sistema acertó: ese commit documental sí cambiaba el CSS de producción. Después reformulé el informe y añadí que el clasificador acepte cualquier evidencia válida con la misma huella técnica, no solo la más reciente. Así, revertir un documento vuelve a coincidir con una validación anterior. El escenario 1 definitivo (`da2308f`) ya entró en modo docs.
 
 **Fallo propio detectado durante la validación:** el clasificador tomaba la mención genérica `docs/` que aparece en mis propios scripts como si citara todos los documentos. El resultado era que el modo documental nunca se activaba. Fallaba hacia el lado seguro, pero no servía. Está corregido en `2372d20`, con una comprobación nueva en el autotest, y el escenario 1b se repitió después de la corrección. El informe tampoco puede citarse desde el workflow, porque eso lo convertiría en documento «citado» y siempre ejecutaría todo.
 
