@@ -1,0 +1,365 @@
+{
+  "browser": "156.0.8078.79",
+  "runs": [
+    {
+      "variant": "R2",
+      "sample": 1,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "initial": {
+        "lcp": 3600,
+        "cls": 0,
+        "transfer": 601781,
+        "js": 284181,
+        "jsBody": 279381,
+        "cityImages": 0,
+        "longTasks": 6,
+        "longMs": 2371,
+        "longest": 1450
+      },
+      "afterScroll": {
+        "lcp": 3600,
+        "cls": 0,
+        "transfer": 1102000,
+        "js": 563830,
+        "jsBody": 557530,
+        "cityImages": 196572,
+        "longTasks": 9,
+        "longMs": 2684,
+        "longest": 1450
+      }
+    },
+    {
+      "variant": "R3",
+      "sample": 1,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "initial": {
+        "lcp": 2232,
+        "cls": 0.00039752888829946845,
+        "transfer": 601633,
+        "js": 283994,
+        "jsBody": 279194,
+        "cityImages": 0,
+        "longTasks": 8,
+        "longMs": 1458,
+        "longest": 631
+      },
+      "afterScroll": {
+        "lcp": 2232,
+        "cls": 0.00039752888829946845,
+        "transfer": 1101996,
+        "js": 563787,
+        "jsBody": 557487,
+        "cityImages": 196572,
+        "longTasks": 10,
+        "longMs": 1656,
+        "longest": 631
+      }
+    },
+    {
+      "variant": "R3",
+      "sample": 2,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "initial": {
+        "lcp": 1496,
+        "cls": 0.00032867691186556924,
+        "transfer": 601324,
+        "js": 283994,
+        "jsBody": 279194,
+        "cityImages": 0,
+        "longTasks": 4,
+        "longMs": 747,
+        "longest": 303
+      },
+      "afterScroll": {
+        "lcp": 1496,
+        "cls": 0.00032867691186556924,
+        "transfer": 1101687,
+        "js": 563787,
+        "jsBody": 557487,
+        "cityImages": 196572,
+        "longTasks": 6,
+        "longMs": 1075,
+        "longest": 303
+      }
+    },
+    {
+      "variant": "R2",
+      "sample": 2,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "initial": {
+        "lcp": 2504,
+        "cls": 0.00039752888829946845,
+        "transfer": 601472,
+        "js": 284181,
+        "jsBody": 279381,
+        "cityImages": 0,
+        "longTasks": 6,
+        "longMs": 1393,
+        "longest": 622
+      },
+      "afterScroll": {
+        "lcp": 2504,
+        "cls": 0.00039752888829946845,
+        "transfer": 1101691,
+        "js": 563830,
+        "jsBody": 557530,
+        "cityImages": 196572,
+        "longTasks": 9,
+        "longMs": 1726,
+        "longest": 622
+      }
+    },
+    {
+      "variant": "R2",
+      "sample": 3,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "initial": {
+        "lcp": 1384,
+        "cls": 0.00032867691186556924,
+        "transfer": 601472,
+        "js": 284181,
+        "jsBody": 279381,
+        "cityImages": 0,
+        "longTasks": 3,
+        "longMs": 482,
+        "longest": 194
+      },
+      "afterScroll": {
+        "lcp": 1384,
+        "cls": 0.00032867691186556924,
+        "transfer": 1101691,
+        "js": 563830,
+        "jsBody": 557530,
+        "cityImages": 196572,
+        "longTasks": 8,
+        "longMs": 932,
+        "longest": 194
+      }
+    },
+    {
+      "variant": "R3",
+      "sample": 3,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "initial": {
+        "lcp": 1020,
+        "cls": 0.00032867691186556924,
+        "transfer": 601324,
+        "js": 283994,
+        "jsBody": 279194,
+        "cityImages": 0,
+        "longTasks": 5,
+        "longMs": 587,
+        "longest": 155
+      },
+      "afterScroll": {
+        "lcp": 1020,
+        "cls": 0.00032867691186556924,
+        "transfer": 1101687,
+        "js": 563787,
+        "jsBody": 557487,
+        "cityImages": 196572,
+        "longTasks": 7,
+        "longMs": 814,
+        "longest": 170
+      }
+    },
+    {
+      "variant": "R2",
+      "sample": 1,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initial": {
+        "lcp": 1368,
+        "cls": 0.00000436537727226391,
+        "transfer": 459537,
+        "js": 218369,
+        "jsBody": 214169,
+        "cityImages": 0,
+        "longTasks": 7,
+        "longMs": 973,
+        "longest": 288
+      },
+      "afterScroll": {
+        "lcp": 1368,
+        "cls": 0.00000436537727226391,
+        "transfer": 1070113,
+        "js": 563830,
+        "jsBody": 557530,
+        "cityImages": 196572,
+        "longTasks": 9,
+        "longMs": 1393,
+        "longest": 348
+      }
+    },
+    {
+      "variant": "R3",
+      "sample": 1,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initial": {
+        "lcp": 1072,
+        "cls": 0,
+        "transfer": 459520,
+        "js": 218317,
+        "jsBody": 214117,
+        "cityImages": 0,
+        "longTasks": 3,
+        "longMs": 348,
+        "longest": 149
+      },
+      "afterScroll": {
+        "lcp": 1072,
+        "cls": 0,
+        "transfer": 1070109,
+        "js": 563787,
+        "jsBody": 557487,
+        "cityImages": 196572,
+        "longTasks": 7,
+        "longMs": 899,
+        "longest": 271
+      }
+    },
+    {
+      "variant": "R3",
+      "sample": 2,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initial": {
+        "lcp": 1072,
+        "cls": 0,
+        "transfer": 459520,
+        "js": 218317,
+        "jsBody": 214117,
+        "cityImages": 0,
+        "longTasks": 5,
+        "longMs": 539,
+        "longest": 143
+      },
+      "afterScroll": {
+        "lcp": 1072,
+        "cls": 0,
+        "transfer": 1070109,
+        "js": 563787,
+        "jsBody": 557487,
+        "cityImages": 196572,
+        "longTasks": 8,
+        "longMs": 940,
+        "longest": 280
+      }
+    },
+    {
+      "variant": "R2",
+      "sample": 2,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initial": {
+        "lcp": 1396,
+        "cls": 0,
+        "transfer": 459537,
+        "js": 218369,
+        "jsBody": 214169,
+        "cityImages": 0,
+        "longTasks": 2,
+        "longMs": 363,
+        "longest": 241
+      },
+      "afterScroll": {
+        "lcp": 1396,
+        "cls": 0,
+        "transfer": 1070113,
+        "js": 563830,
+        "jsBody": 557530,
+        "cityImages": 196572,
+        "longTasks": 3,
+        "longMs": 520,
+        "longest": 241
+      }
+    },
+    {
+      "variant": "R2",
+      "sample": 3,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initial": {
+        "lcp": 1536,
+        "cls": 0,
+        "transfer": 459537,
+        "js": 218369,
+        "jsBody": 214169,
+        "cityImages": 0,
+        "longTasks": 4,
+        "longMs": 602,
+        "longest": 211
+      },
+      "afterScroll": {
+        "lcp": 1536,
+        "cls": 0,
+        "transfer": 1070113,
+        "js": 563830,
+        "jsBody": 557530,
+        "cityImages": 196572,
+        "longTasks": 9,
+        "longMs": 1252,
+        "longest": 211
+      }
+    },
+    {
+      "variant": "R3",
+      "sample": 3,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initial": {
+        "lcp": 2496,
+        "cls": 0,
+        "transfer": 459520,
+        "js": 218317,
+        "jsBody": 214117,
+        "cityImages": 0,
+        "longTasks": 12,
+        "longMs": 1763,
+        "longest": 388
+      },
+      "afterScroll": {
+        "lcp": 2496,
+        "cls": 0,
+        "transfer": 1070109,
+        "js": 563787,
+        "jsBody": 557487,
+        "cityImages": 196572,
+        "longTasks": 21,
+        "longMs": 2527,
+        "longest": 388
+      }
+    }
+  ]
+}

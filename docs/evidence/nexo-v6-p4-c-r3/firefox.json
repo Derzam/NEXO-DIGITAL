@@ -1,0 +1,23 @@
+{
+    "engine": "Firefox ESR 153.5.1",
+    "liveClicks": 12,
+    "arrowWrap": "pass",
+    "scriptBlockedClicks": 78,
+    "widths": [
+        500,
+        500,
+        500,
+        500,
+        768,
+        960,
+        961,
+        1024,
+        1280,
+        1440,
+        1536,
+        1920,
+        2560
+    ],
+    "scriptBlockedSpace": "pass",
+    "scriptBlockedTouch": true
+}

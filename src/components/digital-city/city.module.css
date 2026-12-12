@@ -1,0 +1,290 @@
+:global(html):has(.preview) {
+  scrollbar-gutter: auto;
+  background: #070c17;
+}
+
+.city, .city * { box-sizing: border-box; }
+
+.city {
+  font-family: var(--font-dm-sans), sans-serif;
+  line-height: 1.3;
+  max-width: 1540px;
+  margin: auto;
+  background: radial-gradient(ellipse at 67% 55%, #0c192e, transparent 60%);
+  color: #f0f5ff;
+}
+
+.city:not(.preview) {
+  margin-top: clamp(64px, 8vw, 120px);
+  scroll-margin-top: 95px;
+}
+
+.preview {
+  min-height: 100svh;
+  padding: clamp(32px, 3.5vw, 54px) 5%;
+}
+
+.city :is(h1, h2, h3, h4, p) { margin: 0; }
+
+@media (scripting: enabled) {
+  .map:not([data-city-ready]) .connection { visibility: hidden; }
+}
+
+.city header p, .building span {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: .16em;
+  font-size: clamp(12px, 1.08vw, 16px);
+}
+
+.city :is(h1, h2, h3, h4) {
+  font-family: var(--font-manrope), sans-serif;
+  line-height: 1.08;
+  letter-spacing: -.052em;
+}
+
+.city .title {
+  font-size: clamp(42px, 5.7vw, 82px);
+  margin-top: 12px;
+  font-weight: 800;
+}
+
+.city .title span { color: #357df4; }
+
+.plan {
+  display: grid;
+  position: relative;
+  grid-template-columns: 24% 1fr;
+  grid-template-rows: repeat(7, auto);
+  column-gap: 3%;
+  margin-top: clamp(24px, 2vw, 36px);
+}
+
+.district { display: contents; }
+
+.choice {
+  grid-column: 1;
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+
+/* Match the radio's bounds to its label so the floating assistant's existing
+   collision detection can clear the entire control, including on touch screens. */
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.menu {
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  padding: .74em .35em;
+  min-height: 44px;
+  cursor: pointer;
+  border-top: 1px solid #35445c;
+  pointer-events: none;
+  transition: color .35s, background-color .35s;
+}
+
+.radio:checked + .menu {
+  color: #77cfff;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: inset 4px 0 #77cfff;
+  padding-left: .75em;
+}
+
+.radio:focus-visible + .menu {
+  outline: 3px solid #77cfff;
+  outline-offset: 3px;
+}
+
+.detail {
+  display: none;
+  grid-column: 1;
+  padding: 0 10px 16px 1.1em;
+  margin-bottom: 16px;
+  box-shadow: inset 4px 0 #77cfff;
+}
+
+.choice:has(.radio:checked) ~ .detail {
+  display: block;
+  animation: reveal .38s ease-out;
+}
+
+@keyframes reveal {
+  from { opacity: .35; transform: translateY(4px); }
+}
+
+.detail :is(h2, h4) { font-size: clamp(20px, 2vw, 30px); }
+.detail p {
+  color: #c3cfdf;
+  line-height: 1.5;
+  margin: 12px 0 22px;
+  font-size: clamp(16px, 1.35vw, 19px);
+}
+
+.detail a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: 1px solid #a9c6e6;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.detail a:focus-visible { outline: 3px solid #77cfff; outline-offset: 4px; }
+
+.map {
+  position: relative;
+  grid-area: 1 / 2 / 8 / 3;
+  aspect-ratio: 900 / 660;
+  width: 100%;
+  align-self: center;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.core, .building {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.core {
+  width: 20%;
+  height: 23%;
+  object-fit: contain;
+  left: 50%;
+  top: 51.8%;
+}
+
+.connection {
+  width: 100%;
+  height: 100%;
+  stroke: #8c9bb1;
+  stroke-width: 1.5;
+  fill: none;
+  transition: stroke .4s, stroke-width .4s;
+}
+
+.building {
+  width: 32%;
+  height: 29%;
+  cursor: pointer;
+  pointer-events: auto;
+  text-align: center;
+}
+
+.building img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(.82) saturate(.75);
+  transition: filter .4s ease, transform .4s ease;
+}
+
+.building span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: max(11px, 1.48cqw);
+  padding-bottom: 3px;
+  border-bottom: 1px solid;
+  transition: color .4s;
+}
+
+@media (min-width: 961px) {
+  .building:is([for="empresas"], [for="profesionales"]) span {
+    top: 100%;
+    bottom: auto;
+  }
+
+  .building[for="profesionales"] span { margin-top: 8px; }
+}
+
+.choice:has(.radio:checked) + .map .connection {
+  stroke: #77cfff;
+  stroke-width: 7;
+}
+
+.choice:has(.radio:checked) + .map .building span { color: #77cfff; }
+.choice:has(.radio:checked) + .map .building img {
+  transform: translateY(-2%);
+  filter: brightness(1.15) saturate(1.2) drop-shadow(0 3px 1px #77cfff) drop-shadow(0 0 9px #2164e88c);
+}
+
+@media (hover: hover) {
+  .choice:hover .menu { color: #77cfff; }
+  .building:hover img { filter: brightness(1.05); }
+  .detail a:hover { background: #121f33; }
+}
+
+@media (max-width: 960px) {
+  /* The core map is the first grid item. Keep the next six controls in fixed
+     cells when the selected detail enters or leaves the grid. */
+  .choice { grid-row: 2; }
+  .district:nth-child(odd) > .choice { grid-column: 2; }
+  .district:nth-child(n + 4) > .choice { grid-row: 3; }
+  .district:nth-child(n + 6) > .choice { grid-row: 4; }
+  .city { max-width: 680px; }
+  .preview { padding: 32px 5% 40px; }
+  .city .title { font-size: clamp(40px, 11.5vw, 60px); }
+  .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .map { grid-area: 1 / 1 / 2 / 3; margin-bottom: 10px; }
+  .building span { display: none; }
+  .building { min-height: 44px; }
+  .menu, .radio:checked + .menu {
+    display: grid;
+    place-items: center;
+    font-size: clamp(14px, 4vw, 18px);
+    padding: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #587493;
+  }
+  .radio:checked + .menu {
+    background: #2164e8;
+    color: white;
+    border-color: #77cfff;
+    box-shadow: inset 0 0 0 1px #77cfff;
+  }
+  .detail {
+    grid-area: 5 / 1 / 6 / 3;
+    padding: 22px 0 0;
+    margin: 16px 0 0;
+    border-top: 1px solid #35445c;
+    box-shadow: none;
+  }
+  .detail :is(h2, h4) { font-size: 26px; }
+  .detail { min-height: 218px; }
+  .detail a { width: 100%; }
+  .connection { stroke-width: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city *, .choice:has(.radio:checked) ~ .detail { animation: none; transition: none; }
+}
+
+/* Keep the floating site overlay outside the isolated preview's tap targets. */
+:global(body):has(.preview) :global([data-nexo-assistant]) {
+  display: none;
+}

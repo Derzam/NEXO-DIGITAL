@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { portfolioProjects, type PortfolioProject } from "@/components/portfolio/projects";
 import { PortfolioPreview } from "@/components/proposal/product-previews";
-import { industries, processSteps, services, whatsappUrl } from "@/lib/content";
+import { processSteps, services, whatsappUrl } from "@/lib/content";
 import { faqQuestions } from "@/lib/faq";
 import type { PublishedReview } from "@/lib/published-reviews";
 import { darkReviewFormSkin, ReviewForm } from "@/components/proposal/review-form";
 import { NexoWordmark } from "@/components/nexo-wordmark";
+import { DigitalCity } from "@/components/digital-city/digital-city";
 import { DigitalLab } from "./digital-lab";
 import { ProjectFolders, type ProjectFolder } from "./project-folders";
 import { ServiceGallery, type GalleryChapter, type GalleryScene } from "./service-gallery";
@@ -288,8 +289,6 @@ export function V6Lab() {
   );
 }
 
-const sectorTags = ["Comercio", "Movilidad", "Logística", "Servicios", "Empresas", "Emprendimiento"];
-
 /**
  * NEXO-V6-P4-A: «Proyectos destacados» presenta el catálogo completo del portafolio en
  * cuatro carpetas. La pertenencia sale del filtro de cada referencia en projects.ts (la
@@ -372,30 +371,7 @@ export function V6Material() {
         </div>
         <ProjectFolders folders={projectFolders} conceptVisual={<PortfolioPreview />} />
       </div>
-      <div className={styles.split} id="soluciones">
-        <div className={styles.splitHead}>
-          <h3 className={styles.h3} data-v6-r="">
-            Soluciones por sector
-          </h3>
-          <p className={styles.small}>Puntos de partida habituales. El alcance se define en cada conversación.</p>
-        </div>
-        <ul className={styles.rows} aria-label="Soluciones por sector">
-          {industries.map((industry, index) => (
-            <li key={industry.title} className={styles.row} data-v6-r="">
-              <span className={styles.rowLabel}>{sectorTags[index] ?? "Sector"}</span>
-              <span className={styles.rowBody}>
-                <Link className={styles.rowTitle} href="/soluciones">
-                  {industry.title}
-                </Link>
-                <span className={styles.rowText}>{industry.text}</span>
-              </span>
-              <span className={styles.rowValue} aria-hidden="true">
-                →
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <DigitalCity />
     </section>
   );
 }

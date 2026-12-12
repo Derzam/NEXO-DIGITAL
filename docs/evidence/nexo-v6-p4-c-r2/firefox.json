@@ -1,0 +1,12 @@
+{
+  "engine": "firefox",
+  "version": "153.5.1",
+  "checks": [
+    "six routes decoded",
+    "mouse on all buildings and menu controls; content, image and line",
+    "native keyboard arrows",
+    "axe WCAG AA zero city violations",
+    "WebDriver touch",
+    "no horizontal overflow, 13 widths, every selected district in each frame"
+  ]
+}

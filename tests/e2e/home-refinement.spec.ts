@@ -3,9 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 
 // NEXO-V6-P2: previously the Home had product previews ([data-ui]) and a solutions tablist.
 // The editorial Home keeps the same discovery paths as rows: a service preview row opens its
-// service page, the sector rows open /soluciones, and the honest-portfolio wording stays.
+// service page, the selected district opens /soluciones, and the honest-portfolio wording stays.
 
-test("service and solution rows support pointer, keyboard and route discovery", async ({
+test("service gallery and Digital City support pointer, keyboard and route discovery", async ({
   page,
 }) => {
   // Click once the page is hydrated and the row's scroll reveal has settled: the reveal
@@ -30,13 +30,15 @@ test("service and solution rows support pointer, keyboard and route discovery", 
     page.locator("[data-v6-project='estudio-conceptual']"),
   ).toContainText("no es un cliente ni un producto entregado");
   const solutions = page.locator("#soluciones");
-  const rows = solutions.getByRole("listitem");
-  expect(await rows.count()).toBeGreaterThanOrEqual(4);
-  for (const link of await solutions.getByRole("link").all()) {
-    await expect(link).toHaveAttribute("href", "/soluciones");
-    const box = await link.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(24);
-  }
+  const districts = solutions.getByRole("radio");
+  await expect(districts).toHaveCount(6);
+  await expect(districts.nth(2)).toBeChecked();
+  await districts.nth(2).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(districts.nth(3)).toBeChecked();
+  const link = solutions.getByRole("link");
+  await expect(link).toHaveAttribute("href", "/soluciones");
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
   expect(
     (
       await new AxeBuilder({ page })
@@ -44,8 +46,7 @@ test("service and solution rows support pointer, keyboard and route discovery", 
         .analyze()
     ).violations,
   ).toEqual([]);
-  const first = solutions.getByRole("link").first();
-  await first.focus();
+  await link.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/soluciones");
 });
