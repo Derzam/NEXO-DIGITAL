@@ -137,7 +137,9 @@ if (mode === "full") {
 } else if (mode === "docs") {
   for (const [job, label] of browserJobs) expectJob(job, "skipped", `${label} (reutiliza evidencia)`);
   if (!/^\d+$/.test(env.EVIDENCE_RUN_ID || "")) failures.push("Modo documental sin evidencia verificable");
-  if (!/^[0-9a-f]{64}$/.test(env.CSS_DIGEST || "") || env.CSS_DIGEST !== env.EVIDENCE_CSS_DIGEST) failures.push("Modo documental sin CSS idéntico al de la evidencia");
+  let usable = {};
+  try { usable = JSON.parse(env.EVIDENCE_CSS_DIGESTS || "{}"); } catch { /* vacío → NO-GO */ }
+  if (!/^[0-9a-f]{64}$/.test(env.CSS_DIGEST || "") || usable[env.CSS_DIGEST] !== env.EVIDENCE_RUN_ID) failures.push("Modo documental sin CSS idéntico al de la evidencia");
 } else {
   failures.push(`Modo de validación desconocido («${mode}»): la compilación no confirmó cómo validar`);
 }

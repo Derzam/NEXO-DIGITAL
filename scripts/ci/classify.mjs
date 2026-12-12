@@ -5,7 +5,7 @@
 //   candidate=full|docs        «docs» solo es una CANDIDATURA: la compilación debe confirmar
 //                              después que el CSS generado es idéntico al de la evidencia.
 //   fingerprint=<sha256>       huella técnica del árbol probado (ver lib.mjs).
-//   evidence_run_id, evidence_css_digest, reason
+//   evidence_css_digests       JSON {css_digest: run_id} de las evidencias utilizables; reason
 //
 // Reglas (ante cualquier duda → full):
 //   1. workflow_dispatch con force_full, o un PR desde un fork → full.
@@ -42,7 +42,9 @@ async function findEvidence(fingerprint, repoId) {
   const name = EVIDENCE_PREFIX + fingerprint;
   const { artifacts = [] } = await gh(`/repos/${repo}/actions/artifacts?name=${encodeURIComponent(name)}&per_page=30`);
   const rejected = [];
+  const accepted = [];
   for (const artifact of artifacts.sort((a, b) => b.id - a.id)) {
+    if (accepted.length >= 5) break;
     const run = artifact.workflow_run || {};
     const why = [];
     if (artifact.expired) why.push("caducado");
@@ -68,9 +70,9 @@ async function findEvidence(fingerprint, repoId) {
     if (String(evidence.run_id) !== String(run.id)) why.push("run_id no coincide");
     if (!/^[0-9a-f]{64}$/.test(evidence.css_digest || "")) why.push("sin huella de CSS");
     if (why.length) { rejected.push(`${artifact.id} (run ${run.id}): ${why.join(", ")}`); continue; }
-    return { run: details, evidence, rejected };
+    accepted.push({ run: details, evidence });
   }
-  return { run: null, evidence: null, rejected };
+  return { accepted, rejected };
 }
 
 async function main() {
@@ -86,23 +88,28 @@ async function main() {
     decision.reason = `evento ${env.GITHUB_EVENT_NAME}`;
   } else {
     const repoInfo = await gh(`/repos/${repo}`);
-    const { run, evidence, rejected } = await findEvidence(fingerprint, repoInfo.id);
+    const { accepted, rejected } = await findEvidence(fingerprint, repoInfo.id);
     for (const item of rejected) lines.push(`- Evidencia descartada ${item}`);
-    if (!run) {
+    if (!accepted.length) {
       decision.reason = "no hay evidencia de un CI completo en GO para este contenido técnico";
     } else {
-      const changedDocs = Object.keys({ ...docs, ...evidence.docs }).filter(path => docs[path] !== evidence.docs?.[path]).sort();
+      // Puede haber varias evidencias con la misma huella técnica (distintas versiones de los
+      // documentos, p. ej. al revertir uno). Vale cualquiera cuyo CSS coincida después.
       const references = docReferencesFromTechnicalFiles("HEAD");
-      const referenced = changedDocs.filter(path => isReferenced(path, references));
-      lines.push(`- Evidencia: [run ${run.id}](${run.html_url}) sobre \`${evidence.sha}\` (${evidence.created_at})`);
-      lines.push(`- Documentos distintos de la evidencia: ${changedDocs.length ? changedDocs.map(p => `\`${p}\``).join(", ") : "ninguno"}`);
-      if (referenced.length) {
-        decision.reason = `documentos citados por archivos técnicos: ${referenced.join(", ")}`;
+      const usable = {};
+      for (const { run, evidence } of accepted) {
+        const changedDocs = Object.keys({ ...docs, ...evidence.docs }).filter(path => docs[path] !== evidence.docs?.[path]).sort();
+        const referenced = changedDocs.filter(path => isReferenced(path, references));
+        lines.push(`- Evidencia: [run ${run.id}](${run.html_url}) sobre \`${evidence.sha}\` (${evidence.created_at}); documentos distintos: ${changedDocs.length ? changedDocs.map(p => `\`${p}\``).join(", ") : "ninguno"}${referenced.length ? ` — descartada, documentos citados por archivos técnicos: ${referenced.join(", ")}` : ""}`);
+        if (!referenced.length && !usable[evidence.css_digest]) usable[evidence.css_digest] = String(run.id);
+      }
+      if (!Object.keys(usable).length) {
+        decision.reason = "los documentos cambiados están citados por archivos técnicos";
       } else {
         decision.candidate = "docs";
-        decision.reason = `mismo contenido técnico que el run ${run.id}, validado en GO`;
-        decision.evidenceRunId = String(run.id);
-        decision.evidenceCss = evidence.css_digest;
+        decision.reason = `mismo contenido técnico que ${Object.values(usable).map(id => `el run ${id}`).join(" / ")}, validado en GO`;
+        decision.evidenceRunId = Object.values(usable)[0];
+        decision.evidenceCss = JSON.stringify(usable);
       }
     }
   }
@@ -110,7 +117,7 @@ async function main() {
   setOutput("candidate", decision.candidate);
   setOutput("reason", decision.reason);
   setOutput("evidence_run_id", decision.evidenceRunId);
-  setOutput("evidence_css_digest", decision.evidenceCss);
+  setOutput("evidence_css_digests", decision.evidenceCss);
   lines.push(`- **Candidatura: ${decision.candidate}** — ${decision.reason}`);
   if (decision.candidate === "docs") lines.push(`- Pendiente: la compilación debe producir exactamente el mismo CSS que la evidencia.`);
   summary(lines.join("\n") + "\n");
@@ -124,5 +131,5 @@ main().catch(error => {
   setOutput("candidate", "full");
   setOutput("reason", `error de clasificación (${error.message}); se ejecuta todo`);
   setOutput("evidence_run_id", "");
-  setOutput("evidence_css_digest", "");
+  setOutput("evidence_css_digests", "");
 });

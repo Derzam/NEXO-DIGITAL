@@ -55,7 +55,7 @@ Datos de 7 ejecuciones verdes comparables (PR #34 y #35) y de la línea base nue
 - **Commits solo de documentación** que lanzaron el CI completo: `58f83da`, `5a9e30b` y `752ee8c`, unos 50 minutos de runner cada uno.
 - **Protección de `main`:** no tiene reglas ni checks requeridos (`Branch not protected`, sin rulesets). No he cambiado nada.
 - **Vercel:** despliega por su integración con GitHub, no desde Actions. No hay `vercel.json`. Ningún cambio del CI le afecta.
-- **Hallazgo clave:** Tailwind v4 escanea también los `.md` del repositorio (docs/ y la raíz). Lo comprobé añadiendo `tw:skew-y-[13deg]` a un Markdown: el CSS compilado cambió. Por tanto, **un cambio de documentación sí puede alterar el CSS de producción**, y por eso la validación documental exige comprobar el CSS (§4).
+- **Hallazgo clave:** Tailwind v4 escanea también los `.md` del repositorio (docs/ y la raíz). Lo comprobé añadiendo a un Markdown una clase de utilidad con el prefijo del proyecto y un sesgo arbitrario de 13°: el CSS compilado cambió. (Por eso este informe no escribe nombres de clase literales.) Por tanto, **un cambio de documentación sí puede alterar el CSS de producción**, y por eso la validación documental exige comprobar el CSS (§4).
 
 ## 4. Validación documental segura (fases 2 y 7)
 
@@ -117,7 +117,7 @@ En modo docs se ejecutan clasificación, ESLint + TypeScript, la compilación y 
 
 | # | Escenario | Ejecución | Resultado esperado | Obtenido |
 |---|---|---|---|---|
-| 1 | Solo documentación sobre código validado | *(este informe, ver §9)* | modo docs con evidencia | *pendiente* |
+| 1 | Solo documentación sobre código validado | *(commit de este informe; ver la primera nota)* | modo docs con evidencia | *ver la primera nota* |
 | 2 | Código fuente (`src/lib/content.ts`) | [48931318556](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931318556) | completo | ✅ completo |
 | 3 | Dependencias (`package.json` + lock) | [48931484136](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931484136) | completo | ✅ completo |
 | 4 | Configuración (`playwright.config.ts`) | [48931689850](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48931689850) | completo | ✅ completo |
@@ -126,9 +126,11 @@ En modo docs se ejecutan clasificación, ESLint + TypeScript, la compilación y 
 | 7 | Nuevo commit con CI activo | 48931318556 → 48931484136 → 48931689850 | cancelar la obsoleta, NO-GO | ✅ las 3 obsoletas canceladas; su gate dio NO-GO |
 | 8 | Con caché | 48930302568 / 48932116802 | aciertos | ✅ npm, navegador, apt (13,6/190 MB) y `.next` (23 s) |
 | 9 | Sin caché | 48868189006 | funciona igual | ✅ GO; todo descargado |
-| 1b | Documento nuevo con una clase Tailwind (`tw:skew-y-[13deg]`) sobre código validado | [48935651757](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48935651757) | candidatura docs, CSS distinto → completo | ✅ «los documentos cambian el CSS compilado: validación completa» |
+| 1b | Documento nuevo con una clase de Tailwind (sesgo de 13°) sobre código validado | [48935651757](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48935651757) | candidatura docs, CSS distinto → completo | ✅ «los documentos cambian el CSS compilado: validación completa» |
 | 10 | Fallo intencional (rama de diagnóstico) | [48933269149](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48933269149) | NO-GO sin evidencia | ✅ NO-GO: «chromium: 1 pruebas fallidas (… fallo intencional …)»; no se publicó evidencia |
 | 10b | Commit solo documental encima del estado fallido | [48934185802](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48934185802) | completo (no se puede blanquear) | ✅ «no hay evidencia de un CI completo en GO para este contenido técnico» |
+
+**Escenario 1, primer intento ([48935809655](https://github.com/Derzam/NEXO-DIGITAL/actions/runs/48935809655), `1dd8128`):** la primera versión de este informe citaba literalmente la clase de Tailwind del experimento. La clasificación propuso el modo docs, pero la compilación detectó un CSS distinto y ejecutó todo (GO en 10,4 min). El sistema acertó: ese commit documental sí cambiaba el CSS de producción. Después reformulé el informe y añadí que el clasificador acepte cualquier evidencia válida con la misma huella técnica, no solo la más reciente. Así, revertir un documento vuelve a coincidir con una validación anterior. El resultado definitivo del escenario 1 está en la descripción del PR.
 
 **Fallo propio detectado durante la validación:** el clasificador tomaba la mención genérica `docs/` que aparece en mis propios scripts como si citara todos los documentos. El resultado era que el modo documental nunca se activaba. Fallaba hacia el lado seguro, pero no servía. Está corregido en `2372d20`, con una comprobación nueva en el autotest, y el escenario 1b se repitió después de la corrección. El informe tampoco puede citarse desde el workflow, porque eso lo convertiría en documento «citado» y siempre ejecutaría todo.
 

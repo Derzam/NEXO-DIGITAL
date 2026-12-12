@@ -47,8 +47,7 @@ jobs:
       candidate: ${{ steps.classify.outputs.candidate }}
       fingerprint: ${{ steps.classify.outputs.fingerprint }}
       reason: ${{ steps.classify.outputs.reason }}
-      evidence_run_id: ${{ steps.classify.outputs.evidence_run_id }}
-      evidence_css_digest: ${{ steps.classify.outputs.evidence_css_digest }}
+      evidence_css_digests: ${{ steps.classify.outputs.evidence_css_digests }}
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -111,6 +110,7 @@ jobs:
     outputs:
       mode: ${{ steps.decide.outputs.mode }}
       css_digest: ${{ steps.manifest.outputs.css_digest }}
+      evidence_run_id: ${{ steps.decide.outputs.evidence_run_id }}
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -137,20 +137,8 @@ jobs:
           CANDIDATE: ${{ needs.classify.outputs.candidate }}
           REASON: ${{ needs.classify.outputs.reason }}
           CSS_DIGEST: ${{ steps.manifest.outputs.css_digest }}
-          EVIDENCE_CSS_DIGEST: ${{ needs.classify.outputs.evidence_css_digest }}
-        run: |
-          mode=full
-          if [ "$CANDIDATE" = "docs" ] && [ -n "$EVIDENCE_CSS_DIGEST" ] && [ "$CSS_DIGEST" = "$EVIDENCE_CSS_DIGEST" ]; then
-            mode=docs
-            why="mismo contenido técnico y mismo CSS compilado que la evidencia"
-          elif [ "$CANDIDATE" = "docs" ]; then
-            why="los documentos cambian el CSS compilado (Tailwind los escanea): validación completa"
-          else
-            why="$REASON"
-          fi
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          printf '### Modo de validación: %s\n\n%s\n' "$mode" "$why" >> "$GITHUB_STEP_SUMMARY"
-          echo "Modo: $mode — $why"
+          EVIDENCE_CSS_DIGESTS: ${{ needs.classify.outputs.evidence_css_digests }}
+        run: node scripts/ci/decide.mjs
       - name: Package build
         if: steps.decide.outputs.mode == 'full'
         run: tar --exclude=.next/cache -czf next-build.tgz .next
@@ -408,8 +396,8 @@ jobs:
           MODE: ${{ needs.build.outputs.mode }}
           FINGERPRINT: ${{ needs.classify.outputs.fingerprint }}
           CSS_DIGEST: ${{ needs.build.outputs.css_digest }}
-          EVIDENCE_RUN_ID: ${{ needs.classify.outputs.evidence_run_id }}
-          EVIDENCE_CSS_DIGEST: ${{ needs.classify.outputs.evidence_css_digest }}
+          EVIDENCE_RUN_ID: ${{ needs.build.outputs.evidence_run_id }}
+          EVIDENCE_CSS_DIGESTS: ${{ needs.classify.outputs.evidence_css_digests }}
           REPORTS_DIR: reports
           LISTS_DIR: lists
         run: node scripts/ci/quality-gate.mjs
