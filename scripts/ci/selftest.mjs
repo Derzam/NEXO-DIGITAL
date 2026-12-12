@@ -5,7 +5,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { isDocPath, isReferenced, technicalFingerprint, docReferencesFromTechnicalFiles } from "./lib.mjs";
+import { isDocPath, isReferenced, reconstructEvidenceTree, technicalFingerprint, docReferencesFromTechnicalFiles } from "./lib.mjs";
 
 let failed = 0;
 const check = (label, condition) => {
@@ -69,6 +69,32 @@ scenario("documentación + código en el mismo cambio", () => { write("docs/INFO
 scenario("borrado de un archivo técnico", () => rmSync("tests/e2e/a.spec.ts"), false);
 scenario("enlace simbólico con nombre .md en docs/", () => symlinkSync("../src/app/page.tsx", "docs/link.md"), false);
 check("documentos citados por archivos técnicos se detectan", docReferencesFromTechnicalFiles("HEAD").includes("docs/evidence/runtime"));
+
+// 3. Trazabilidad: reconstrucción del árbol probado por una evidencia.
+const rev = r => execFileSync("git", ["rev-parse", r], { encoding: "utf8" }).trim();
+sh("checkout", "-q", "-B", "main-sim");
+const base = rev("HEAD");
+sh("checkout", "-q", "-b", "pr-sim");
+write("src/app/page.tsx", "export default 10;\n"); sh("add", "-A"); sh("commit", "-qm", "pr");
+const head = rev("HEAD");
+sh("checkout", "-q", "main-sim");
+write("docs/OTRO.md", "# base avanza\n"); sh("add", "-A"); sh("commit", "-qm", "base avanza");
+const baseTip = rev("HEAD");
+sh("checkout", "-q", "--detach", baseTip);
+sh("merge", "-q", "--no-ff", "-m", "merge", head);
+const merge = rev("HEAD"); const mergeTree = rev("HEAD^{tree}");
+const ok = (label, fn) => { try { check(label, fn()); } catch (error) { check(`${label} (${error.message})`, false); } };
+const throws = (label, fn) => { try { fn(); check(label, false); } catch { check(label, true); } };
+ok("evidencia con commit probado disponible → mismo árbol", () => reconstructEvidenceTree({ sha: merge, parents: [baseTip, head] }).tree === mergeTree);
+throws("padres declarados distintos de los reales → rechazada", () => reconstructEvidenceTree({ sha: merge, parents: [base, head] }));
+sh("checkout", "-q", "main-sim");
+execFileSync("git", ["-c", "gc.reflogExpire=now", "reflog", "expire", "--expire=now", "--all"], { stdio: "pipe" });
+execFileSync("git", ["gc", "-q", "--prune=now"], { stdio: "pipe" });
+throws("el commit de fusión ya no existe", () => execFileSync("git", ["cat-file", "-e", `${merge}^{commit}`], { stdio: "pipe" }));
+ok("commit de fusión desaparecido → se reconstruye desde base y cabeza", () => reconstructEvidenceTree({ sha: merge, parents: [baseTip, head] }).tree === mergeTree);
+ok("la huella del árbol reconstruido coincide con la del commit probado", () => technicalFingerprint(mergeTree).fingerprint === technicalFingerprint(reconstructEvidenceTree({ sha: merge, parents: [baseTip, head] }).tree).fingerprint);
+throws("sin commit ni dos padres → no verificable", () => reconstructEvidenceTree({ sha: merge, parents: [head] }));
+throws("commit mal formado → no verificable", () => reconstructEvidenceTree({ sha: "123", parents: [] }));
 
 process.chdir(cwd);
 rmSync(root, { recursive: true, force: true });

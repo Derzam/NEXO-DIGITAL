@@ -52,6 +52,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          fetch-depth: 0 # historia completa: permite reconstruir el commit probado por una evidencia
           persist-credentials: false
       - name: Configure Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -82,6 +83,8 @@ jobs:
         run: npm run typecheck
       - name: CI classification self-test
         run: node scripts/ci/selftest.mjs
+      - name: Quality Gate self-test (negative cases)
+        run: node scripts/ci/gate-selftest.mjs
 
   docs-check:
     name: Revisión documental
@@ -334,6 +337,9 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # identificar su propio job para la trazabilidad de la evidencia
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -400,9 +406,20 @@ jobs:
           EVIDENCE_CSS_DIGESTS: ${{ needs.classify.outputs.evidence_css_digests }}
           REPORTS_DIR: reports
           LISTS_DIR: lists
+          OUTPUT_DIR: quality-gate
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/ci/quality-gate.mjs
+      - name: Upload gate result and observed skips
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quality-gate
+          path: quality-gate
+          retention-days: 30
+          if-no-files-found: ignore
       - name: Publish evidence for documentation-only follow-ups
-        if: steps.gate.outputs.verdict == 'GO' && needs.build.outputs.mode == 'full'
+        if: steps.gate.outputs.verdict == 'GO' && needs.build.outputs.mode == 'full' && hashFiles('evidence.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nexo-ci-evidence-${{ needs.classify.outputs.fingerprint }}

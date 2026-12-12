@@ -63,7 +63,7 @@ Un cambio solo se valida en modo reducido («docs») si se cumplen **todas** est
 
 1. **Lista restrictiva** (`scripts/ci/lib.mjs`): solo `docs/**/*.{md,png,jpg,jpeg,webp,gif,webm}` y `README.md`, como archivos normales. Nunca enlaces simbólicos ni ejecutables. Quedan fuera los `.json`, `.sql` y `.svg` de `docs/`, `THIRD_PARTY_NOTICES.md` y todo lo que esté en `src/`, `public/`, `tests/`, `scripts/`, `.github/`, la configuración, las dependencias y `.env*`.
 2. **Huella técnica:** SHA-256 de todas las entradas del árbol probado que no están en la lista (modo, blob y ruta). En un PR se calcula sobre el commit de fusión con `main`, así que también cubre los cambios de la base. No se mira el último commit, sino el estado completo comparado con el último estado validado.
-3. **Evidencia verificable:** el artefacto `nexo-ci-evidence-<huella>` solo lo publica un Quality Gate en GO tras un CI completo. Para aceptarlo, la ejecución debe ser de este repositorio y no de un fork, de `website-qa.yml`, haber terminado en `success`, y su contenido debe coincidir en huella, run y modo. Los PR desde forks nunca reutilizan evidencia.
+3. **Evidencia verificable y trazable** (detalle en §11): el artefacto `nexo-ci-evidence-<huella>` solo lo publica un Quality Gate en GO tras un CI completo. Para aceptarlo, la ejecución debe ser de este repositorio y no de un fork, de `website-qa.yml`, y haber terminado en `success`. Además, la evidencia debe vincularse al intento final de esa ejecución, a su job Quality Gate (comprobado en la API) y al commit probado, cuyo árbol se reconstruye desde git para recalcular la huella. Los PR desde forks nunca reutilizan evidencia.
 4. **Documentos no citados:** si algún archivo técnico menciona un documento que cambia (por ejemplo, `docs/evidence/v4-1-motion-enhancement/runtime`, que escribe una prueba), se ejecuta todo.
 5. **Mismo CSS compilado:** la compilación se hace siempre, y el modo docs solo se confirma si el SHA-256 de `.next/static/css` es idéntico al de la evidencia. El resto de `.next` no es determinista (manifiestos, ids de server actions); el CSS sí lo es, y es la única vía por la que un documento entra en la compilación.
 
@@ -87,12 +87,13 @@ En modo docs se ejecutan clasificación, ESLint + TypeScript, la compilación y 
 - **Quality Gate (`if: always()`).** Fusiona los informes blob, los compara con el inventario `playwright test --list` y emite GO solo si:
   - todos los jobs aplicables terminan en `success`; en modo docs, los de navegador deben estar `skipped` y la evidencia y el CSS deben coincidir;
   - cada prueba inventariada se ha ejecutado, sin ninguna `unexpected`;
+  - cada omisión está en el perfil de omisiones previstas y lleva su anotación `skip`, y todas las omisiones del perfil se han producido (§11);
   - accesibilidad (axe/WCAG, ≥10 pruebas) y la prueba de vídeo de escritorio están en verde;
   - Digital Lab da 40/40 sin reintentos;
   - la huella recalculada coincide con la clasificada.
 
   Un job cancelado, omitido sin motivo o fallido da NO-GO. Las intermitencias se listan como avisos. Los informes HTML y JSON fusionados se conservan 14 días, y las trazas de fallo por shard también.
-- **Seguridad:** `permissions: contents: read` en todo el workflow. Solo `classify` añade `actions: read` para leer ejecuciones y artefactos de este repositorio. Ningún secreto. Todas las acciones van fijadas por SHA. No se usa `pull_request_target`. `persist-credentials: false`.
+- **Seguridad:** `permissions: contents: read` en todo el workflow. Solo `classify` y el Quality Gate añaden `actions: read`: el primero para leer ejecuciones, jobs y artefactos de este repositorio, y el segundo para identificar su propio job. Ningún secreto. Todas las acciones van fijadas por SHA. No se usa `pull_request_target`. `persist-credentials: false`.
 
 ## 6. Tiempos y minutos medidos
 
@@ -168,3 +169,63 @@ No he tocado ninguna prueba, tolerancia ni reintento. Lo que sí reduje fue la c
 1. Revertir el commit de fusión de este PR. Vuelven intactos los dos workflows anteriores. Las pruebas y la configuración de Playwright no cambian.
 2. Rollback parcial sin revertir: lanzar `Portfolio cross-browser` a mano sobre cualquier rama da la validación Firefox/WebKit de antes.
 3. Para forzar el CI completo en un caso concreto: `workflow_dispatch` con `force_full: true`.
+
+## 11. Revisión final: perfil de omisiones y trazabilidad de la evidencia
+
+### 11.1 Omisiones previstas por perfil frente a omisiones inesperadas
+
+Hay dos niveles de perfil:
+
+- **Perfil de jobs.** En modo completo, todos los jobs deben terminar en `success`. En modo docs, los jobs de navegador deben estar `skipped`, con una evidencia verificada y el mismo CSS. Cualquier otra combinación da NO-GO: un navegador omitido en modo completo, un navegador ejecutado en modo docs, un job cancelado o un modo desconocido.
+- **Perfil de pruebas** (`scripts/ci/expected-skips.json`). Lista exacta de las pruebas que se omiten a propósito con `test.skip()` en un proyecto concreto: 59 en Chromium, 22 en Firefox, 27 en WebKit y 0 en el Laboratorio. Se obtuvo de 7 ejecuciones GO sobre el `main` actual, que dieron conjuntos idénticos. Las 108 claves existen en el inventario `--list`: 755 − 59 = 696, 234 − 22 = 212 y 351 − 27 = 324, que son las cifras de la línea base.
+
+El Quality Gate da NO-GO si:
+- se omite una prueba fuera del perfil (omisión inesperada);
+- una prueba no ejecutada carece de la anotación `skip`, que es lo que ocurre con una ejecución interrumpida o con pruebas que nunca llegan a correr;
+- una omisión del perfil deja de producirse (perfil desactualizado).
+
+Cada ejecución publica `quality-gate/observed-skips.json` para actualizar el perfil de forma revisable cuando un PR añada o cambie omisiones a propósito. El perfil admite una lista de omisiones `condicionales`, para pruebas que se omiten según el entorno; hoy está vacía porque no se observó ninguna variable.
+
+**Prueba negativa** (`scripts/ci/gate-selftest.mjs`, que se ejecuta en cada CI dentro de «ESLint + TypeScript»). Alimenta al gate real con informes sintéticos y exige estos resultados:
+
+| Caso | Veredicto exigido |
+|---|---|
+| Todo en orden, omisiones según el perfil | GO |
+| Omisión inesperada (fuera del perfil) | NO-GO |
+| Prueba no ejecutada sin anotación `skip` | NO-GO |
+| Omisión prevista que deja de producirse | NO-GO |
+| Prueba inventariada ausente del informe (shard perdido) | NO-GO |
+| Prueba de accesibilidad omitida | NO-GO |
+| Prueba fallida | NO-GO |
+| Job de navegador omitido en modo completo | NO-GO |
+| Job cancelado | NO-GO |
+| Modo docs válido | GO |
+| Modo docs con un navegador ejecutado | NO-GO |
+| Modo docs sin evidencia | NO-GO |
+| Modo desconocido | NO-GO |
+
+### 11.2 Trazabilidad de la evidencia reutilizada
+
+La evidencia (esquema 2) registra:
+- el commit probado (`GITHUB_SHA`, que en un PR es el commit de fusión), su árbol y sus padres;
+- la cabeza del PR, el evento, `workflow_ref` y `workflow_sha`;
+- `run_id`, `run_attempt` y el id del job «Quality Gate», que se lee en la API, no lo declara el artefacto;
+- las omisiones observadas, los totales y las intermitencias.
+
+La clasificación solo la acepta si se cumplen todas estas condiciones:
+1. `run_attempt` es el intento final del run, y ese intento terminó en `success`.
+2. La cabeza probada y el evento coinciden con los del run. En ejecuciones manuales, el commit probado es la cabeza.
+3. El job indicado existe, se llama «Quality Gate», pertenece a ese run y a ese intento, terminó en `success` y probó la misma cabeza.
+4. El árbol del commit probado se reconstruye desde git:
+   - si el commit sigue disponible, se usa directamente y se comprueban sus padres;
+   - si no, se rehace la fusión limpia de base y cabeza (`git merge-tree`), como hace GitHub con `refs/pull/N/merge`. Lo comprobé con la fusión real del PR #39: el árbol reconstruido es idéntico.
+
+   El árbol debe coincidir con el declarado, y su huella se recalcula. La lista de documentos de la evidencia sale de git, no del artefacto.
+
+Las evidencias del esquema 1 (anteriores a esta revisión) se rechazan, así que el primer commit documental tras este cambio necesitará antes un CI completo con evidencia del esquema 2. Si falta un dato de trazabilidad, no se publica evidencia, pero el veredicto no cambia.
+
+El autotest del clasificador cubre:
+- reconstrucción con el commit disponible;
+- padres falsos → rechazada;
+- commit de fusión eliminado (`gc --prune`) → reconstruido desde base y cabeza, con la misma huella;
+- un solo padre o un SHA mal formado → no verificable.

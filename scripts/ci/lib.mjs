@@ -103,3 +103,42 @@ export function summary(markdown) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + "\n");
   else process.stdout.write(markdown + "\n");
 }
+
+/** ¿Existe el objeto en el repositorio local? */
+function hasObject(rev) {
+  try { git(["cat-file", "-e", rev], { stdio: "ignore" }); return true; } catch { return false; }
+}
+
+/** Intenta traer un commit concreto desde origin (repositorio público: sin credenciales). */
+function tryFetch(sha) {
+  if (hasObject(`${sha}^{commit}`)) return true;
+  try { git(["fetch", "--no-tags", "--quiet", "origin", sha], { stdio: "ignore" }); } catch { /* no disponible */ }
+  return hasObject(`${sha}^{commit}`);
+}
+
+/**
+ * Reconstruye, a partir de objetos git y sin fiarse del artefacto, el árbol que probó la
+ * ejecución de evidencia:
+ *   1. el commit probado (`sha`), si sigue disponible (ejecuciones manuales, ramas); o
+ *   2. la fusión limpia de sus dos padres (`parents`), que es como GitHub construye el commit
+ *      de fusión de un PR, aunque `refs/pull/N/merge` ya apunte a otro sitio.
+ * Devuelve { tree, how } o lanza un error si no puede demostrarlo.
+ */
+export function reconstructEvidenceTree({ sha, parents = [] }) {
+  if (!/^[0-9a-f]{40}$/.test(sha || "")) throw new Error("commit probado ausente o mal formado");
+  if (tryFetch(sha)) {
+    const raw = git(["cat-file", "-p", sha]);
+    const actualParents = raw.split("\n").filter(line => line.startsWith("parent ")).map(line => line.slice(7));
+    if (JSON.stringify(actualParents) !== JSON.stringify(parents)) throw new Error("los padres del commit probado no coinciden con la evidencia");
+    return { tree: git(["rev-parse", `${sha}^{tree}`]).trim(), how: "commit probado" };
+  }
+  if (parents.length !== 2 || !parents.every(p => /^[0-9a-f]{40}$/.test(p))) throw new Error("commit probado no disponible y sin dos padres para reconstruirlo");
+  if (!parents.every(tryFetch)) throw new Error("los padres del commit probado no están disponibles");
+  let tree;
+  try {
+    tree = git(["merge-tree", "--write-tree", parents[0], parents[1]]).trim().split("\n")[0];
+  } catch {
+    throw new Error("la fusión de los padres no es limpia");
+  }
+  return { tree, how: "fusión reconstruida de base y cabeza" };
+}

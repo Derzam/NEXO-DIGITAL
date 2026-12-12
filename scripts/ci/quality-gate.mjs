@@ -6,23 +6,32 @@
 //   MODE         modo confirmado por la compilación: full | docs (vacío = desconocido → NO-GO).
 //   REPORTS_DIR  carpeta con los JSON fusionados (chromium, firefox, webkit, lab) [solo full].
 //   LISTS_DIR    carpeta con los inventarios `playwright test --list` equivalentes [solo full].
+//   SKIP_PROFILE perfil de omisiones previstas (por defecto scripts/ci/expected-skips.json).
+//   OUTPUT_DIR   carpeta donde se escriben observed-skips.json y gate-result.json.
 //
 // Principios:
 //   - Un job omitido, cancelado o fallido nunca cuenta como PASS.
 //   - En modo full se exige además que cada prueba inventariada se haya ejecutado en algún
 //     shard (cobertura conservada), sin resultados «unexpected», y que las comprobaciones
 //     clave (accesibilidad, vídeo, Laboratorio ×20) estén presentes y en verde.
+//   - Omisiones: solo cuentan como previstas las del perfil (test.skip() deliberado por proyecto,
+//     con su anotación). Una omisión fuera del perfil, sin anotación (p. ej. por interrupción)
+//     o una omisión prevista que deja de producirse da NO-GO.
 //   - Las intermitencias (flaky: falló y pasó en el reintento ya existente) no se ocultan:
 //     se listan en el resumen y como avisos.
 //   - En modo docs solo se acepta GO si la clasificación aportó una evidencia verificada y la
 //     compilación confirmó el mismo CSS; los jobs de navegador deben figurar como omitidos.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { setOutput, summary, technicalFingerprint } from "./lib.mjs";
 
 const env = process.env;
 const needs = JSON.parse(env.NEEDS || "{}");
 const mode = env.MODE || "";
+const outputDir = env.OUTPUT_DIR || "quality-gate";
+const profile = JSON.parse(readFileSync(env.SKIP_PROFILE || "scripts/ci/expected-skips.json", "utf8"));
+const observedSkips = {};
 const failures = [];
 const warnings = [];
 const rows = [];
@@ -49,6 +58,9 @@ function flatten(report) {
           project: test.projectName,
           status: test.status,
           retries: Math.max(0, (test.results || []).length - 1),
+          // Una omisión deliberada (test.skip) deja una anotación «skip»; una prueba no
+          // ejecutada por interrupción o por un shard caído, no.
+          skipAnnotated: [...(test.annotations || []), ...(test.results || []).flatMap(r => r.annotations || [])].some(a => a.type === "skip"),
         });
       }
     }
@@ -90,7 +102,22 @@ function checkSuite(name, { requireNoRetries = false } = {}) {
   }
   for (const test of flaky) warnings.push(`Intermitente en ${name}: ${test.key} (pasó en el reintento)`);
 
-  rows.push(`| Pruebas ${name} | ${listed.length} inventariadas | ${by.get("expected") || 0} ✓ · ${by.get("flaky") || 0} intermitentes · ${by.get("skipped") || 0} omitidas por la propia prueba · ${unexpected.length} ✗ | ${missing.length || extra.length || unexpected.length || unknown.length ? "❌" : "✅"} |`);
+  // Omisiones previstas por perfil frente a omisiones inesperadas.
+  const skipped = executed.filter(t => t.status === "skipped");
+  observedSkips[name] = skipped.map(t => t.key).sort();
+  const required = new Set(profile[name] || []);
+  const conditional = new Set(profile.condicionales?.[name] || []);
+  const unplanned = skipped.filter(t => !required.has(t.key) && !conditional.has(t.key));
+  const unannotated = skipped.filter(t => !t.skipAnnotated);
+  const skippedKeys = new Set(skipped.map(t => t.key));
+  const stale = [...required].filter(key => !skippedKeys.has(key));
+  if (unplanned.length) failures.push(`${name}: ${unplanned.length} omisiones inesperadas, fuera del perfil (${unplanned.slice(0, 5).map(t => t.key).join(" | ")})`);
+  if (unannotated.length) failures.push(`${name}: ${unannotated.length} pruebas no ejecutadas sin anotación skip, es decir, no omitidas a propósito (${unannotated.slice(0, 5).map(t => t.key).join(" | ")})`);
+  if (stale.length) failures.push(`${name}: ${stale.length} omisiones previstas no se produjeron; el perfil está desactualizado (${stale.slice(0, 5).join(" | ")})`);
+  const skipOk = !unplanned.length && !unannotated.length && !stale.length;
+  rows.push(`| Omisiones ${name} | ${required.size} previstas por perfil | ${skipped.length - unplanned.length} previstas · ${unplanned.length} inesperadas · ${unannotated.length} sin anotación · ${stale.length} no producidas | ${skipOk ? "✅" : "❌"} |`);
+
+  rows.push(`| Pruebas ${name} | ${listed.length} inventariadas | ${by.get("expected") || 0} ✓ · ${by.get("flaky") || 0} intermitentes · ${by.get("skipped") || 0} omitidas · ${unexpected.length} ✗ | ${missing.length || extra.length || unexpected.length || unknown.length ? "❌" : "✅"} |`);
   return { executed, listed, by, flaky };
 }
 
@@ -164,22 +191,58 @@ for (const warning of warnings) console.log(`::warning::${warning}`);
 for (const failure of failures) console.log(`::error::${failure}`);
 
 setOutput("verdict", verdict);
-if (verdict === "GO" && mode === "full") {
-  const totals = Object.fromEntries(Object.entries(suites).map(([name, s]) => [name, s ? Object.fromEntries(s.by) : null]));
-  writeFileSync("evidence.json", JSON.stringify({
-    schema: 1,
-    verdict,
-    mode,
-    fingerprint: env.FINGERPRINT,
-    css_digest: env.CSS_DIGEST,
-    sha: env.GITHUB_SHA,
-    run_id: env.GITHUB_RUN_ID,
-    run_attempt: env.GITHUB_RUN_ATTEMPT,
-    event: env.GITHUB_EVENT_NAME,
-    created_at: new Date().toISOString(),
-    docs: local.docs,
-    totals,
-    flaky: warnings,
-  }, null, 2) + "\n");
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "observed-skips.json"), JSON.stringify(observedSkips, null, 2) + "\n");
+writeFileSync(join(outputDir, "gate-result.json"), JSON.stringify({ verdict, mode, failures, warnings, sha: env.GITHUB_SHA, run_id: env.GITHUB_RUN_ID, run_attempt: env.GITHUB_RUN_ATTEMPT }, null, 2) + "\n");
+
+/** Id del job «Quality Gate» de este intento, leído de la API (no del propio artefacto). */
+async function gateJobId() {
+  const api = env.GITHUB_API_URL || "https://api.github.com";
+  const response = await fetch(`${api}/repos/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}/attempts/${env.GITHUB_RUN_ATTEMPT}/jobs?per_page=100`, {
+    headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: "application/vnd.github+json" },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const { jobs = [] } = await response.json();
+  const gates = jobs.filter(job => job.name === "Quality Gate" && job.status === "in_progress");
+  if (gates.length !== 1) throw new Error(`se esperaban 1 job Quality Gate en curso y hay ${gates.length}`);
+  return gates[0].id;
+}
+
+if (verdict === "GO" && mode === "full" && env.GITHUB_RUN_ID) {
+  // Evidencia trazable: commit probado (y sus padres, para reconstruir la fusión de un PR),
+  // árbol, cabeza del PR, workflow, run, intento y job Quality Gate. La clasificación futura
+  // vuelve a comprobar cada dato contra la API y contra los objetos git.
+  try {
+    const raw = execFileSync("git", ["cat-file", "-p", "HEAD"], { encoding: "utf8" });
+    const totals = Object.fromEntries(Object.entries(suites).map(([name, s]) => [name, s ? Object.fromEntries(s.by) : null]));
+    const evidence = {
+      schema: 2,
+      verdict,
+      mode,
+      fingerprint: env.FINGERPRINT,
+      css_digest: env.CSS_DIGEST,
+      sha: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+      tree: execFileSync("git", ["rev-parse", "HEAD^{tree}"], { encoding: "utf8" }).trim(),
+      parents: raw.split("\n").filter(line => line.startsWith("parent ")).map(line => line.slice(7)),
+      head_sha: env.HEAD_SHA,
+      event: env.GITHUB_EVENT_NAME,
+      workflow_ref: env.GITHUB_WORKFLOW_REF,
+      workflow_sha: env.GITHUB_WORKFLOW_SHA,
+      run_id: env.GITHUB_RUN_ID,
+      run_attempt: env.GITHUB_RUN_ATTEMPT,
+      gate_job_id: await gateJobId(),
+      created_at: new Date().toISOString(),
+      docs: local.docs,
+      skips: observedSkips,
+      totals,
+      flaky: warnings,
+    };
+    if (evidence.sha !== env.GITHUB_SHA) throw new Error(`el checkout (${evidence.sha}) no es GITHUB_SHA (${env.GITHUB_SHA})`);
+    writeFileSync("evidence.json", JSON.stringify(evidence, null, 2) + "\n");
+  } catch (error) {
+    // Sin trazabilidad completa no se publica evidencia: el próximo commit documental
+    // ejecutará el CI completo. El veredicto de esta ejecución no cambia.
+    console.log(`::warning::Evidencia no publicada: ${error.message}`);
+  }
 }
 process.exit(verdict === "GO" ? 0 : 1);
