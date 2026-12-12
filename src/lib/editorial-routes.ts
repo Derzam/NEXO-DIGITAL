@@ -6,5 +6,5 @@
  */
 export function isEditorialRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
-  return pathname === "/" || pathname === "/v6" || pathname.startsWith("/v6/");
+  return pathname === "/digital-city-preview" || pathname === "/" || pathname === "/v6" || pathname.startsWith("/v6/");
 }
