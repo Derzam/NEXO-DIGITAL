@@ -2,10 +2,10 @@ name: Website QA
 
 # NEXO-CI-OPTIMIZATION-01 — CI inteligente (ver docs/NEXO-CI-OPTIMIZATION-01.md).
 #
-#   classify ──── build (una vez) ─┬─ chromium ×3 ─┐
-#   static ────────────────────────┼─ firefox ×2 ──┤
-#   docs-check ────────────────────┼─ webkit ×4 ───┼─ Quality Gate: fusiona informes, comprueba
-#                                  └─ digital-lab ─┘  cobertura y emite GO / NO-GO
+#   classify ──── build (una vez) ─┬─ chromium ×3 ──────────┐
+#   static ────────────────────────┼─ firefox ×2 ───────────┤
+#   docs-check ────────────────────┼─ webkit ×6 (1 worker) ─┼─ Quality Gate: fusiona informes,
+#                                  └─ digital-lab ×20 ──────┘  comprueba cobertura, GO / NO-GO
 #
 # - La compilación se hace una sola vez y su artefacto (sellado con el SHA y el run) se reparte.
 # - Los navegadores solo se omiten cuando existe evidencia verificable de un CI completo en GO

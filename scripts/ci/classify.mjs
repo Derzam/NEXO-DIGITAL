@@ -114,6 +114,7 @@ async function main() {
   lines.push(`- **Candidatura: ${decision.candidate}** — ${decision.reason}`);
   if (decision.candidate === "docs") lines.push(`- Pendiente: la compilación debe producir exactamente el mismo CSS que la evidencia.`);
   summary(lines.join("\n") + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY) console.log(lines.join("\n"));
 }
 
 main().catch(error => {
