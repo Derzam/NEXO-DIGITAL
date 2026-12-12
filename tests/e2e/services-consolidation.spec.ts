@@ -159,9 +159,9 @@ test.describe("NEXO-SERVICES-CONSOLIDATION-01", () => {
     if (desktop(testInfo)) {
       const nav = page.getByRole("navigation", { name: "Navegación principal", exact: true });
       await expect(nav.getByRole("link", { name: "Servicios", exact: true })).toHaveAttribute("aria-current", "location");
-      await page.goto("/soluciones");
+      await page.goto("/nosotros");
       await expect(nav.getByRole("link", { name: "Servicios", exact: true })).not.toHaveAttribute("aria-current", /.+/);
-      await expect(nav.getByRole("link", { name: "Soluciones", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(nav.getByRole("link", { name: "Nosotros", exact: true })).toHaveAttribute("aria-current", "page");
     }
     await page.goto("/servicios/seo");
     await crumbs.getByRole("link", { name: "Servicios", exact: true }).click();
@@ -170,7 +170,7 @@ test.describe("NEXO-SERVICES-CONSOLIDATION-01", () => {
 
   test("ningún enlace del sitio apunta al antiguo /servicios", async ({ page }) => {
     await quiet(page);
-    for (const path of ["/", "/soluciones", "/portafolio", "/nosotros", "/blog", "/contacto", "/servicios/sistemas-web"]) {
+    for (const path of ["/", "/portafolio", "/nosotros", "/blog", "/contacto", "/servicios/sistemas-web"]) {
       await page.goto(path);
       const stale = await page.locator("a[href]").evaluateAll((links) =>
         links.map((link) => link.getAttribute("href")!).filter((href) => /^\/servicios\/?(#.*)?$/.test(href)),

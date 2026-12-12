@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const routes = ['/', '/servicios', '/soluciones', '/portafolio', '/nosotros', '/blog', '/contacto', ...['landing-pages', 'sitios-corporativos', 'sistemas-web', 'aplicaciones-moviles', 'inteligencia-artificial', 'automatizacion', 'auditoria-qa', 'seo', 'integraciones'].map(s => '/servicios/' + s)];
+const routes = ['/', '/servicios',  '/portafolio', '/nosotros', '/blog', '/contacto', ...['landing-pages', 'sitios-corporativos', 'sistemas-web', 'aplicaciones-moviles', 'inteligencia-artificial', 'automatizacion', 'auditoria-qa', 'seo', 'integraciones'].map(s => '/servicios/' + s)];
 const base = 'http://127.0.0.1:3120';
 
 (async () => {

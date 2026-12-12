@@ -584,8 +584,8 @@ test.describe("NEXO-V6-P1 · prototipo /v6", () => {
     await openV6(page);
     // «Explorar servicios» now opens the Home's gallery (/#servicios); the interior page is reached
     // from the footer (NEXO-SERVICES-CONSOLIDATION-01).
-    await page.getByRole("navigation", { name: "Pie de página" }).getByRole("link", { name: "Soluciones", exact: true }).click();
-    await expect(page).toHaveURL(/\/soluciones$/);
+    await page.getByRole("navigation", { name: "Pie de página" }).getByRole("link", { name: "Nosotros", exact: true }).click();
+    await expect(page).toHaveURL(/\/nosotros$/);
     await expect(page.locator("header[data-proposal]")).toBeVisible();
     await expect(page.locator("footer[data-proposal]")).toHaveCount(1);
     await expect(page.locator("[data-v6-product]")).toHaveCount(0);

@@ -1,3 +1,4 @@
+import { SOLUTIONS_HREF } from "@/lib/premium-routes";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { portfolioProjects, type PortfolioProject } from "@/components/portfolio/projects";
@@ -46,7 +47,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
 // every destination of the interior header and footer. Servicios is not repeated here:
 // it is a section of this page (NEXO-SERVICES-CONSOLIDATION-01), listed under «En esta página».
 const siteLinks = [
-  ["/soluciones", "Soluciones"],
+  [SOLUTIONS_HREF, "Soluciones"],
   ["/portafolio", "Portafolio"],
   ["/nosotros", "Nosotros"],
   ["/blog", "Blog"],
@@ -535,7 +536,7 @@ export function V6Questions() {
 // Same destinations as the interior footer (ProposalFooter).
 const footerLinks = [
   ["/#servicios", "Servicios"],
-  ["/soluciones", "Soluciones"],
+  [SOLUTIONS_HREF, "Soluciones"],
   ["/nosotros", "Nosotros"],
   ["/portafolio", "Portafolio"],
   ["/#resenas", "Reseñas"],

@@ -2,19 +2,20 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("industry quotations preserve all six specific contexts", async ({ page }) => {
-  await page.goto("/soluciones");
+  await page.goto("/#soluciones");
   const industries = ["Restaurantes y comercios", "Taxis y flotas", "Delivery y logística", "Profesionales", "Equipos empresariales", "Emprendedores"];
-  const links = page.getByRole("link", { name: "Consultar solución", exact: true });
-  await expect(links).toHaveCount(industries.length);
+  const city = page.locator("#soluciones");
+  const radios = city.getByRole("radio");
+  await expect(radios).toHaveCount(industries.length);
   for (let index = 0; index < industries.length; index++) {
-    const article = page.getByRole("article").filter({ has: page.getByRole("heading", { name: industries[index], exact: true }) });
-    const link = article.getByRole("link", { name: "Consultar solución", exact: true });
+    await radios.nth(index).click();
+    await expect(city.getByRole("heading", { name: industries[index], exact: true })).toBeVisible();
+    const link = city.getByRole("link", { name: "Consultar solución", exact: true });
     const url = new URL((await link.getAttribute("href"))!);
     expect(url.origin + url.pathname).toBe("https://wa.me/593984447960");
     expect(url.searchParams.get("text")).toBe("Hola, me interesa una solución digital para " + industries[index] + ".");
     await link.focus();
     await expect(link).toBeFocused();
-    await expect(article.locator("figcaption")).toContainText("Concepto de interfaz");
   }
   await page.goto("/portafolio");
   const concept = page.locator("#proyecto-estudio-conceptual");
@@ -85,7 +86,7 @@ test("contact inline errors are announced and native fields keep keyboard order"
 
 test("premium shell, current navigation, menu accessibility and 404 are consistent", async ({ page }, testInfo) => {
   const mobile = testInfo.project.name !== "desktop-1440";
-  for (const [route, label, current] of [["/servicios/landing-pages", "Servicios", "location"], ["/soluciones", "Soluciones", "page"], ["/blog", "Blog", "page"], ["/contacto", "Contacto", "page"]]) {
+  for (const [route, label, current] of [["/servicios/landing-pages", "Servicios", "location"], ["/nosotros", "Nosotros", "page"], ["/blog", "Blog", "page"], ["/contacto", "Contacto", "page"]]) {
     await page.goto(route);
     await expect(page.locator("header")).toHaveClass(/proposal-shell/);
     await expect(page.locator("footer")).toHaveCount(1);

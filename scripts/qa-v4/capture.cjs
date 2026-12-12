@@ -1,5 +1,5 @@
 const {chromium}=require('@playwright/test'),fs=require('fs');
-const routes=['/','/servicios',...['landing-pages','sitios-corporativos','sistemas-web','aplicaciones-moviles','inteligencia-artificial','automatizacion','auditoria-qa','seo','integraciones'].map(s=>'/servicios/'+s),'/soluciones','/portafolio','/nosotros','/blog','/contacto','/no-existe'];
+const routes=['/','/servicios',...['landing-pages','sitios-corporativos','sistemas-web','aplicaciones-moviles','inteligencia-artificial','automatizacion','auditoria-qa','seo','integraciones'].map(s=>'/servicios/'+s),'/portafolio','/nosotros','/blog','/contacto','/no-existe'];
 (async()=>{
  const [out,selection]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
  const selected=selection?routes.filter(r=>selection.split(',').includes(r)):routes;

@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 // NEXO-V6-P2: previously the Home had product previews ([data-ui]) and a solutions tablist.
 // The editorial Home keeps the same discovery paths as rows: a service preview row opens its
-// service page, the selected district opens /soluciones, and the honest-portfolio wording stays.
+// service page, the selected district opens a WhatsApp consultation, and the honest-portfolio wording stays.
 
 test("service gallery and Digital City support pointer, keyboard and route discovery", async ({
   page,
@@ -37,7 +37,9 @@ test("service gallery and Digital City support pointer, keyboard and route disco
   await page.keyboard.press("ArrowRight");
   await expect(districts.nth(3)).toBeChecked();
   const link = solutions.getByRole("link");
-  await expect(link).toHaveAttribute("href", "/soluciones");
+  await expect(link).toHaveAttribute("href", /^https:\/\/wa\.me\/593984447960\?text=/);
+  const destination = (await link.getAttribute("href"))!;
+  await page.context().route("https://wa.me/**", route => route.fulfill({ status: 200, body: "WhatsApp handoff captured by QA" }));
   expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
   expect(
     (
@@ -47,6 +49,7 @@ test("service gallery and Digital City support pointer, keyboard and route disco
     ).violations,
   ).toEqual([]);
   await link.focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/soluciones");
+  const [popup] = await Promise.all([page.waitForEvent("popup"), page.keyboard.press("Enter")]);
+  await expect(popup).toHaveURL(destination);
+  await popup.close();
 });
