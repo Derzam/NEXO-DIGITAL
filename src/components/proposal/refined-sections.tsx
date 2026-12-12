@@ -1,3 +1,4 @@
+import { SOLUTIONS_HREF } from "@/lib/premium-routes";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -94,7 +95,7 @@ export function RefinedSections() {
               variant="link"
               className="tw:mt-5 tw:min-h-11 tw:px-0 tw:text-[16px] tw:text-[#cbe9ff]"
             >
-              <Link href="/soluciones">
+              <Link href={SOLUTIONS_HREF}>
                 Explorar soluciones <ArrowUpRight aria-hidden="true" />
               </Link>
             </Button>

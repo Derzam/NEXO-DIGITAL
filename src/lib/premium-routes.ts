@@ -1,5 +1,5 @@
 // Expanded phase by phase; legacy routes retain their original shell until migrated.
-export const premiumRoutes: readonly string[] = ["/", "/servicios", "/soluciones", "/portafolio", "/nosotros", "/blog", "/contacto"];
+export const premiumRoutes: readonly string[] = ["/", "/servicios", "/portafolio", "/nosotros", "/blog", "/contacto"];
 
 export function isPremiumRoute(pathname: string) {
   return premiumRoutes.some(
@@ -13,6 +13,7 @@ export function isPremiumRoute(pathname: string) {
  * gallery. /servicios redirects there (308, next.config.ts); only /servicios/[slug] remain pages.
  */
 export const SERVICES_HREF = "/#servicios";
+export const SOLUTIONS_HREF = "/#soluciones";
 // Section links that stand for a family of pages: their pages are "location" for the link.
 const sectionPages: Record<string, string> = { [SERVICES_HREF]: "/servicios" };
 

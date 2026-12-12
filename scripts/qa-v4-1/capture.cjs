@@ -6,7 +6,7 @@ const [baseUrl, output] = process.argv.slice(2);
 if (!baseUrl || !output) throw new Error('Usage: node scripts/qa-v4-1/capture.cjs baseUrl outputDirectory');
 const target = path.resolve(output);
 fs.mkdirSync(target, { recursive: true });
-const routes = ['/', '/servicios', '/servicios/landing-pages', '/servicios/sistemas-web', '/servicios/aplicaciones-moviles', '/contacto', '/soluciones', '/portafolio'];
+const routes = ['/', '/servicios', '/servicios/landing-pages', '/servicios/sistemas-web', '/servicios/aplicaciones-moviles', '/contacto',  '/portafolio'];
 
 (async () => {
   const browser = await chromium.launch();

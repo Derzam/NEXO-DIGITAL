@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { isEditorialRoute } from "@/lib/editorial-routes";
-import { navigationCurrent } from "@/lib/premium-routes";
+import { navigationCurrent, SOLUTIONS_HREF } from "@/lib/premium-routes";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/shadcn/button";
@@ -26,7 +26,7 @@ import { whatsappUrl } from "@/lib/content";
 const links = [
   ["/", "Inicio"],
   ["/#servicios", "Servicios"],
-  ["/soluciones", "Soluciones"],
+  [SOLUTIONS_HREF, "Soluciones"],
   ["/portafolio", "Portafolio"],
   ["/nosotros", "Nosotros"],
   ["/blog", "Blog"],

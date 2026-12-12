@@ -4,7 +4,6 @@ import AxeBuilder from "@axe-core/playwright";
 const publicRoutes = [
   "/",
   "/servicios/sitios-corporativos",
-  "/soluciones",
   "/portafolio",
   "/nosotros",
   "/blog",
@@ -36,13 +35,13 @@ test("hero, navigation and CTAs remain visible and usable", async ({ page }) => 
 
 test("below-the-fold reveal completes and a keyboard focus reveals its section", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile-375", "Este viewport ejecuta toda la suite con reduced motion.");
-  await page.goto("/soluciones");
-  const scrollSection = page.locator("main section[data-motion]").first();
+  await page.goto("/nosotros");
+  const scrollSection = page.locator('main section[aria-labelledby="principios-entrega-title"]');
   await expect(scrollSection).toHaveAttribute("data-motion", "pending");
   await scrollSection.scrollIntoViewIfNeeded();
   await expect(scrollSection).toHaveAttribute("data-motion", "visible");
 
-  await page.goto("/soluciones");
+  await page.goto("/nosotros");
   const keyboardSection = page.locator("main section[data-motion]").last();
   await expect(keyboardSection).toHaveAttribute("data-motion", "pending");
   const focusable = keyboardSection.getByRole("link").first();

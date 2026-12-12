@@ -27,7 +27,7 @@ async function saveEvidence(
 // MotionEnhancer (data-motion="off") and use their own entrance and reveals. The
 // enhancer's cases (reveal transition, stagger, hover lift, reduced motion) therefore run
 // on interior routes that use it. NEXO-SERVICES-CONSOLIDATION-01 retired the /servicios
-// catalogue (308 → /#servicios): reveals run on /soluciones, the stagger and the card hover
+// catalogue (308 → /#servicios): reveals run on /nosotros, the stagger and the card hover
 // on a service page's related services; the Home hero case measures the
 // editorial wordmark entrance (v6Rise) instead of the retired .motion-hero-title.
 // See docs/NEXO-V6-P2-HOME-INTEGRATION.md §8.
@@ -78,9 +78,13 @@ test("hero shows observable initial, middle, and final motion frames", async ({ 
 
 test("scroll reveal records before, during, and after one real transition", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/soluciones", { waitUntil: "networkidle" });
-  const section = page.locator("main section[data-motion]").first();
+  await page.goto("/nosotros", { waitUntil: "networkidle" });
+  const section = page.locator('main section[aria-labelledby="principios-entrega-title"]');
   await expect(section).toHaveAttribute("data-motion", "pending");
+  // Sample the pending frame after the initial transform has settled.
+  await expect.poll(() => section.evaluate((element) => element.getAnimations().some(
+    (animation) => animation instanceof CSSTransition && animation.transitionProperty === "transform" && animation.playState === "running",
+  ))).toBe(false);
   await section.evaluate((element) => element.setAttribute("data-motion-test-target", ""));
   const before = await section.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -242,8 +246,8 @@ test("public service card gains depth on hover and returns at rest", async ({ pa
 
 test("reduced motion removes decorative animation and dynamically reveals pending content", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/soluciones", { waitUntil: "networkidle" });
-  const section = page.locator("main section[data-motion]").first();
+  await page.goto("/nosotros", { waitUntil: "networkidle" });
+  const section = page.locator('main section[aria-labelledby="principios-entrega-title"]');
   await expect(section).toHaveAttribute("data-motion", "pending");
   await section.evaluate((element) => element.setAttribute("data-motion-test-target", ""));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -288,7 +292,7 @@ test("public content and links remain available without JavaScript", async ({ br
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
-  for (const route of ["/", "/soluciones"]) {
+  for (const route of ["/", "/nosotros"]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator("main")).toBeVisible();
     const visibility = await page.evaluate(() => {
@@ -318,13 +322,13 @@ test("Next.js Link navigation initializes one public observer and admin receives
   // «Explorar servicios» now stays on the Home (/#servicios). The client navigation to an
   // enhanced route starts, like the old hero link did, from the top of the Home (the enhancer
   // only prepares sections below the fold at mount): the nav «Portafolio» link on desktop, the
-  // menu's «Soluciones» page link below the menu breakpoint.
-  const target = (test.info().project.use.viewport?.width ?? 1440) >= 1100 ? "portafolio" : "soluciones";
+  // menu's «Nosotros» page link below the menu breakpoint.
+  const target = (test.info().project.use.viewport?.width ?? 1440) >= 1100 ? "portafolio" : "nosotros";
   if (target === "portafolio") {
     await page.getByRole("navigation", { name: "Secciones de la página", exact: true }).getByRole("link", { name: "Portafolio", exact: true }).click();
   } else {
     await page.getByText("Menú", { exact: true }).click();
-    await page.getByRole("navigation", { name: "Secciones de la página, menú", exact: true }).getByRole("link", { name: "Soluciones", exact: true }).click();
+    await page.getByRole("navigation", { name: "Secciones de la página, menú", exact: true }).getByRole("link", { name: "Nosotros", exact: true }).click();
   }
   await expect(page).toHaveURL(new RegExp(`/${target}$`));
   await expect(page.locator("main")).toBeVisible();

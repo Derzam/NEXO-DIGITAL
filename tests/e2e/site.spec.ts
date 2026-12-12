@@ -1,9 +1,10 @@
+import { SOLUTIONS_HREF } from "../../src/lib/premium-routes";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // NEXO-SERVICES-CONSOLIDATION-01: /servicios is a 308 redirect to /#servicios (covered in
 // services-consolidation.spec.ts); the nine service pages stay.
-const pages = ["/", "/soluciones", "/portafolio", "/nosotros", "/blog", "/contacto"];
+const pages = ["/", "/portafolio", "/nosotros", "/blog", "/contacto"];
 const slugs = ["landing-pages", "sitios-corporativos", "sistemas-web", "aplicaciones-moviles", "inteligencia-artificial", "automatizacion", "auditoria-qa", "seo", "integraciones"];
 const routes = [...pages, ...slugs.map(slug => `/servicios/${slug}`)];
 
@@ -76,13 +77,14 @@ test("main navigation and mobile keyboard dismissal", async ({ page }, testInfo)
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(toggle).toBeFocused();
   }
-  for (const [label, path] of [["Soluciones", "/soluciones"], ["Portafolio", "/portafolio"], ["Nosotros", "/nosotros"], ["Blog", "/blog"], ["Contacto", "/contacto"], ["Inicio", "/"]]) {
+  for (const [label, path] of [["Portafolio", "/portafolio"], ["Nosotros", "/nosotros"], ["Blog", "/blog"], ["Contacto", "/contacto"], ["Inicio", "/"], ["Soluciones", SOLUTIONS_HREF]]) {
+    await page.goto("/contacto");
     if (mobile) await page.getByRole("button", { name: "Abrir menú" }).click();
     const nav = page.getByRole("navigation", { name: mobile ? "Navegación móvil" : "Navegación principal", exact: true });
     await nav.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(path);
-    // "Inicio" lands on the editorial Home, which has its own (closed) menu instead.
-    if (mobile && path === "/") await expect(page.locator("details[open]")).toHaveCount(0);
+    if (path === SOLUTIONS_HREF) await expect(page.locator("#digital-city-title")).toBeInViewport();
+    if (mobile && (path === "/" || path === SOLUTIONS_HREF)) await expect(page.locator("details[open]")).toHaveCount(0);
     else if (mobile) await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
   }
   // «Servicios» leads to the Home's cinematic gallery (NEXO-SERVICES-CONSOLIDATION-01).
@@ -191,9 +193,10 @@ test("robots and sitemap include indexable routes", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  // The nine service pages and the four indexable pages; /servicios redirects and is not listed.
-  expect(xml.match(/<loc>/g)).toHaveLength(13);
+  // Nine service details and three indexable pages. The old catalog URLs redirect.
+  expect(xml.match(/<loc>/g)).toHaveLength(12);
   expect(xml).not.toContain("/servicios</loc>");
+  expect(xml).not.toContain("/soluciones</loc>");
   for (const route of routes.filter(route => !["/", "/blog", "/portafolio"].includes(route))) expect(xml).toContain(`${route}</loc>`);
   for (const route of ["/blog", "/portafolio"]) expect(xml).not.toContain(`${route}</loc>`);
 });
