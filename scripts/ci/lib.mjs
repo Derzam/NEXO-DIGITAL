@@ -87,6 +87,8 @@ export function docReferencesFromTechnicalFiles(rev = "HEAD") {
 export function isReferenced(path, references) {
   return references.some(ref => {
     const clean = ref.replace(/\/+$/, "");
+    // Una mención genérica de la carpeta («docs/») no cita ningún documento concreto.
+    if (clean === "docs") return false;
     return path === clean || path.startsWith(clean + "/");
   });
 }

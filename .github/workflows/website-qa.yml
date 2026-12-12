@@ -1,6 +1,6 @@
 name: Website QA
 
-# NEXO-CI-OPTIMIZATION-01 — CI inteligente (ver docs/NEXO-CI-OPTIMIZATION-01.md).
+# NEXO-CI-OPTIMIZATION-01 — CI inteligente (el informe técnico está en la carpeta docs).
 #
 #   classify ──── build (una vez) ─┬─ chromium ×3 ──────────┐
 #   static ────────────────────────┼─ firefox ×2 ───────────┤

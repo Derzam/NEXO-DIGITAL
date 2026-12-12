@@ -26,6 +26,7 @@ for (const path of technical) check(`técnico: ${path}`, !isDocPath(path));
 check("enlace simbólico en docs/ es técnico", !isDocPath("docs/a.md", "120000"));
 check("ejecutable en docs/ es técnico", !isDocPath("docs/a.md", "100755"));
 check("referencia a carpeta cubre sus archivos", isReferenced("docs/evidence/v4-1/runtime/a.png", ["docs/evidence/v4-1/runtime"]));
+check("la mención genérica «docs/» no cita ningún documento", !isReferenced("docs/NUEVO.md", ["docs/", "docs"]));
 check("referencia no cubre prefijos parciales", !isReferenced("docs/evidence/v4-10/a.png", ["docs/evidence/v4-1"]));
 
 // 2. Huella sobre un repositorio real.
