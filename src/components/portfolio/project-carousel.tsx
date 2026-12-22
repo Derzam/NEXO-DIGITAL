@@ -148,6 +148,9 @@ export function ProjectCarousel({ projects, conceptVisual }: { projects: Carouse
       if (!slide || !track) return;
       track.scrollTo({ left: slide.offsetLeft, behavior: "auto" });
       slide.scrollIntoView({ block: "start" });
+      // Si el navegador ya desplazó la pista antes de hidratar, no habrá evento «scroll»
+      // que actualice la referencia activa (contador, indicadores e iluminación).
+      setActive(position);
     });
   }, [projects, slideOf]);
 
