@@ -319,9 +319,9 @@ export const portfolioProjects: readonly PortfolioProject[] = [
       alt: "Página de inicio de Sweets by Kate con un pastel de tres pisos y el encabezado «Dulces hechos a mano, especialmente para ti»",
     },
     tone: "lavender",
-    // Dominio de producción pendiente de confirmación: sin enlace público hasta verificarlo.
-    action: { label: "Solicitar un sitio web similar", whatsapp: "Hola, quiero solicitar un sitio web similar al de Sweets by Kate para mi marca." },
-    secondary: { label: "Ver el servicio de sitios web", href: "/servicios/sitios-corporativos" },
+    publicUrl: "https://sweetsbykatenj.com",
+    action: { label: "Visitar sitio web", href: "https://sweetsbykatenj.com" },
+    secondary: { label: "Solicitar un sitio web similar", whatsapp: "Hola, quiero solicitar un sitio web similar al de Sweets by Kate para mi marca." },
     featured: true,
   },
   {

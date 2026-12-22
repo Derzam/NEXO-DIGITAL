@@ -50,7 +50,7 @@ function WebScene() {
     <div className={`${styles.scene} ${styles.web}`}>
       <span className={styles.floor} />
       <figure className={`${styles.window} ${styles.webBack}`}>
-        <BrowserBar address="Sweets by Kate" />
+        <BrowserBar address="sweetsbykatenj.com" />
         <span className={styles.viewport}>
           <Image fetchPriority="low" src="/images/projects/sweets-by-kate.webp" alt="" width={1896} height={842} sizes="(min-width: 1024px) 30vw, 70vw" />
         </span>

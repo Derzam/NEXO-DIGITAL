@@ -140,8 +140,10 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
     const llevakiWeb = page.locator("#proyecto-llevaki-web");
     await expect(llevakiWeb.getByRole("link", { name: /^Visitar sitio web/ })).toHaveAttribute("href", "https://llevaki.com");
     await expect(llevakiWeb.getByRole("link", { name: /Solicitar un sitio web similar/ })).toHaveAttribute("href", whatsapp);
-    // Sin dominio de producción verificado, Sweets by Kate no enlaza a ningún sitio externo.
-    await expect(page.locator("#proyecto-sweets-by-kate a[href^='http']:not([href^='https://wa.me'])")).toHaveCount(0);
+    const sweetsSite = page.locator("#proyecto-sweets-by-kate").getByRole("link", { name: /^Visitar sitio web/ });
+    await expect(sweetsSite).toHaveAttribute("href", "https://sweetsbykatenj.com");
+    await expect(sweetsSite).toHaveAttribute("target", "_blank");
+    await expect(sweetsSite).toHaveAttribute("rel", "noopener noreferrer");
     // Sin previsualizaciones ni dominios de prueba.
     expect(await page.locator("#proyectos a[href*='netlify'], #proyectos a[href*='vercel.app'], #proyectos a[href*='deploy-preview']").count()).toBe(0);
   });
