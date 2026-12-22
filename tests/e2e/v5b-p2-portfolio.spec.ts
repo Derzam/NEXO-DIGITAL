@@ -109,6 +109,9 @@ test.describe("NEXO-V5B-P2 catálogo ampliado", () => {
 
   test("cada referencia es accesible desde el índice y por anclaje directo", async ({ page }) => {
     for (const project of CATALOG) {
+      // Carga completa por anclaje: sin salir antes, goto solo cambia el hash, y Next
+      // restaura la URL inicial si el cambio ocurre antes de hidratar.
+      await page.goto("about:blank");
       await page.goto(`/portafolio#proyecto-${project.id}`);
       await expect(page.getByRole("heading", { name: project.name, exact: true })).toBeInViewport();
       await expect(counter(page)).toContainText(project.name);
